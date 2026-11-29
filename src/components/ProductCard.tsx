@@ -69,10 +69,11 @@ export default function ProductCard({ p, thinPrice = false, hoverExpand = false,
         )}
         {p.spek && (
           <div className="mt-3 grid grid-cols-4 gap-0.5 text-center text-[10px] leading-tight tabular-nums text-gray-700">
-            {(["berat", "balance", "head", "pola"] as const).map((k) => (
-              <div key={k} className={`min-w-0 ${p.spek![k] ? "" : "opacity-30"}`}>
+            {/* spek yang tidak diketahui tidak ditampilkan (bukan ikon kosong) */}
+            {(["berat", "balance", "head", "pola"] as const).filter((k) => p.spek![k]).map((k) => (
+              <div key={k} className="min-w-0">
                 {SPEK_IKON[k]}
-                <p className="mt-1">{p.spek![k] ?? "–"}</p>
+                <p className="mt-1">{p.spek![k]}</p>
                 {k === "head" && p.spek!.headIn && <p className="text-gray-500">{p.spek!.headIn}</p>}
               </div>
             ))}
