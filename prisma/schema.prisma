@@ -438,6 +438,7 @@ model SfOrder {
   finishedAt   DateTime?
   notifiedInAt DateTime?
   notifiedDone DateTime?
+  pickedUpAt   DateTime? // raket sudah diambil pelanggan (ditandai kasir Tirtonichub)
 
   @@index([branchId, status])
   @@index([createdAt])

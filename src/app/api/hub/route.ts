@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { markOrderShipped } from "@/lib/orders";
 import { markPreorderShipped } from "@/lib/preorder";
+import { normalizePhone } from "@/lib/string-finder/phone";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
 
@@ -103,6 +104,36 @@ export async function GET(req: NextRequest) {
       })),
     });
   }
+  // Kasir Tirtonichub: pesanan yang bisa diambil di toko (pre-order & raket stringing) untuk 1 nomor WA.
+  if (type === "ambil") {
+    const p = normalizePhone(req.nextUrl.searchParams.get("phone") ?? "");
+    if (!p) return bad("nomor tidak valid");
+    const rest = p.slice(2);
+    const [pre, sf] = await Promise.all([
+      prisma.preorderOrder.findMany({
+        where: { telepon: { in: [p, "0" + rest, "+" + p, rest] }, status: { in: ["DP_PAID", "WAITING_LUNAS", "LUNAS"] } },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }),
+      prisma.sfOrder.findMany({
+        where: { phone: p, status: { not: "batal" }, pickedUpAt: null, createdAt: { gte: new Date(Date.now() - 90 * 86_400_000) } },
+        include: { branch: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }),
+    ]);
+    return NextResponse.json({
+      preorders: pre.map((o) => ({
+        sn: o.invoice, nama: o.nama, produk: o.varian ? `${o.productNama} - ${o.varian}` : o.productNama, qty: o.qty, total: o.total, dp: o.dp,
+        kekurangan: o.kekurangan ?? Math.max(0, o.total - o.dp), status: o.status, tiba: !!(o.arrivedAt || o.readyAt), lunasUrl: o.lunasUrl, estimasi: o.estimasi,
+      })),
+      stringing: sf.map((o) => ({
+        id: o.id, kode: o.resultCode, nama: o.customerName, raket: o.racket, senar: o.chosenString, tension: o.tensionLbs ? `${o.tensionLbs}/${o.tensionCrossLbs ?? o.tensionLbs} lbs` : null,
+        stringer: o.stringerName, harga: o.price, status: o.status, cabang: o.branch.name, createdAt: o.createdAt, finishedAt: o.finishedAt,
+      })),
+    });
+  }
+
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });
   return bad("type harus orders, products, atau form");
 }
@@ -186,7 +217,23 @@ export async function POST(req: NextRequest) {
     const r = await simpanProduk(body.produk);
     return "error" in r ? bad(r.error) : NextResponse.json({ ok: true, ...r });
   }
-  return bad("action harus ship, update, import, weights, upload, atau simpan");
+  // Kasir Tirtonichub: serahkan pre-order (diambil di toko) / raket stringing ke pelanggan.
+  if (body.action === "ambil") {
+    const b = body as { kind?: string; id?: string; sn?: string };
+    if (b.kind === "preorder") {
+      const pre = await prisma.preorderOrder.findUnique({ where: { invoice: b.sn ?? "" }, select: { id: true } });
+      if (!pre) return bad("Pre-order tidak ditemukan.", 404);
+      const r = await markPreorderShipped(pre.id, ""); // tanpa resi = diambil di toko, tanpa notif kirim
+      return r.ok ? NextResponse.json({ ok: true }) : bad(r.error ?? "Gagal.");
+    }
+    if (b.kind === "stringing") {
+      const r = await prisma.sfOrder.updateMany({ where: { id: b.id ?? "", status: "selesai", pickedUpAt: null }, data: { pickedUpAt: new Date() } });
+      return r.count ? NextResponse.json({ ok: true }) : bad("Raket belum selesai dipasang / sudah diambil.");
+    }
+    return bad("kind harus preorder atau stringing");
+  }
+
+  return bad("action harus ship, update, import, weights, upload, simpan, atau ambil");
 }
 
 // --- Impor produk dari Produk Master Tirtonichub (mis. semua produk Tokopedia) ---
