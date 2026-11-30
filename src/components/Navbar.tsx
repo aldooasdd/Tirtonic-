@@ -13,6 +13,7 @@ const MENU = [
   { href: "/shop", label: "Shop" },
   { href: "/preorder", label: "Exclusive Launch" },
   { href: "/event", label: "Event" },
+  { href: "/contact", label: "Contact" },
 ];
 
 function SearchIcon() {
