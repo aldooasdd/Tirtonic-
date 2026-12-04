@@ -66,7 +66,10 @@ export type Row = { t: number; amount: number; nota?: string | null };
 // Poin dari Rekap Penjualan Tirtonichub (nota hub) + Order tirtonic.com yang lunas (owner, 4 Des 2026).
 // Order web yang invoice-nya sudah dicatat jadi nota di hub tidak dihitung dua kali. Stringing tetap tidak.
 async function rowsFor(phone: string, base?: string, secret?: string): Promise<Row[]> {
-  const hub = (await hubRows(phone, base, secret)) ?? (await cachedRows(phone));
+  // Salinan < 10 menit dipakai langsung: hub (PC) lambat → halaman dashboard tertahan sampai 5 dtk.
+  const c = await prisma.pointsCache.findUnique({ where: { phone } }).catch(() => null);
+  const fresh = c && Date.now() - c.updatedAt.getTime() < 10 * 60_000;
+  const hub = fresh ? (c.rows as Row[]) : ((await hubRows(phone, base, secret)) ?? ((c?.rows as Row[] | undefined) ?? []));
   const nota = new Set(hub.map((r) => r.nota?.trim().toUpperCase()).filter(Boolean));
   const web = (await webRows(phone)).filter((r) => !nota.has(r.nota!.toUpperCase()));
   return [...hub, ...web].sort((a, b) => a.t - b.t);
@@ -102,12 +105,6 @@ async function hubRows(phone: string, base?: string, secret?: string): Promise<R
   } catch {
     return null;
   }
-}
-
-// PC hub mati → pakai nota terakhir yang berhasil diambil, biar poin tak jadi 0.
-async function cachedRows(phone: string): Promise<Row[]> {
-  const c = await prisma.pointsCache.findUnique({ where: { phone } }).catch(() => null);
-  return (c?.rows as Row[] | undefined) ?? [];
 }
 
 // Hitung poin + belanja dari baris transaksi. tier tiap baris dari belanja 12 bln sampai baris itu.

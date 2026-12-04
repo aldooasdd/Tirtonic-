@@ -6,6 +6,7 @@ import { fetchAcePoints } from "@/lib/tirtonichub-points";
 import StringingBottomNav from "@/components/StringingBottomNav";
 import OrderHistory from "@/components/OrderHistory";
 import EditProfileSheet from "@/components/EditProfileSheet";
+import RiwayatTabs from "@/components/RiwayatTabs";
 
 export const dynamic = "force-dynamic";
 
@@ -50,24 +51,28 @@ function parseStrings(cs: string | null) {
 export default async function RiwayatPage({ params, searchParams }: { params: { phone: string }; searchParams: { tab?: string } }) {
   const phone = normalizePhone(decodeURIComponent(params.phone));
   const tab = searchParams.tab === "pesanan" ? "pesanan" : "stringing";
-  const orders = phone
-    ? await prisma.sfOrder.findMany({
+  // Semua data diambil paralel (dulu berurutan → halaman lambat muncul).
+  const [orders, pts, member, reward] = await Promise.all([
+    phone
+    ? prisma.sfOrder.findMany({
         where: { phone },
         orderBy: { createdAt: "desc" },
         take: 100,
         select: { resultCode: true, chosenString: true, tensionLbs: true, tensionCrossLbs: true, racket: true, stringerName: true, status: true, createdAt: true, customerName: true, branch: { select: { name: true } } },
       })
-    : [];
+    : Promise.resolve([]),
+    // Ace Points: tier + saldo dihitung di Tirtonichub (per-tier, belanja 12 bln, sejak 1 Nov 2026).
+    fetchAcePoints(phone),
+    // Profil member (nama + ultah) untuk edit profil + centang "profil lengkap".
+    phone ? safeQuery(() => prisma.member.findUnique({ where: { phone }, select: { name: true, birthday: true, photo: true } }), null) : null,
+    // Hadiah leaderboard yang belum ditukar (kalau ada) → kartu Redeem Reward.
+    phone ? safeQuery(() => prisma.reward.findFirst({ where: { phone, redeemedAt: null }, orderBy: { createdAt: "desc" } }), null) : null,
+  ]);
 
   const name = orders.find((o) => o.customerName)?.customerName ?? null;
   const selesai = orders.filter((o) => o.status === "selesai").length;
   const proses = orders.filter((o) => o.status === "antri" || o.status === "dikerjakan").length;
 
-  // Ace Points: tier + saldo dihitung di Tirtonichub (per-tier, belanja 12 bln, sejak 1 Nov 2026).
-  const pts = await fetchAcePoints(phone);
-
-  // Profil member (nama + ultah) untuk edit profil + centang "profil lengkap".
-  const member = phone ? await safeQuery(() => prisma.member.findUnique({ where: { phone }, select: { name: true, birthday: true, photo: true } }), null) : null;
   const displayName = member?.name ?? name;
   const birthdayISO = member?.birthday ? member.birthday.toISOString().slice(0, 10) : null;
   const profileComplete = !!(member?.name && member?.birthday);
@@ -99,10 +104,6 @@ export default async function RiwayatPage({ params, searchParams }: { params: { 
   const maxN = Math.max(1, ...months.map((x) => x.n));
   const totalThisWindow = months.reduce((a, b) => a + b.n, 0);
 
-  // Hadiah leaderboard yang belum ditukar (kalau ada) → kartu Redeem Reward.
-  const reward = phone
-    ? await safeQuery(() => prisma.reward.findFirst({ where: { phone, redeemedAt: null }, orderBy: { createdAt: "desc" } }), null)
-    : null;
 
   const initial = (displayName ?? "T").trim().charAt(0).toUpperCase() || "T";
   const greeting = `Selamat ${salam()}`;
@@ -139,27 +140,14 @@ export default async function RiwayatPage({ params, searchParams }: { params: { 
           </div>
         </div>
 
-        {/* Segmented switch */}
-        <nav className="flex items-center rounded-2xl bg-slate-200/70 p-1 backdrop-blur-xl">
-          {([["stringing", "Stringing"], ["pesanan", "Pesanan Toko"]] as const).map(([k, l]) => {
-            const activeTab = tab === k;
-            return (
-              <Link
-                key={k}
-                href={k === "stringing" ? `/riwayat/${encodeURIComponent(phone ?? "")}` : `/riwayat/${encodeURIComponent(phone ?? "")}?tab=pesanan`}
-                className={`flex-1 rounded-[12px] px-3 py-2 text-center text-xs font-semibold tracking-tight transition ${activeTab ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:bg-white/40 hover:text-slate-900"}`}
-              >
-                {l}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Segmented switch: ganti tab langsung di browser (kedua isi sudah dirender), tanpa tunggu server */}
+        <RiwayatTabs initial={tab} />
       </header>
 
       <main className="relative z-10 space-y-4 px-5 pt-4">
         {/* ======= Kartu Tirtonic Ace (loyalty) ======= */}
         <Link href={`/riwayat/${encodeURIComponent(phone ?? "")}/tier`} className={`relative flex aspect-[1.586/1] flex-col justify-between overflow-hidden rounded-2xl border p-5 shadow-[0_24px_48px_-12px_rgba(13,92,58,0.4)] ${ink} ${d ? "border-white/15" : "border-slate-300"}`} style={{ background: card.bg }}>
-          <div className={`pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full blur-2xl ${d ? "bg-white/10" : "bg-white/40"}`} />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full" style={{ background: `radial-gradient(circle, rgba(255,255,255,${d ? 0.1 : 0.4}) 0%, transparent 70%)` }} />
           <svg className={`pointer-events-none absolute inset-0 h-full w-full ${d ? "opacity-[0.12]" : "opacity-[0.07]"}`} fill="none" viewBox="0 0 320 200" stroke="currentColor" aria-hidden>
             <rect x="20" y="16" width="280" height="168" strokeWidth="2" />
             <line x1="160" x2="160" y1="16" y2="184" strokeWidth="2" />
@@ -242,9 +230,11 @@ export default async function RiwayatPage({ params, searchParams }: { params: { 
           </Link>
         )}
 
-        {tab === "pesanan" ? (
+        <div data-tab-panel="pesanan" hidden={tab !== "pesanan"}>
           <OrderHistory phone={phone ?? ""} />
-        ) : orders.length === 0 ? (
+        </div>
+        <div data-tab-panel="stringing" hidden={tab !== "stringing"} className="space-y-4">
+        {orders.length === 0 ? (
           <p className="rounded-3xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-400 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)]">
             {phone ? "Belum ada riwayat stringing untuk nomor ini." : "Nomor WhatsApp pada tautan ini tidak valid."}
           </p>
@@ -377,6 +367,7 @@ export default async function RiwayatPage({ params, searchParams }: { params: { 
             </section>
           </>
         )}
+        </div>
       </main>
 
       <StringingBottomNav active="home" phone={phone} />

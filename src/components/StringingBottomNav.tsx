@@ -36,7 +36,7 @@ export default function StringingBottomNav({ active, phone }: { active: Key; pho
   ];
   return (
     <nav className="fixed inset-x-0 bottom-4 z-20 mx-auto max-w-md px-4">
-      <div className="flex items-stretch justify-around rounded-full border border-gray-100 bg-white/95 px-2 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
+      <div className="flex items-stretch justify-around rounded-full border border-gray-100 bg-white px-2 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
         {items.map((it) => (
           <Link
             key={it.key}
