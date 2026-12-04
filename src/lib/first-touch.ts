@@ -36,3 +36,21 @@ export function sourceLabel(tag?: string, ref?: string): string {
   if (r.includes("tokopedia") || r.includes("shopee")) return "Marketplace";
   return r.replace(/^www\./, "");
 }
+
+// ID pengunjung Google dari cookie (diset GTM/GA4 & Conversion Linker) — dipakai Tirtonichub untuk kirim purchase ke GA4.
+// _ga = GA1.1.<client_id>; _ga_8SEHXV32QQX = GS1.1.<session_id>.… atau GS2.1.s<session_id>$…; _gcl_aw = GCL.<ts>.<gclid>
+export function parseGa(ga?: string, sesi?: string, gcl?: string) {
+  return {
+    gaClientId: ga?.match(/^GA\d\.\d\.(\d+\.\d+)$/)?.[1] ?? null,
+    gaSessionId: sesi?.match(/^GS\d\.\d\.s?(\d+)/)?.[1] ?? null,
+    gclid: gcl?.split(".").slice(2).join(".") || null,
+  };
+}
+export function readGa() {
+  try {
+    const c = cookies();
+    return parseGa(c.get("_ga")?.value, c.get("_ga_8SEHXV32QQX")?.value, c.get("_gcl_aw")?.value);
+  } catch {
+    return parseGa();
+  }
+}
