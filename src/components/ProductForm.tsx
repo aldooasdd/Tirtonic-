@@ -1,6 +1,9 @@
 "use client";
 import { ATRIBUT_FORM } from "@/lib/shop-kat";
 
+// "100 in²" → "100", "98–99 in²" → "98", "< 98 in²" → "97" (balik ke angka saat form dibuka).
+const headAngka = (x: string) => { const n = Number(x.match(/\d+/)?.[0]); return Number.isFinite(n) ? String(x.trim().startsWith("<") ? n - 1 : n) : x; };
+
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { KATEGORI } from "@/lib/constants";
@@ -257,7 +260,7 @@ export default function ProductForm({
               {ATRIBUT_FORM[kategori].map((f) => (
                 <div key={`${kategori}-${f.key}`}>
                   <label className="label">{f.label}</label>
-                  <input name={`atr_${f.key}`} defaultValue={((product?.atribut as Record<string, string[]> | undefined)?.[f.key] ?? []).join(", ")} placeholder={f.contoh} className="field" />
+                  <input name={`atr_${f.key}`} defaultValue={((product?.atribut as Record<string, string[]> | undefined)?.[f.key] ?? []).map((x) => (f.key === "head" ? headAngka(x) : x)).join(", ")} placeholder={f.contoh} className="field" />
                 </div>
               ))}
             </div>

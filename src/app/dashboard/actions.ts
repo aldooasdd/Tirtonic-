@@ -1,6 +1,7 @@
 "use server";
 
 import { uniqueProductSlug } from "@/lib/product-slug";
+import { headLabel } from "@/lib/shop-kat";
 import { claimsOwingPhoto } from "@/lib/demo-photos";
 
 import { redirect } from "next/navigation";
@@ -95,7 +96,9 @@ function parseAtribut(formData: FormData): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [k, v] of formData.entries()) {
     if (!k.startsWith("atr_")) continue;
-    const vals = String(v).split(",").map((x) => x.trim()).filter(Boolean);
+    let vals = String(v).split(",").map((x) => x.trim()).filter(Boolean);
+    // Head size cukup diketik angka ("100", "98") → kelompok filter ("100 in²", "98–99 in²").
+    if (k === "atr_head") vals = [...new Set(vals.map((x) => { const n = Number(x.match(/\d+(\.\d+)?/)?.[0]); return Number.isFinite(n) ? headLabel(n) : x; }))];
     if (vals.length) out[k.slice(4)] = vals;
   }
   return out;

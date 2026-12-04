@@ -97,6 +97,9 @@ export function spekKartuRaket(r: Pick<Row, "nama" | "variants" | "lab">) {
 
 const WARNA: Record<string, string> = { gray: "Abu-abu", grey: "Abu-abu", abu: "Abu-abu", "abu-abu": "Abu-abu", black: "Hitam", white: "Putih", yellow: "Kuning", blue: "Biru", red: "Merah", green: "Hijau" };
 
+/** Head size (in²) → kelompok filter shop. */
+export const headLabel = (h: number) => (h < 98 ? "< 98 in²" : h < 100 ? "98–99 in²" : h <= 100 ? "100 in²" : h < 105 ? "101–104 in²" : "105 in² +");
+
 /** Atribut hasil tebakan otomatis per kategori (kunci → nilai). */
 export function otomatis(kat: Kat, r: Row): Record<string, string[]> {
   const n = r.nama;
@@ -106,7 +109,7 @@ export function otomatis(kat: Kat, r: Row): Record<string, string[]> {
     case "raket": {
       const junior = ada(/\b(junior|jr|anak|kids?)\b/i, n);
       const berat = uniq(gramRaket(r).map((g) => (g < 270 ? "< 270 g" : g < 290 ? "270–289 g" : g < 305 ? "290–304 g" : "305 g +")));
-      const head = uniq(headRaket(r).map((h) => (h < 98 ? "< 98 in²" : h < 100 ? "98–99 in²" : h <= 100 ? "100 in²" : h < 105 ? "101–104 in²" : "105 in² +")));
+      const head = uniq(headRaket(r).map(headLabel));
       return {
         usia: [junior ? "Junior" : "Dewasa"],
         level: junior ? ["Pemula"] : uniq(spek("Level pemain").map((l) => LEVEL[l])),
@@ -166,7 +169,7 @@ export const atribut = (kat: Kat, r: Row) => ({ ...otomatis(kat, r), ...Object.f
 
 /** Kunci atribut yang bisa dikoreksi admin per kategori (untuk form dashboard). */
 export const ATRIBUT_FORM: Record<string, { key: string; label: string; contoh: string }[]> = {
-  "Raket Tenis": [{ key: "usia", label: "Usia", contoh: "Dewasa / Junior" }, { key: "level", label: "Level", contoh: "Pemula, Menengah, Mahir, Expert" }, { key: "berat", label: "Berat", contoh: "< 270 g, 270–289 g, 290–304 g, 305 g +" }, { key: "head", label: "Head size", contoh: "100 in², 98–99 in²" }, { key: "pola", label: "Pola senar", contoh: "16x19, 18x20" }],
+  "Raket Tenis": [{ key: "usia", label: "Usia", contoh: "Dewasa / Junior" }, { key: "level", label: "Level", contoh: "Pemula, Menengah, Mahir, Expert" }, { key: "berat", label: "Berat", contoh: "< 270 g, 270–289 g, 290–304 g, 305 g +" }, { key: "head", label: "Head size (in²)", contoh: "100, 98" }, { key: "pola", label: "Pola senar", contoh: "16x19, 18x20" }],
   String: [{ key: "tipe", label: "Tipe", contoh: "Polyester (mono), Multifilament, Synthetic gut, Natural gut, Hybrid" }, { key: "gauge", label: "Gauge", contoh: "1.25, 1.30" }, { key: "kemasan", label: "Kemasan", contoh: "Set 12 m / Reel" }],
   "Sepatu Tenis": [{ key: "gender", label: "Gender", contoh: "Pria / Wanita / Anak" }, { key: "lapangan", label: "Lapangan", contoh: "All court / Clay / Padel" }],
   Apparel: [{ key: "gender", label: "Gender", contoh: "Pria / Wanita / Anak / Unisex" }, { key: "jenis", label: "Jenis", contoh: "Kaos, Polo, Celana, Rok, Dress, Jaket, …" }],
