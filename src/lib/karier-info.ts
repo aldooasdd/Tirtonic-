@@ -89,10 +89,13 @@ export const POSISI: Posisi[] = [
 
 export const posisiBySlug = (s: string) => POSISI.find((p) => p.slug === s);
 
-export const BENEFIT = [
-  "Diskon karyawan untuk produk dan jasa stringing",
-  "BPJS Kesehatan dan Ketenagakerjaan",
-  // TODO HR: [Bonus penjualan / insentif target], [Benefit lain, misalnya jatah stringing gratis]
+export const BENEFIT: { judul: string; isi: string; ikon: string }[] = [
+  { judul: "Gaji pokok", isi: "Penghasilan tetap yang dibayarkan setiap bulan.", ikon: "gaji" },
+  { judul: "Tunjangan kerja", isi: "Tambahan penghasilan di luar gaji pokok.", ikon: "tunjangan" },
+  { judul: "Bonus", isi: "Apresiasi untuk kinerja dan pencapaian target.", ikon: "bonus" },
+  { judul: "THR", isi: "Tunjangan Hari Raya setiap tahun.", ikon: "thr" },
+  { judul: "Liburan", isi: "Waktu rehat untuk mengisi ulang energi.", ikon: "libur" },
+  { judul: "Diskon karyawan", isi: "Potongan harga untuk produk dan jasa stringing.", ikon: "diskon" },
 ];
 
 export const DURASI_MENIT = 15;
