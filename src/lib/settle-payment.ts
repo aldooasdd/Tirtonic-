@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { markOrderPaid } from "@/lib/orders";
 import { markPreorderDpPaid, markPreorderLunas } from "@/lib/preorder";
 import { sendWa } from "@/lib/wa";
+import { markTukarPaid } from "@/lib/tukar-ukuran";
 
 const ADMIN_WA = "6285163215511"; // sama dgn nomor admin di lib/format.ts
 
@@ -19,6 +20,8 @@ export async function settleInvoice(invoice: string, info: { gateway: string; me
   if (poDp) return void (await markPreorderDpPaid(poDp.id, info.ref));
   const poLunas = await prisma.preorderOrder.findUnique({ where: { invoiceLunas: invoice }, select: { id: true } });
   if (poLunas) return void (await markPreorderLunas(invoice, info.ref));
+  // Selisih tukar ukuran (invoice TKR-…)
+  if (await markTukarPaid(invoice)) return;
 
   console.error(`${info.gateway} notify: invoice tidak ditemukan`, invoice);
   await sendWa(ADMIN_WA, `⚠️ Pembayaran ${info.gateway} LUNAS tapi pesanan tidak ada di web.\nInvoice: ${invoice}${info.amount ? `\nNominal: Rp ${info.amount.toLocaleString("id-ID")}` : ""}\nCek dashboard ${info.gateway} & hubungi customer.`).catch(() => false);

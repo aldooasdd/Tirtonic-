@@ -5,6 +5,19 @@ import CustomerTracking from "@/components/CustomerTracking";
 import ReviewForm from "@/components/ReviewForm";
 import PaymentCountdown from "@/components/PaymentCountdown";
 import { expirePendingOrders, PAY_WINDOW_MIN } from "@/lib/orders";
+import TukarUkuran from "@/components/TukarUkuran";
+import { cekBayarTukar } from "@/lib/tukar-ukuran";
+import { AKTIF, masihBoleh } from "@/lib/tukar-hitung";
+import { batalkanTukar } from "@/app/riwayat/tukar-ukuran-actions";
+
+const TUKAR: Record<string, string> = {
+  BAYAR: "Menunggu bayar selisih",
+  DIAJUKAN: "Diajukan · kirim barang lama ke toko",
+  DITERIMA: "Barang lama diterima · pengganti disiapkan",
+  DIKIRIM: "Pengganti dikirim",
+  DITOLAK: "Ditolak",
+  BATAL: "Dibatalkan",
+};
 
 const BADGE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-700",
@@ -29,10 +42,16 @@ export default async function OrderHistory({ phone }: { phone: string }) {
       where: { telepon: { in: phoneVariants } },
       orderBy: { createdAt: "desc" },
       take: 100,
-      include: { items: true, reviews: { select: { productNama: true, rating: true } } },
+      include: { items: true, reviews: { select: { productNama: true, rating: true } }, tukar: { orderBy: { createdAt: "desc" } } },
     }),
     []
   );
+
+  const bayar = orders.flatMap((o) => o.tukar.filter((t) => t.status === "BAYAR"));
+  if (bayar.length) {
+    await cekBayarTukar(bayar);
+    for (const o of orders) o.tukar = await prisma.tukarUkuran.findMany({ where: { orderId: o.id }, orderBy: { createdAt: "desc" } });
+  }
 
   if (orders.length === 0) {
     return <p className="glass-card rounded-2xl p-8 text-center text-sm text-gray-400">Belum ada pesanan untuk nomor ini.</p>;
@@ -53,6 +72,9 @@ export default async function OrderHistory({ phone }: { phone: string }) {
             <ul className="mt-3 space-y-2">
               {o.items.map((i) => {
                 const rv = o.reviews.find((r) => r.productNama === i.nama);
+                const tk = o.tukar.find((t) => t.orderItemId === i.id);
+                const bisaTukar = masihBoleh(o) && !!i.productId && !(tk && AKTIF.includes(tk.status));
+                const tombol = bisaTukar ? <TukarUkuran orderId={o.id} itemId={i.id} phone={phone} nama={`${i.nama}${i.varian ? ` (${i.varian})` : ""}`} /> : null;
                 return (
                   <li key={i.id} className="flex gap-3 text-sm">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-gray-100">
@@ -66,8 +88,26 @@ export default async function OrderHistory({ phone }: { phone: string }) {
                       <p className="text-xs text-gray-500">{rupiah(i.harga * i.qty)}</p>
                       {o.status === "DELIVERED" && (
                         reviewed.has(i.nama)
-                          ? <p className="mt-0.5 text-xs"><span className="text-amber-400">{"★".repeat(rv!.rating)}</span><span className="text-gray-300">{"★".repeat(5 - rv!.rating)}</span> <span className="text-gray-400">· sudah dinilai</span></p>
-                          : <ReviewForm orderId={o.id} phone={phone} productNama={i.nama} />
+                          ? <>
+                              <p className="mt-0.5 text-xs"><span className="text-amber-400">{"★".repeat(rv!.rating)}</span><span className="text-gray-300">{"★".repeat(5 - rv!.rating)}</span> <span className="text-gray-400">· sudah dinilai</span></p>
+                              {tombol && <div className="mt-2">{tombol}</div>}
+                            </>
+                          : <ReviewForm orderId={o.id} phone={phone} productNama={i.nama}>{tombol}</ReviewForm>
+                      )}
+                      {tk && (
+                        <div className="mt-2 rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-xs">
+                          <p className="font-semibold text-gray-800">Tukar → {tk.baruNama}{tk.baruVarian ? ` (${tk.baruVarian})` : ""}</p>
+                          <p className="mt-0.5 text-gray-600">{TUKAR[tk.status] ?? tk.status}{tk.selisih ? ` · selisih ${rupiah(tk.selisih)}` : ""}{tk.resi ? ` · resi ${tk.kurir ?? ""} ${tk.resi}` : ""}</p>
+                          {tk.status === "DITOLAK" && tk.catatan && <p className="mt-0.5 text-red-600">{tk.catatan}</p>}
+                          {tk.status === "BAYAR" && (
+                            <div className="mt-2 flex gap-2">
+                              {tk.paymentUrl && <a href={tk.paymentUrl} className="rounded-full bg-primary px-3 py-1 font-semibold text-white">Bayar selisih</a>}
+                              <form action={async () => { "use server"; await batalkanTukar(tk.id, phone); }}>
+                                <button className="rounded-full border px-3 py-1 text-gray-500">Batalkan</button>
+                              </form>
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
                   </li>

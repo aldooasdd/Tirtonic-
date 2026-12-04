@@ -8,6 +8,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!isAuthed()) return <>{children}</>;
   const role = currentRole();
   const toShip = can("pesanan") ? await safeQuery(() => prisma.order.count({ where: { status: "PAID" } }), 0) : 0;
+  const tukar = can("pesanan") ? await safeQuery(() => prisma.tukarUkuran.count({ where: { status: { in: ["DIAJUKAN", "DITERIMA"] } } }), 0) : 0;
 
   const pick = (items: (NavItem | false)[]) => items.filter(Boolean) as NavItem[];
   const hasHome = (["produk", "kupon", "artikel", "hero", "store", "brand", "sponsor"] as const).some((x) => can(x));
@@ -17,6 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       can("produk") && { href: "/dashboard#produk", label: "Produk", icon: "box" },
       can("pesanan") && { href: "/dashboard/orders", label: "Pesanan", icon: "bag", badge: toShip },
       can("pesanan") && { href: "/dashboard/preorder", label: "Pre-Order", icon: "clock" },
+      can("pesanan") && { href: "/dashboard/tukar-ukuran", label: "Tukar Ukuran", icon: "truck", badge: tukar },
       can("produk") && { href: "/dashboard/promo", label: "Promo / Diskon", icon: "tag" },
       can("produk") && { href: "/dashboard/google", label: "Google Merchant", icon: "external" },
       can("produk") && { href: "/dashboard/bandingkan", label: "Compare", icon: "chart" },

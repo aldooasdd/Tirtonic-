@@ -54,7 +54,7 @@ function genInvoice(): string {
 }
 
 // Diskon ≥50% → promo B1G1: harga normal (diskonnya hilang), potongan dihitung per pasang.
-const effHarga = (harga: number, hargaDiskon: number | null) =>
+export const effHarga = (harga: number, hargaDiskon: number | null) =>
   hargaDiskon != null && hargaDiskon < harga && !isB1G1(harga, hargaDiskon) ? hargaDiskon : harga;
 
 const wasDiscounted = (harga: number, hargaDiskon: number | null) => hargaDiskon != null && hargaDiskon < harga && !isB1G1(harga, hargaDiskon);

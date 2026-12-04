@@ -154,6 +154,7 @@ model Order {
   deliveredAt DateTime? // diisi saat admin tandai pesanan diterima
   items       OrderItem[]
   reviews     Review[]
+  tukar       TukarUkuran[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 }
@@ -717,4 +718,42 @@ model ComparePick {
   judul    String
   itemIds  String[]
   urutan   Int      @default(0)
+}
+
+// Tukar ukuran / produk sekategori dari riwayat pesanan (≤3 hari setelah Diterima), diproses di /dashboard/tukar-ukuran.
+// Lebih mahal → bayar selisih (gerbang bayar, invoice TKR-…); lebih murah → sisa hangus. Ongkir kirim pengganti gratis.
+// status: BAYAR (tunggu selisih) → DIAJUKAN (tunggu barang lama sampai) → DITERIMA (barang lama sampai, stok balik)
+//         → DIKIRIM (resi pengganti, stok baru dipotong) | DITOLAK | BATAL
+model TukarUkuran {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItemId String
+  lamaNama    String
+  lamaVarian  String?
+  lamaHarga   Int
+  lamaGambar  String?
+  productId   String
+  variantId   String?
+  baruNama    String
+  baruVarian  String?
+  baruHarga   Int
+  baruGambar  String?
+  selisih     Int // yang dibayar pembeli (≥0)
+  hangus      Int       @default(0) // sisa harga lama yang hangus
+  alasan      String?
+  status      String    @default("DIAJUKAN")
+  invoice     String?   @unique // pembayaran selisih
+  paymentUrl  String?
+  paidAt      DateTime?
+  resi        String? // resi kirim barang pengganti
+  kurir       String?
+  catatan     String? // catatan admin (alasan tolak, dll)
+  diterimaAt  DateTime?
+  dikirimAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([orderId])
+  @@index([status])
 }
