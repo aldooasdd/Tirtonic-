@@ -50,7 +50,7 @@ function Raket() {
     <svg viewBox="0 0 360 480" className="h-auto w-full max-w-[360px]" role="img" aria-label="Ilustrasi raket tenis dan bola">
       <defs>
         <linearGradient id="rk-frame" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3a3d3a" /><stop offset="1" stopColor="#1c1e1c" />
+          <stop offset="0" stopColor="#62675f" /><stop offset="1" stopColor="#33372f" />
         </linearGradient>
         <linearGradient id="rk-grip" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#2a2c2a" /><stop offset="0.5" stopColor="#3b3e3b" /><stop offset="1" stopColor="#232523" />
@@ -68,7 +68,7 @@ function Raket() {
         </g>
         {/* rangka */}
         <ellipse cx="182" cy="198" rx="120" ry="150" fill="none" stroke="url(#rk-frame)" strokeWidth="16" />
-        <ellipse cx="182" cy="198" rx="126" ry="156" fill="none" stroke="#ffffff" strokeOpacity="0.08" strokeWidth="1.5" />
+        <ellipse cx="182" cy="198" rx="126" ry="156" fill="none" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1.5" />
         <path d="M128 330 L170 392 M236 330 L194 392" stroke="url(#rk-frame)" strokeWidth="14" strokeLinecap="round" fill="none" />
         {/* grip */}
         <rect x="167" y="388" width="30" height="96" rx="6" fill="url(#rk-grip)" />
