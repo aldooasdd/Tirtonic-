@@ -14,7 +14,7 @@ function Submit() {
 }
 
 // Form rating 1–5 bintang + komentar untuk satu produk di pesanan DELIVERED.
-export default function ReviewForm({ orderId, phone, productNama }: { orderId: string; phone: string; productNama: string }) {
+export default function ReviewForm({ orderId, phone, productNama, children }: { orderId: string; phone: string; productNama: string; children?: React.ReactNode }) {
   const [state, action] = useFormState<ReviewState, FormData>(submitReview, {});
   const [rating, setRating] = useState(0);
 
@@ -43,7 +43,10 @@ export default function ReviewForm({ orderId, phone, productNama }: { orderId: s
       />
       <div className="mt-2 flex items-center justify-between gap-2">
         {state.error ? <p className="text-xs text-red-600">{state.error}</p> : <span />}
-        <Submit />
+        <div className="flex flex-wrap justify-end gap-2">
+          {children}
+          <Submit />
+        </div>
       </div>
     </form>
   );
