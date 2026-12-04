@@ -61,13 +61,27 @@ const DEFAULT: AcePoints = {
   isCoach: false,
 };
 
-export type Row = { t: number; amount: number };
+export type Row = { t: number; amount: number; nota?: string | null };
 
-// Poin HANYA dari Rekap Penjualan Tirtonichub (nota offline hub), per keputusan owner.
-// Transaksi tirtonic.com (Order online & stringing) TIDAK dihitung.
+// Poin dari Rekap Penjualan Tirtonichub (nota hub) + Order tirtonic.com yang lunas (owner, 4 Des 2026).
+// Order web yang invoice-nya sudah dicatat jadi nota di hub tidak dihitung dua kali. Stringing tetap tidak.
 async function rowsFor(phone: string, base?: string, secret?: string): Promise<Row[]> {
-  const rows = (await hubRows(phone, base, secret)) ?? (await cachedRows(phone));
-  return rows.sort((a, b) => a.t - b.t);
+  const hub = (await hubRows(phone, base, secret)) ?? (await cachedRows(phone));
+  const nota = new Set(hub.map((r) => r.nota?.trim().toUpperCase()).filter(Boolean));
+  const web = (await webRows(phone)).filter((r) => !nota.has(r.nota!.toUpperCase()));
+  return [...hub, ...web].sort((a, b) => a.t - b.t);
+}
+
+// Order web lunas (nilai tanpa ongkir), nomor dicocokkan dalam bentuk 62.., 0.., 8.., +62..
+async function webRows(phone: string): Promise<Row[]> {
+  const rest = phone.startsWith("62") ? phone.slice(2) : phone;
+  const os = await prisma.order
+    .findMany({
+      where: { status: { in: ["PAID", "SHIPPED", "DELIVERED"] }, paidAt: { gte: SINCE }, telepon: { in: [phone, `0${rest}`, rest, `+${phone}`] } },
+      select: { invoice: true, paidAt: true, total: true, ongkir: true },
+    })
+    .catch(() => []);
+  return os.map((o) => ({ t: o.paidAt!.getTime(), amount: o.total - o.ongkir, nota: o.invoice }));
 }
 
 // null = hub tak bisa dihubungi (beda dgn nomor tanpa nota). Sukses → salinan disimpan.
@@ -79,8 +93,8 @@ async function hubRows(phone: string, base?: string, secret?: string): Promise<R
     u.searchParams.set("raw", "1");
     const res = await fetch(u, { headers: { "x-points-secret": secret }, cache: "no-store", signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;
-    const j = (await res.json()) as { rows?: { soldAt: string; grandTotal: number }[] };
-    const rows = (j.rows ?? []).map((r) => ({ t: new Date(r.soldAt).getTime(), amount: r.grandTotal }));
+    const j = (await res.json()) as { rows?: { soldAt: string; grandTotal: number; notaNo?: string | null }[] };
+    const rows = (j.rows ?? []).map((r) => ({ t: new Date(r.soldAt).getTime(), amount: r.grandTotal, nota: r.notaNo ?? null }));
     await prisma.pointsCache
       .upsert({ where: { phone }, create: { phone, rows }, update: { rows } })
       .catch(() => null);
