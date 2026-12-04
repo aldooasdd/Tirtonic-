@@ -1,0 +1,72 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { hubAuthed } from "@/lib/hub-auth";
+import { hapusPrivat, urlPrivat } from "@/lib/storage";
+import { jalur, persen, rincian, type Jawaban, type Skor } from "@/lib/karier";
+
+export const dynamic = "force-dynamic";
+
+// Pelamar /karier untuk Tirtonichub (HR → Rekrutmen). Kunci: x-hub-secret.
+// GET            → daftar pelamar + skor ringkas
+// GET ?id=       → detail + rincian jawaban (dengan kunci) + link CV 1 jam
+// POST {id, status?, catatan?, nilaiIsian?} → ubah; POST {id, hapus:true} → hapus data + CV (permintaan pelamar, UU PDP)
+
+const STATUS = ["BARU", "DISELEKSI", "INTERVIEW", "DITERIMA", "DITOLAK"];
+const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+type Row = Awaited<ReturnType<typeof prisma.pelamar.findFirstOrThrow>>;
+function ringkas(p: Row) {
+  const skor = p.skor as Skor | null;
+  const ni = p.nilaiIsian as Record<string, number> | null;
+  return {
+    id: p.id, posisi: p.posisi, nama: p.nama, telepon: p.telepon, email: p.email, cabang: p.cabang,
+    portofolio: p.portofolio, pesan: p.pesan, status: p.status, catatan: p.catatan,
+    createdAt: p.createdAt, mulaiAt: p.mulaiAt, selesaiAt: p.selesaiAt,
+    tesSelesai: p.posisi === "talent" ? null : !!p.jawaban,
+    skor: skor ? { ...persen(skor, ni), tenis: skor.tenis, gaya: skor.gaya, isian: skor.isian } : null,
+    nilaiIsian: ni,
+  };
+}
+
+export async function GET(req: NextRequest) {
+  if (!hubAuthed(req)) return bad("unauthorized", 401);
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id) {
+    const rows = await prisma.pelamar.findMany({ orderBy: { createdAt: "desc" }, take: 500 });
+    return NextResponse.json({ pelamar: rows.map(ringkas) });
+  }
+  const p = await prisma.pelamar.findUnique({ where: { id } });
+  if (!p) return bad("tidak ditemukan", 404);
+  const j = jalur(p.posisi);
+  return NextResponse.json({
+    pelamar: ringkas(p),
+    cvUrl: p.cvPath ? await urlPrivat(p.cvPath) : null,
+    rincian: j && p.jawaban ? rincian(j, p.jawaban as Jawaban, p.portofolio) : null,
+  });
+}
+
+export async function POST(req: NextRequest) {
+  if (!hubAuthed(req)) return bad("unauthorized", 401);
+  const b = (await req.json().catch(() => null)) as { id?: string; status?: string; catatan?: string | null; nilaiIsian?: Record<string, number>; hapus?: boolean } | null;
+  if (!b?.id) return bad("id wajib");
+  const p = await prisma.pelamar.findUnique({ where: { id: b.id } });
+  if (!p) return bad("tidak ditemukan", 404);
+
+  if (b.hapus) {
+    if (p.cvPath) await hapusPrivat(p.cvPath).catch(() => null);
+    await prisma.pelamar.delete({ where: { id: p.id } });
+    return NextResponse.json({ ok: true });
+  }
+  if (b.status != null && !STATUS.includes(b.status)) return bad("status tidak valid");
+  let nilaiIsian: Record<string, number> | undefined;
+  if (b.nilaiIsian) {
+    const boleh = (p.skor as Skor | null)?.isian ?? [];
+    nilaiIsian = { ...((p.nilaiIsian as Record<string, number> | null) ?? {}) };
+    for (const [k, v] of Object.entries(b.nilaiIsian)) if (boleh.includes(k)) nilaiIsian[k] = Math.max(0, Math.min(3, Math.round(Number(v) || 0)));
+  }
+  const u = await prisma.pelamar.update({
+    where: { id: p.id },
+    data: { ...(b.status ? { status: b.status } : {}), ...(b.catatan !== undefined ? { catatan: b.catatan?.slice(0, 2000) || null } : {}), ...(nilaiIsian ? { nilaiIsian } : {}) },
+  });
+  return NextResponse.json({ pelamar: ringkas(u) });
+}

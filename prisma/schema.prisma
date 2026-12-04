@@ -24,33 +24,33 @@ enum OrderStatus {
 // ── Pre-order ───────────────────────────────────────────────────────────────
 // Produk PO: customer bayar DP dulu (min 100rb, via DOKU), barang menyusul.
 model PreorderProduct {
-  id        String          @id @default(cuid())
-  nama      String
-  tagline   String? // subjudul hero landing, mis. "Hello, hello."
-  slogan    String? // slogan pendek di bawah nama produk (hero landing)
-  launchAt  DateTime? // tanggal hari-H launching (buat countdown di hero)
-  harga     Int // harga penuh
-  gambar    String[]        @default([]) // foto produk (galeri di halaman detail)
-  bannerDesktop String? // (lama) foto hero desktop tunggal — fallback
-  bannerMobile  String? // (lama) foto hero HP tunggal — fallback
-  bannersDesktop String[] @default([]) // slide hero desktop (beberapa foto)
-  bannersMobile  String[] @default([]) // slide hero HP (beberapa foto)
-  lunasBenefits  String[] @default([]) // benefit khusus kalau bayar lunas (satu per baris)
-  kuota          Int?     // total slot PO (buat hitungan "X/kuota" di landing). null = tanpa batas
-  dpMin          Int      @default(100000) // DP minimal. 0 = tanpa minimum (DP bebas)
-  showOnLanding  Boolean  @default(true) // tampil di hero landing. false = cuma di halaman /preorder
-  varianLabel    String?  // nama atribut varian bebas (mis. "Warna", "Ukuran", "Edisi")
-  sizeChart      String?  // foto panduan ukuran (size chart), tampil samping pilih ukuran
-  deskripsi String?
+  id             String            @id @default(cuid())
+  nama           String
+  tagline        String? // subjudul hero landing, mis. "Hello, hello."
+  slogan         String? // slogan pendek di bawah nama produk (hero landing)
+  launchAt       DateTime? // tanggal hari-H launching (buat countdown di hero)
+  harga          Int // harga penuh
+  gambar         String[]          @default([]) // foto produk (galeri di halaman detail)
+  bannerDesktop  String? // (lama) foto hero desktop tunggal — fallback
+  bannerMobile   String? // (lama) foto hero HP tunggal — fallback
+  bannersDesktop String[]          @default([]) // slide hero desktop (beberapa foto)
+  bannersMobile  String[]          @default([]) // slide hero HP (beberapa foto)
+  lunasBenefits  String[]          @default([]) // benefit khusus kalau bayar lunas (satu per baris)
+  kuota          Int? // total slot PO (buat hitungan "X/kuota" di landing). null = tanpa batas
+  dpMin          Int               @default(100000) // DP minimal. 0 = tanpa minimum (DP bebas)
+  showOnLanding  Boolean           @default(true) // tampil di hero landing. false = cuma di halaman /preorder
+  varianLabel    String? // nama atribut varian bebas (mis. "Warna", "Ukuran", "Edisi")
+  sizeChart      String? // foto panduan ukuran (size chart), tampil samping pilih ukuran
+  deskripsi      String?
   bonusNama      String? // bonus jika bayar penuh (lunas) di awal: nama
   bonusDeskripsi String? // bonus: deskripsi
   bonusFoto      String? // bonus: foto
-  isiBox    String[]        @default([]) // "What's in the Box" — daftar isi kotak
-  estimasi  String? // mis. "Tiba akhir November"
-  isActive  Boolean         @default(true)
-  createdAt DateTime        @default(now())
-  orders    PreorderOrder[]
-  variants  PreorderVariant[]
+  isiBox         String[]          @default([]) // "What's in the Box" — daftar isi kotak
+  estimasi       String? // mis. "Tiba akhir November"
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  orders         PreorderOrder[]
+  variants       PreorderVariant[]
 }
 
 // Varian produk PO (opsional). Kalau ada, customer wajib pilih; harga & stok per varian.
@@ -123,40 +123,40 @@ model PreorderOrder {
 // atau dikonfirmasi manual oleh admin. Nomor resi hanya disimpan & dikirim ke
 // customer (lewat webhook n8n); pelacakannya tetap di situs kurir.
 model Order {
-  id          String      @id @default(cuid())
-  invoice     String      @unique // TIRT-YYMMDD-XXXX, dipakai juga sebagai referensi DOKU
-  nama        String
-  email       String
-  telepon     String
-  alamat      String
-  kota        String
-  provinsi    String
-  kodePos     String?
-  catatan     String?
-  kurir       String // opsi pengiriman yang dipilih (label + estimasi)
-  ongkir      Int
-  subtotal    Int
-  diskon      Int         @default(0) // potongan dari kupon
-  kupon       String? // kode kupon yang dipakai
-  voucherId   String? // MemberVoucher yang dipakai (otomatis dari nomor HP) — ditandai "used" saat LUNAS
+  id            String        @id @default(cuid())
+  invoice       String        @unique // TIRT-YYMMDD-XXXX, dipakai juga sebagai referensi DOKU
+  nama          String
+  email         String
+  telepon       String
+  alamat        String
+  kota          String
+  provinsi      String
+  kodePos       String?
+  catatan       String?
+  kurir         String // opsi pengiriman yang dipilih (label + estimasi)
+  ongkir        Int
+  subtotal      Int
+  diskon        Int           @default(0) // potongan dari kupon
+  kupon         String? // kode kupon yang dipakai
+  voucherId     String? // MemberVoucher yang dipakai (otomatis dari nomor HP) — ditandai "used" saat LUNAS
   landingPage   String? // halaman pertama pembeli masuk web (first-touch, cookie tt_first)
   landingSource String? // asal kunjungan pertama: Instagram | Google | WhatsApp | Langsung | domain
-  gaClientId  String? // cookie _ga → client_id GA4; Tirtonichub kirim purchase (Measurement Protocol) saat lunas
-  gaSessionId String? // cookie _ga_<measurement id> → session_id (atribusi ke sesi iklan)
-  gclid       String? // cookie _gcl_aw (Conversion Linker), cadangan upload konversi offline Google Ads
-  total       Int
-  status      OrderStatus @default(PENDING)
-  resi        String?
-  metodeBayar String? // diisi dari DOKU (VA / QRIS / dll)
-  paymentRef  String? // referensi transaksi DOKU
-  paidAt      DateTime?
-  shippedAt   DateTime?
-  deliveredAt DateTime? // diisi saat admin tandai pesanan diterima
-  items       OrderItem[]
-  reviews     Review[]
-  tukar       TukarUkuran[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  gaClientId    String? // cookie _ga → client_id GA4; Tirtonichub kirim purchase (Measurement Protocol) saat lunas
+  gaSessionId   String? // cookie _ga_<measurement id> → session_id (atribusi ke sesi iklan)
+  gclid         String? // cookie _gcl_aw (Conversion Linker), cadangan upload konversi offline Google Ads
+  total         Int
+  status        OrderStatus   @default(PENDING)
+  resi          String?
+  metodeBayar   String? // diisi dari DOKU (VA / QRIS / dll)
+  paymentRef    String? // referensi transaksi DOKU
+  paidAt        DateTime?
+  shippedAt     DateTime?
+  deliveredAt   DateTime? // diisi saat admin tandai pesanan diterima
+  items         OrderItem[]
+  reviews       Review[]
+  tukar         TukarUkuran[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
 
 // Penilaian produk oleh customer, hanya setelah pesanan DELIVERED.
@@ -191,50 +191,50 @@ model OrderItem {
 }
 
 model Product {
-  id        String      @id @default(cuid())
-  nama      String
-  kategori  String // Sepatu Tenis | Raket Tenis | String & Grip | Tas & Aksesoris | Bola Tenis
-  brand     String?
-  harga     Int // rupiah, whole number (harga normal)
-  hargaDiskon Int? // harga diskon (opsional); jika < harga → tampil coret + badge
-  slug         String?  @unique // URL ramah-SEO /product/<slug> (dari nama); null → fallback ke id
-  varianLabel  String? // nama Varian 1 (Warna / Ukuran / Type) — isinya disimpan di kolom warna varian
-  diskonPersen Int @default(0) // diskon se-produk (%), berlaku ke semua varian; 0 = tanpa diskon
-  eventAktif Boolean @default(false) // ikut event/promo → tampil di filter "Promo" shop
-  eventCarousel Boolean @default(false) // tampil di carousel event landing page
-  eventNama String? // nama promo/event (judul carousel landing)
-  berat     Int @default(500) // berat satuan (gram), untuk hitung ongkir
-  deskripsi String?
-  gambar    String[] // image URLs (Supabase Storage)
-  sizeChart String? // size chart image URL (from Tokopedia import or manual)
-  ukuran    String[] // shoe sizes, only for Sepatu Tenis
-  atribut   Json     @default("{}") // koreksi filter shop per kategori, mis. {"jenis":["Polo"]}; kosong = ditebak otomatis (src/lib/shop-kat.ts)
-  status    StockStatus @default(READY)
-  stok      Int?        // stok produk non-varian (null = tak terbatas; 0 = habis). Produk bervarian pakai stok per-varian.
-  views     Int         @default(0) // product-page view counter
-  sourceRef String?     @unique // asal impor dari Tirtonichub, mis. "TOKOPEDIA:<productId>" (upsert, tak dobel)
-  variants  ProductVariant[]
-  racketRail RacketRail?
-  merchandise Merchandise?
-  twuStrings TwuString[] // String Finder: senar TWU yg pakai produk ini sbg sumber harga/stok
-  compareItems CompareItem[] // fitur /bandingkan: data lab per produk/varian
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  id            String           @id @default(cuid())
+  nama          String
+  kategori      String // Sepatu Tenis | Raket Tenis | String & Grip | Tas & Aksesoris | Bola Tenis
+  brand         String?
+  harga         Int // rupiah, whole number (harga normal)
+  hargaDiskon   Int? // harga diskon (opsional); jika < harga → tampil coret + badge
+  slug          String?          @unique // URL ramah-SEO /product/<slug> (dari nama); null → fallback ke id
+  varianLabel   String? // nama Varian 1 (Warna / Ukuran / Type) — isinya disimpan di kolom warna varian
+  diskonPersen  Int              @default(0) // diskon se-produk (%), berlaku ke semua varian; 0 = tanpa diskon
+  eventAktif    Boolean          @default(false) // ikut event/promo → tampil di filter "Promo" shop
+  eventCarousel Boolean          @default(false) // tampil di carousel event landing page
+  eventNama     String? // nama promo/event (judul carousel landing)
+  berat         Int              @default(500) // berat satuan (gram), untuk hitung ongkir
+  deskripsi     String?
+  gambar        String[] // image URLs (Supabase Storage)
+  sizeChart     String? // size chart image URL (from Tokopedia import or manual)
+  ukuran        String[] // shoe sizes, only for Sepatu Tenis
+  atribut       Json             @default("{}") // koreksi filter shop per kategori, mis. {"jenis":["Polo"]}; kosong = ditebak otomatis (src/lib/shop-kat.ts)
+  status        StockStatus      @default(READY)
+  stok          Int? // stok produk non-varian (null = tak terbatas; 0 = habis). Produk bervarian pakai stok per-varian.
+  views         Int              @default(0) // product-page view counter
+  sourceRef     String?          @unique // asal impor dari Tirtonichub, mis. "TOKOPEDIA:<productId>" (upsert, tak dobel)
+  variants      ProductVariant[]
+  racketRail    RacketRail?
+  merchandise   Merchandise?
+  twuStrings    TwuString[] // String Finder: senar TWU yg pakai produk ini sbg sumber harga/stok
+  compareItems  CompareItem[] // fitur /bandingkan: data lab per produk/varian
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 }
 
 // A color+size combo with its own price, stock and (per-color) photo.
 // A product with zero variants behaves as before (single harga + optional ukuran).
 model ProductVariant {
-  id        String  @id @default(cuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  warna     String // color name, e.g. "Biru"
-  ukuran    String  @default("") // second axis, e.g. "1.20mm"; "" if the product has no size axis
-  harga     Int // rupiah for this combo (harga normal)
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  warna       String // color name, e.g. "Biru"
+  ukuran      String  @default("") // second axis, e.g. "1.20mm"; "" if the product has no size axis
+  harga       Int // rupiah for this combo (harga normal)
   hargaDiskon Int? // harga diskon (opsional); jika < harga → tampil coret + badge
-  stok      Int     @default(0)
-  gambar    String? // photo for this color (Supabase Storage URL)
-  urutan    Int     @default(0)
+  stok        Int     @default(0)
+  gambar      String? // photo for this color (Supabase Storage URL)
+  urutan      Int     @default(0)
 
   @@index([productId])
 }
@@ -290,37 +290,37 @@ model Merchandise {
 }
 
 model Store {
-  id      String  @id @default(cuid())
-  nama    String // Yogyakarta | Solo
-  alamat  String
-  jam     String?
-  foto    String? // square photo (1080x1080)
-  maps    String? // Google Maps link
-  urutan  Int     @default(0)
+  id     String  @id @default(cuid())
+  nama   String // Yogyakarta | Solo
+  alamat String
+  jam    String?
+  foto   String? // square photo (1080x1080)
+  maps   String? // Google Maps link
+  urutan Int     @default(0)
 }
 
 model SponsorshipSubmission {
-  id String @id @default(cuid())
+  id              String   @id @default(cuid())
   // 1. Penyelenggara
   organisasi      String
   penanggungJawab String
   noWa            String
   email           String
   // 2. Event
-  namaEvent    String?
-  jenisEvent   String[] // Turnamen | Coaching Clinic | Ekshibisi | Lainnya
-  tanggalEvent String?
-  alamatEvent  String?
-  kota         String?
+  namaEvent       String?
+  jenisEvent      String[] // Turnamen | Coaching Clinic | Ekshibisi | Lainnya
+  tanggalEvent    String?
+  alamatEvent     String?
+  kota            String?
   // 3. Proposal
-  ringkasan    String?
-  proposalFile String? // uploaded PDF/Docs URL
+  ringkasan       String?
+  proposalFile    String? // uploaded PDF/Docs URL
   // 4. Bentuk sponsorship
-  bentuk String[] // Produk | Hadiah Turnamen | Uang Tunai | Publikasi/Promosi | Lainnya
+  bentuk          String[] // Produk | Hadiah Turnamen | Uang Tunai | Publikasi/Promosi | Lainnya
   // 5. Manfaat
-  eksposur String?
-  catatan  String?
-  createdAt DateTime @default(now())
+  eksposur        String?
+  catatan         String?
+  createdAt       DateTime @default(now())
 }
 
 // ponytail: no Admin table — single admin via ADMIN_PASSWORD env var (see lib/auth.ts).
@@ -420,29 +420,29 @@ model SfResult {
 }
 
 model SfOrder {
-  id           String        @id @default(cuid())
-  resultCode   String
-  result       SfResult      @relation(fields: [resultCode], references: [code])
-  branchId     String
-  branch       SfBranch      @relation(fields: [branchId], references: [id])
-  phone        String
-  customerName String?
-  chosenRank   Int?
-  chosenString String?
-  tensionLbs   Int? // tarikan Main (lbs) — saran finder, bisa diubah customer
+  id              String        @id @default(cuid())
+  resultCode      String
+  result          SfResult      @relation(fields: [resultCode], references: [code])
+  branchId        String
+  branch          SfBranch      @relation(fields: [branchId], references: [id])
+  phone           String
+  customerName    String?
+  chosenRank      Int?
+  chosenString    String?
+  tensionLbs      Int? // tarikan Main (lbs) — saran finder, bisa diubah customer
   tensionCrossLbs Int? // tarikan Cross (lbs) — saran finder (biasanya Main −2), bisa diubah
-  racket       String? // label raket dari finder, mis. "Power · 100 in²" (head size + jenis)
-  stringerName String? // nama stringer yang mengerjakan — wajib diisi saat mulai kerjakan
-  price        Int? // total harga senar (rupiah) saat order — untuk kasir
-  paidAt       DateTime? // waktu dibayar/lunas (null = belum lunas). Bayar dulu baru dikerjakan.
-  status       SfOrderStatus @default(antri)
-  etaMinutes   Int           @default(30)
-  createdAt    DateTime      @default(now())
-  startedAt    DateTime?
-  finishedAt   DateTime?
-  notifiedInAt DateTime?
-  notifiedDone DateTime?
-  pickedUpAt   DateTime? // raket sudah diambil pelanggan (ditandai kasir Tirtonichub)
+  racket          String? // label raket dari finder, mis. "Power · 100 in²" (head size + jenis)
+  stringerName    String? // nama stringer yang mengerjakan — wajib diisi saat mulai kerjakan
+  price           Int? // total harga senar (rupiah) saat order — untuk kasir
+  paidAt          DateTime? // waktu dibayar/lunas (null = belum lunas). Bayar dulu baru dikerjakan.
+  status          SfOrderStatus @default(antri)
+  etaMinutes      Int           @default(30)
+  createdAt       DateTime      @default(now())
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  notifiedInAt    DateTime?
+  notifiedDone    DateTime?
+  pickedUpAt      DateTime? // raket sudah diambil pelanggan (ditandai kasir Tirtonichub)
 
   @@index([branchId, status])
   @@index([createdAt])
@@ -482,7 +482,7 @@ model Reward {
 model Member {
   phone        String    @id
   name         String?
-  photo        String?   // foto profil (data URL jpeg terkompres ~256px; kecil, disimpan inline)
+  photo        String? // foto profil (data URL jpeg terkompres ~256px; kecil, disimpan inline)
   isCoach      Boolean   @default(false)
   coachCode    String?   @unique
   invitedPrive Boolean   @default(false)
@@ -529,18 +529,18 @@ model PointRedemption {
 // Voucher milik 1 member (bukan kupon global). Sumber: klaim kode promo (promo)
 // atau hadiah leaderboard yang dikonfirmasi (reward). Dipakai di checkout/kasir.
 model MemberVoucher {
-  id        String    @id @default(cuid())
-  phone     String // 62xxxx
-  code      String // kode dipakai di checkout/kasir
-  label     String // mis. "Potongan Rp 50.000"
-  type      String    @default("amount") // percent | amount
-  value     Int
-  source    String // promo | reward | demo
-  productIds String[] @default([]) // kosong = semua produk; voucher demo = produk yang didemokan
-  status    String    @default("active") // active | used
-  usedAt    DateTime?
-  expiresAt DateTime?
-  createdAt DateTime  @default(now())
+  id         String    @id @default(cuid())
+  phone      String // 62xxxx
+  code       String // kode dipakai di checkout/kasir
+  label      String // mis. "Potongan Rp 50.000"
+  type       String    @default("amount") // percent | amount
+  value      Int
+  source     String // promo | reward | demo
+  productIds String[]  @default([]) // kosong = semua produk; voucher demo = produk yang didemokan
+  status     String    @default("active") // active | used
+  usedAt     DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
 
   @@index([phone, status])
 }
@@ -579,7 +579,6 @@ model SfLoginAttempt {
 
   @@index([ip, createdAt])
 }
-
 
 // Kupon diskon di checkout. Potongan selalu persen (value = 1-100). productIds
 // kosong = berlaku semua produk; terisi = hanya produk tertentu. Produk yang
@@ -638,19 +637,19 @@ model DemoRequest {
 
 // Kampanye demo yang dibuat toko (brand, produk, periode). Komunitas mengklaim ini.
 model DemoCampaign {
-  id          String      @id @default(cuid())
-  brand       String
-  productType String // jenis produk yang didemokan
-  title       String
-  description String
-  banner       String?
-  location     String? // cabang/kota demo: Jogja | Solo | Semarang (badge di kartu event)
-  startDate    DateTime? // periode tersedia (mulai) — diisi saat ACC brand
-  endDate      DateTime? // periode tersedia (selesai) — diisi saat ACC brand
-  isActive     Boolean     @default(true)
-  brandApproved Boolean    @default(false) // true = sudah di-ACC brand → "Now" (siap diklaim); false = masih rencana → "Coming soon"
-  createdAt    DateTime    @default(now())
-  claims       DemoClaim[]
+  id            String      @id @default(cuid())
+  brand         String
+  productType   String // jenis produk yang didemokan
+  title         String
+  description   String
+  banner        String?
+  location      String? // cabang/kota demo: Jogja | Solo | Semarang (badge di kartu event)
+  startDate     DateTime? // periode tersedia (mulai) — diisi saat ACC brand
+  endDate       DateTime? // periode tersedia (selesai) — diisi saat ACC brand
+  isActive      Boolean     @default(true)
+  brandApproved Boolean     @default(false) // true = sudah di-ACC brand → "Now" (siap diklaim); false = masih rencana → "Coming soon"
+  createdAt     DateTime    @default(now())
+  claims        DemoClaim[]
 }
 
 // Klaim demo oleh komunitas atas sebuah kampanye → jadi acara setelah di-ACC toko.
@@ -664,11 +663,11 @@ model DemoClaim {
   quotaType     String // "closed" (kuota fix) | "open" (orang bisa join dari web)
   quota         Int // minimal 10 — kuota sesi ini
   demoDate      DateTime // tanggal sesi
-  time          String   @default("") // jam mulai "HH:mm" (1 card = 1 sesi)
-  timeEnd       String   @default("") // jam selesai "HH:mm"
+  time          String            @default("") // jam mulai "HH:mm" (1 card = 1 sesi)
+  timeEnd       String            @default("") // jam selesai "HH:mm"
   eventPicPhone String // 62xxx — penanggung jawab acara
   status        String            @default("pending") // pending | accepted | rejected
-  lat           Float?    // koordinat lapangan (dari saran OpenStreetMap) — untuk peta OSM
+  lat           Float? // koordinat lapangan (dari saran OpenStreetMap) — untuk peta OSM
   lng           Float?
   pickedUpAt    DateTime? // waktu produk demo diambil komunitas (via scan QR admin)
   returnedAt    DateTime? // waktu produk demo dikembalikan ke toko (via scan QR admin)
@@ -692,7 +691,6 @@ model DemoParticipant {
   @@index([claimId])
 }
 
-
 // Fitur /bandingkan: data lab & spesifikasi per produk/varian, gabungan beberapa sumber.
 // Diisi lewat scripts/import-compare.cjs dari /Users/a1/tirtonic-data.
 model CompareItem {
@@ -700,8 +698,8 @@ model CompareItem {
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   varian    String   @default("") // isi kolom `warna` varian; "" = seluruh produk
-  kategori  String   // raket | senar | sepatu
-  skor      Int?     // skor X-Compare 0-100 (Extreme Tennis); null = hanya spesifikasi
+  kategori  String // raket | senar | sepatu
+  skor      Int? // skor X-Compare 0-100 (Extreme Tennis); null = hanya spesifikasi
   nilai     Json     @default("{}") // kriteria -> 0..100
   spek      Json     @default("{}") // label -> nilai teks
   sumber    String[] // extreme | twu | tw | runrepeat
@@ -756,4 +754,31 @@ model TukarUkuran {
 
   @@index([orderId])
   @@index([status])
+}
+
+// Pelamar kerja dari /karier. Dikelola tim HR di Tirtonichub (HR → Rekrutmen) lewat /api/hub.
+model Pelamar {
+  id         String    @id @default(cuid())
+  posisi     String // sales | media | finance | talent
+  nama       String
+  telepon    String // 62xxx
+  email      String
+  cabang     String // cabang yang diminati
+  cvPath     String? // path di bucket privat "karier"
+  portofolio String?
+  pesan      String?
+  setujuAt   DateTime // persetujuan simpan data 12 bulan (UU PDP)
+  urutan     Json? // id soal yang ditampilkan (urutan acak)
+  jawaban    Json? // { idSoal: "A".."D" | teks | 1..5 }
+  skor       Json? // hasil hitung otomatis, lihat lib/karier.ts
+  nilaiIsian Json? // { idSoal: 0..3 } dari HR
+  mulaiAt    DateTime?
+  selesaiAt  DateTime?
+  status     String    @default("BARU") // BARU | DISELEKSI | INTERVIEW | DITERIMA | DITOLAK
+  catatan    String? // catatan HR
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status])
+  @@index([telepon])
 }

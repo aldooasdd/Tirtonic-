@@ -71,7 +71,7 @@ export default function Footer({ benefits = false }: { benefits?: boolean }) {
           <nav className="flex gap-6">
             <Link href="/syarat-ketentuan">Terms and Conditions</Link>
             <Link href="/kebijakan-pengembalian">Return policy</Link>
-            <Link href="/contact">Stores</Link>
+            <Link href="/karier">Karier</Link>
           </nav>
           <span className="flex items-center gap-2 font-semibold text-white">
             © 2026 PT Tirtonic Global Indonesia

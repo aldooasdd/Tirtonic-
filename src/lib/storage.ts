@@ -35,3 +35,31 @@ export async function uploadFromUrl(url: string, folder: string): Promise<string
   if (error) throw new Error(`Upload gagal: ${error.message}`);
   return client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
+
+// Bucket PRIVAT untuk CV pelamar (data pribadi, UU PDP): tak ada URL publik, HR buka via signed URL.
+const PRIVAT = "karier";
+let privatSiap = false;
+
+export async function uploadPrivat(file: File, folder: string): Promise<string> {
+  if (!client) throw new Error("Supabase Storage belum dikonfigurasi (cek .env).");
+  if (!privatSiap) {
+    await client.storage.createBucket(PRIVAT, { public: false }).catch(() => null); // sudah ada → error, abaikan
+    privatSiap = true;
+  }
+  const ext = (file.name.split(".").pop() || "pdf").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  const { error } = await client.storage.from(PRIVAT).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(`Upload gagal: ${error.message}`);
+  return path;
+}
+
+/** Link sementara (default 1 jam) untuk file di bucket privat. */
+export async function urlPrivat(path: string, detik = 3600): Promise<string | null> {
+  if (!client) return null;
+  const { data } = await client.storage.from(PRIVAT).createSignedUrl(path, detik);
+  return data?.signedUrl ?? null;
+}
+
+export async function hapusPrivat(path: string) {
+  await client?.storage.from(PRIVAT).remove([path]);
+}

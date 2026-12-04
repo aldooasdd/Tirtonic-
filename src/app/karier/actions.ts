@@ -1,0 +1,78 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { normalizePhone } from "@/lib/string-finder/phone";
+import { uploadPrivat } from "@/lib/storage";
+import { posisiBySlug, CABANG } from "@/lib/karier-info";
+import { jalur, nilai, tesUntuk, type Jawaban } from "@/lib/karier";
+
+const MAX_CV = 2 * 1024 * 1024;
+const s = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
+
+/** Formulir lamaran. Posisi "talent" = talent pool (tanpa assessment). */
+export async function lamar(_: unknown, f: FormData): Promise<{ error: string } | undefined> {
+  if (s(f, "situs")) return { error: "Gagal mengirim." }; // honeypot bot
+  const posisi = s(f, "posisi");
+  const p = posisi === "talent" ? null : posisiBySlug(posisi);
+  if (posisi !== "talent" && !p) return { error: "Posisi tidak ditemukan." };
+
+  const nama = s(f, "nama", 100);
+  const telepon = normalizePhone(s(f, "telepon", 30));
+  const email = s(f, "email", 120).toLowerCase();
+  const cabang = s(f, "cabang", 30);
+  const portofolio = s(f, "portofolio", 300) || null;
+  const pesan = s(f, "pesan", 1000) || null;
+  const cv = f.get("cv");
+
+  if (nama.length < 3) return { error: "Isi nama lengkap Anda." };
+  if (!telepon) return { error: "Nomor WhatsApp tidak valid." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Email tidak valid." };
+  if (!(CABANG as readonly string[]).includes(cabang)) return { error: "Pilih cabang." };
+  if (p?.portofolio && !portofolio) return { error: "Link portofolio wajib diisi untuk posisi ini." };
+  if (portofolio && !/^https?:\/\/\S+$/i.test(portofolio)) return { error: "Link portofolio harus diawali https://" };
+  if (!(cv instanceof File) || cv.size === 0) return { error: "Unggah CV Anda (PDF)." };
+  if (cv.size > MAX_CV) return { error: "Ukuran CV maksimal 2 MB." };
+  if (cv.type !== "application/pdf" && !cv.name.toLowerCase().endsWith(".pdf")) return { error: "CV harus berformat PDF." };
+  if (f.get("setuju") !== "on") return { error: "Centang persetujuan penyimpanan data." };
+
+  // Satu kali assessment per pelamar per posisi (12 bln). Belum selesai → lanjutkan tes yang sama.
+  if (posisi !== "talent") {
+    const ada = await prisma.pelamar.findFirst({
+      where: { telepon, posisi, createdAt: { gte: new Date(Date.now() - 365 * 86_400_000) } },
+      orderBy: { createdAt: "desc" },
+    });
+    if (ada?.selesaiAt) return { error: "Nomor ini sudah melamar posisi ini. Kami akan menghubungi Anda lewat WhatsApp atau email." };
+    if (ada) redirect(`/karier/tes/${ada.id}`);
+  }
+
+  let cvPath: string;
+  try {
+    cvPath = await uploadPrivat(cv, `cv/${posisi}`);
+  } catch {
+    return { error: "CV gagal diunggah. Coba lagi beberapa saat." };
+  }
+
+  const baru = await prisma.pelamar.create({
+    data: { posisi, nama, telepon, email, cabang, cvPath, portofolio, pesan, setujuAt: new Date(), ...(posisi === "talent" ? { selesaiAt: new Date() } : {}) },
+  });
+  redirect(posisi === "talent" ? "/karier/terkirim" : `/karier/tes/${baru.id}`);
+}
+
+/** Kirim jawaban assessment. Hanya id soal milik pelamar ini yang disimpan; skor dihitung di server. */
+export async function kirimTes(id: string, masuk: Jawaban): Promise<{ error?: string }> {
+  const p = await prisma.pelamar.findUnique({ where: { id } });
+  const j = p && jalur(p.posisi);
+  if (!p || !j) return { error: "Lamaran tidak ditemukan." };
+  if (p.selesaiAt) return {};
+
+  const jw: Jawaban = {};
+  for (const soal of tesUntuk(j, p.id)) {
+    const v = masuk?.[soal.id];
+    if (soal.skala) { const n = Number(v); if (n >= 1 && n <= 5) jw[soal.id] = n; }
+    else if (soal.isian) { if (typeof v === "string" && v.trim()) jw[soal.id] = v.trim().slice(0, 2000); }
+    else if (typeof v === "string" && soal.opsi?.some((o) => o.k === v)) jw[soal.id] = v;
+  }
+  await prisma.pelamar.update({ where: { id }, data: { jawaban: jw, skor: nilai(j, jw), selesaiAt: new Date() } });
+  return {};
+}

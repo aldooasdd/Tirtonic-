@@ -1,0 +1,98 @@
+// Teks lowongan /karier (aman dipakai di client). Bank soal + kunci ada di lib/karier.ts (server-only).
+// TODO HR: nilai [kurung siku] di dokumen Karier belum diisi (cabang per lowongan, benefit, batas balasan, email).
+
+export const CABANG = ["Jogja", "Solo", "Semarang"] as const;
+
+export type Posisi = {
+  slug: "sales" | "media" | "finance";
+  judul: string;
+  divisi: string;
+  tipe: string;
+  cabang: readonly string[]; // TODO HR: cabang per lowongan belum dikirim → sementara semua cabang
+  intro: string;
+  tugas: string[];
+  syarat: string[];
+  plus: string[];
+  portofolio?: boolean; // wajib lampirkan link portofolio
+};
+
+export const POSISI: Posisi[] = [
+  {
+    slug: "sales",
+    judul: "Sales Associate",
+    divisi: "Sales",
+    tipe: "Penuh waktu",
+    cabang: CABANG,
+    intro: "Anda akan menjadi wajah Tirtonic di toko: menyambut customer, membantu mereka memilih perlengkapan yang tepat, dan memastikan setiap kunjungan berkesan.",
+    tugas: [
+      "Melayani dan memberi rekomendasi produk sesuai kebutuhan customer",
+      "Mencatat transaksi dan data member Tirtonic Ace di sistem",
+      "Menjaga kerapian display dan stok di toko",
+      "Membantu stock opname dan penerimaan barang",
+      "Mencapai target penjualan toko",
+    ],
+    syarat: [
+      "Pendidikan minimal SMA/SMK atau sederajat",
+      "Komunikatif, ramah, dan senang melayani",
+      "Teliti dalam menghitung dan mencatat transaksi",
+      "Bersedia bekerja dengan sistem shift, termasuk akhir pekan",
+      "Mampu menggunakan smartphone dan aplikasi kasir",
+    ],
+    plus: ["Bermain tenis atau olahraga raket", "Pengalaman di retail olahraga atau fashion"],
+  },
+  {
+    slug: "media",
+    judul: "Content Creator",
+    divisi: "Media & Konten",
+    tipe: "Penuh waktu / Freelance",
+    cabang: CABANG,
+    intro: "Anda yang bercerita tentang Tirtonic: dari peluncuran raket terbaru, proses stringing, sampai keseruan Demo Day bersama komunitas.",
+    tugas: [
+      "Membuat konten foto dan video untuk Instagram, TikTok, dan website",
+      "Menulis caption dan artikel untuk tirtonic.com",
+      "Meliput event, Demo Day, dan Exclusive Launch",
+      "Mengelola kalender konten bersama tim",
+    ],
+    syarat: [
+      "Mahir mengambil foto dan video menggunakan kamera atau smartphone",
+      "Mampu mengedit video pendek (CapCut, Premiere, atau sejenisnya)",
+      "Kreatif dan mengikuti tren media sosial",
+      "Wajib melampirkan portofolio",
+    ],
+    plus: ["Memahami dasar SEO", "Tertarik pada dunia tenis"],
+    portofolio: true,
+  },
+  {
+    // Teks Finance belum ada di dokumen Karier → disusun dari isi bank soal Finance. TODO HR: cek.
+    slug: "finance",
+    judul: "Finance Staff",
+    divisi: "Finance",
+    tipe: "Penuh waktu",
+    cabang: CABANG,
+    intro: "Anda menjaga angka Tirtonic tetap rapi dan bisa dipercaya: dari kas cabang, pembayaran supplier, sampai laporan keuangan bulanan.",
+    tugas: [
+      "Mencatat transaksi pembelian, penjualan, utang, dan uang muka pelanggan",
+      "Memeriksa closing kasir dan rekonsiliasi kas setiap cabang",
+      "Memverifikasi pengajuan pembelian beserta bukti pendukungnya",
+      "Memastikan data Tirtonic Hub tersinkron dengan Accurate",
+      "Menyusun laporan penjualan dan keuangan per cabang",
+    ],
+    syarat: [
+      "Latar belakang pendidikan akuntansi atau keuangan",
+      "Memahami dasar pencatatan akuntansi",
+      "Terbiasa menggunakan Excel (SUMIFS, pivot, dan sejenisnya)",
+      "Sangat teliti dan dapat menjaga kerahasiaan data",
+    ],
+    plus: ["Pengalaman menggunakan Accurate", "Pengalaman di perusahaan retail"],
+  },
+];
+
+export const posisiBySlug = (s: string) => POSISI.find((p) => p.slug === s);
+
+export const BENEFIT = [
+  "Diskon karyawan untuk produk dan jasa stringing",
+  "BPJS Kesehatan dan Ketenagakerjaan",
+  // TODO HR: [Bonus penjualan / insentif target], [Benefit lain, misalnya jatah stringing gratis]
+];
+
+export const DURASI_MENIT = 15;

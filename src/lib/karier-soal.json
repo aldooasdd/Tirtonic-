@@ -1,0 +1,487 @@
+{
+ "A": [
+  {
+   "n": 1,
+   "q": "Customer marah karena raketnya belum selesai di-string sesuai waktu yang dijanjikan. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Menjelaskan bahwa antrean sedang penuh",
+    "B": "Meminta maaf, mengecek status, lalu memberi waktu selesai yang pasti beserta solusinya",
+    "C": "Meminta customer kembali besok",
+    "D": "Langsung memanggil atasan"
+   },
+   "kunci": "B",
+   "skor": {
+    "B": 2,
+    "D": 1,
+    "A": 0,
+    "C": 0
+   }
+  },
+  {
+   "n": 2,
+   "q": "Customer bertanya raket mana yang cocok, tetapi Anda belum yakin jawabannya. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Merekomendasikan raket yang paling mahal",
+    "B": "Menjawab sebisanya agar terlihat paham",
+    "C": "Menanyakan gaya bermain dan levelnya, lalu meminta bantuan rekan yang lebih paham bila perlu",
+    "D": "Meminta customer mencari di internet"
+   },
+   "kunci": "C",
+   "skor": {
+    "C": 2,
+    "B": 0,
+    "A": 0,
+    "D": 0
+   }
+  },
+  {
+   "n": 3,
+   "q": "Anda melihat rekan kerja mengambil barang toko tanpa mencatatnya. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Diam saja karena bukan urusan Anda",
+    "B": "Menanyakan baik-baik dan melaporkan ke Kepala Kantor bila tidak ada penjelasan",
+    "C": "Langsung menegur di depan customer",
+    "D": "Ikut mengambil barang"
+   },
+   "kunci": "B",
+   "skor": {
+    "B": 2,
+    "C": 1,
+    "A": 0,
+    "D": 0
+   }
+  },
+  {
+   "n": 4,
+   "q": "Toko sedang ramai, ada 3 customer menunggu, dan telepon berdering. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Mengangkat telepon dan meninggalkan customer",
+    "B": "Menyapa customer yang menunggu, menyelesaikan satu per satu, dan meminta rekan mengangkat telepon",
+    "C": "Membiarkan telepon dan customer menunggu",
+    "D": "Melayani customer yang paling banyak belanja dulu"
+   },
+   "kunci": "B",
+   "skor": {
+    "B": 2,
+    "A": 1,
+    "D": 1,
+    "C": 0
+   }
+  },
+  {
+   "n": 5,
+   "q": "Customer ingin menukar sepatu yang sudah dipakai di lapangan dan tidak sesuai kebijakan retur. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Langsung menukar agar customer senang",
+    "B": "Menolak dengan tegas tanpa penjelasan",
+    "C": "Menjelaskan kebijakan dengan sopan, menawarkan solusi lain, dan melibatkan atasan bila perlu",
+    "D": "Pura-pura tidak tahu kebijakannya"
+   },
+   "kunci": "C",
+   "skor": {
+    "C": 2,
+    "B": 1,
+    "A": 0,
+    "D": 0
+   }
+  },
+  {
+   "n": 6,
+   "q": "Anda menyadari salah memberi kembalian Rp50.000 lebih banyak kepada customer yang sudah pergi. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Menutup selisih diam-diam dengan uang pribadi tanpa melapor",
+    "B": "Melaporkan ke Kepala Kantor dan mencatatnya di closing kasir",
+    "C": "Mengubah catatan transaksi agar seimbang",
+    "D": "Membiarkan dan berharap tidak ketahuan"
+   },
+   "kunci": "B",
+   "skor": {
+    "B": 2,
+    "A": 1,
+    "C": 0,
+    "D": 0
+   }
+  },
+  {
+   "n": 7,
+   "q": "Atasan meminta Anda mempelajari sistem baru Tirtonic Hub yang belum Anda pahami. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Menunggu sampai ada pelatihan resmi",
+    "B": "Mencoba, mencatat hal yang belum dipahami, lalu bertanya kepada atasan atau rekan",
+    "C": "Meminta rekan mengerjakannya",
+    "D": "Tetap memakai cara lama"
+   },
+   "kunci": "B",
+   "skor": {
+    "B": 2,
+    "A": 1,
+    "C": 0,
+    "D": 0
+   }
+  },
+  {
+   "n": 8,
+   "q": "Customer meminta diskon yang tidak ada dalam promo. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Memberi diskon agar penjualan terjadi",
+    "B": "Menolak tanpa penjelasan",
+    "C": "Menjelaskan promo yang berlaku dan menawarkan benefit lain, misalnya poin Tirtonic Ace",
+    "D": "Memberi diskon tanpa mencatatnya"
+   },
+   "kunci": "C",
+   "skor": {
+    "C": 2,
+    "B": 1,
+    "A": 0,
+    "D": 0
+   }
+  }
+ ],
+ "B": [
+  {
+   "n": 1,
+   "q": "Raket Rp2.500.000 mendapat diskon 10%, ditambah jasa stringing Rp120.000. Berapa total yang dibayar?",
+   "opsi": {
+    "A": "Rp2.370.000",
+    "B": "Rp2.250.000",
+    "C": "Rp2.382.000",
+    "D": "Rp2.620.000"
+   },
+   "kunci": "A"
+  },
+  {
+   "n": 2,
+   "q": "Customer membayar Rp3.000.000 untuk barang seharga Rp2.785.000. Berapa kembaliannya?",
+   "opsi": {
+    "A": "Rp215.000",
+    "B": "Rp225.000",
+    "C": "Rp285.000",
+    "D": "Rp115.000"
+   },
+   "kunci": "A"
+  },
+  {
+   "n": 3,
+   "q": "Customer membeli 2 barang seharga Rp850.000 dan Rp650.000 dengan voucher 15% (maksimal potongan Rp200.000). Berapa yang dibayar?",
+   "opsi": {
+    "A": "Rp1.275.000",
+    "B": "Rp1.300.000",
+    "C": "Rp1.325.000",
+    "D": "Rp1.500.000"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 4,
+   "q": "Harga raket pre-order Rp7.777.000 dan customer membayar DP Rp100.000. Berapa sisa pelunasannya?",
+   "opsi": {
+    "A": "Rp7.577.000",
+    "B": "Rp7.677.000",
+    "C": "Rp7.767.000",
+    "D": "Rp7.687.000"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "Stok awal 24 pasang. Terjual 9, menerima transfer 6, dan mengirim 4 ke cabang lain. Berapa stok akhir?",
+   "opsi": {
+    "A": "15",
+    "B": "17",
+    "C": "21",
+    "D": "25"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 6,
+   "q": "Saldo awal kasir Rp500.000, penerimaan tunai Rp2.350.000, dan pengembalian dana tunai Rp150.000. Berapa uang tunai yang seharusnya ada saat closing?",
+   "opsi": {
+    "A": "Rp2.700.000",
+    "B": "Rp3.000.000",
+    "C": "Rp2.850.000",
+    "D": "Rp2.200.000"
+   },
+   "kunci": "A"
+  }
+ ],
+ "C": [
+  {
+   "n": 1,
+   "q": "Apa perbedaan utama senar polyester dan multifilamen?",
+   "opsi": {
+    "A": "Polyester lebih lembut dan bertenaga; multifilamen lebih kaku",
+    "B": "Polyester lebih kaku dan unggul untuk kontrol serta spin; multifilamen lebih lembut dan nyaman",
+    "C": "Keduanya sama, hanya beda warna",
+    "D": "Multifilamen hanya untuk raket anak"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Jika tension senar diturunkan, umumnya apa yang terjadi?",
+   "opsi": {
+    "A": "Kontrol bertambah, tenaga berkurang",
+    "B": "Tenaga bertambah dan terasa lebih nyaman, kontrol sedikit berkurang",
+    "C": "Tidak ada perubahan",
+    "D": "Senar lebih awet"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 3,
+   "q": "Raket dengan ukuran kepala lebih besar (misalnya 100 in² dibanding 98 in²) umumnya…",
+   "opsi": {
+    "A": "Sweet spot lebih luas dan lebih bertenaga",
+    "B": "Lebih sulit digunakan pemula",
+    "C": "Selalu lebih berat",
+    "D": "Tidak bisa dipasang senar polyester"
+   },
+   "kunci": "A"
+  },
+  {
+   "n": 4,
+   "q": "Apa fungsi dampener pada raket?",
+   "opsi": {
+    "A": "Menambah tenaga pukulan",
+    "B": "Mengurangi getaran senar dan bunyi saat memukul",
+    "C": "Membuat senar tidak putus",
+    "D": "Menambah berat raket"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "Apa perbedaan overgrip dan replacement grip?",
+   "opsi": {
+    "A": "Sama saja",
+    "B": "Overgrip dipasang di atas grip bawaan dan lebih sering diganti; replacement grip menggantikan grip bawaan",
+    "C": "Overgrip hanya untuk raket anak",
+    "D": "Replacement grip lebih tipis"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 6,
+   "q": "Sepatu tenis untuk lapangan clay biasanya memiliki sol…",
+   "opsi": {
+    "A": "Rata tanpa pola",
+    "B": "Pola herringbone (zig-zag) penuh untuk cengkeraman di permukaan tanah liat",
+    "C": "Paku seperti sepatu bola",
+    "D": "Sama dengan sepatu lari"
+   },
+   "kunci": "B"
+  }
+ ],
+ "Dsales": [
+  {
+   "n": 1,
+   "q": "Customer pemula dengan budget Rp1,5 juta ingin membeli raket. Pertanyaan apa yang paling penting diajukan lebih dulu?",
+   "opsi": {
+    "A": "\"Mau warna apa?\"",
+    "B": "\"Sudah berapa lama bermain, seberapa sering, dan ada keluhan di lengan?\"",
+    "C": "\"Mau merek apa?\"",
+    "D": "\"Mau dibayar tunai atau transfer?\""
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Customer membeli raket. Produk tambahan apa yang paling relevan ditawarkan?",
+   "opsi": {
+    "A": "Kaos kaki",
+    "B": "Senar dan jasa stringing, overgrip, serta dampener",
+    "C": "Botol minum",
+    "D": "Tidak perlu menawarkan apa pun"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 3,
+   "q": "Ukuran sepatu yang diminta customer kosong di cabang Anda. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Mengatakan stok habis",
+    "B": "Mengecek stok cabang lain di sistem dan menawarkan transfer atau pengiriman",
+    "C": "Menyarankan ukuran lain yang tidak pas",
+    "D": "Menyarankan membeli di toko lain"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 4,
+   "q": "Mengapa penting memasukkan nomor WhatsApp customer saat transaksi?",
+   "opsi": {
+    "A": "Untuk mengirim promo setiap hari",
+    "B": "Agar poin Tirtonic Ace, riwayat belanja, dan pengingat ganti senar tercatat",
+    "C": "Hanya formalitas",
+    "D": "Agar customer tidak bisa retur"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "(Isian singkat) Jelaskan dalam 2–3 kalimat bagaimana Anda menawarkan Exclusive Launch kepada customer yang sedang melihat-lihat.",
+   "isian": true,
+   "panduan": "Jawaban baik menyebut: produk terbatas, pilihan DP atau bayar penuh, benefit bayar penuh, dan ajakan yang sopan tanpa memaksa."
+  }
+ ],
+ "Dmedia": [
+  {
+   "n": 1,
+   "q": "Ingin membuat konten untuk produk baru Yonex. Gambar mana yang aman dipakai?",
+   "opsi": {
+    "A": "Foto dari akun Instagram orang lain tanpa izin",
+    "B": "Foto produk sendiri atau materi resmi dari brand/distributor",
+    "C": "Gambar karakter film terkenal",
+    "D": "Foto atlet dari internet untuk iklan"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Apa tujuan utama meta description pada artikel website?",
+   "opsi": {
+    "A": "Menambah warna",
+    "B": "Ringkasan singkat yang tampil di hasil pencarian Google agar orang mengeklik",
+    "C": "Menyembunyikan teks",
+    "D": "Untuk judul gambar"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 3,
+   "q": "Konten mana yang paling cocok untuk Instagram Reels Tirtonic?",
+   "opsi": {
+    "A": "Teks panjang tanpa visual",
+    "B": "Video pendek 15–30 detik, misalnya proses stringing atau unboxing produk baru",
+    "C": "Foto produk tanpa caption",
+    "D": "Screenshot daftar harga"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 4,
+   "q": "Kata kunci apa yang paling tepat untuk artikel lokal toko tenis di Solo?",
+   "opsi": {
+    "A": "\"tenis\"",
+    "B": "\"toko raket tenis Solo\"",
+    "C": "\"olahraga\"",
+    "D": "\"raket murah\""
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "(Tugas singkat) Tuliskan 1 ide konten untuk Demo Day: format, judul, dan caption singkat.",
+   "isian": true,
+   "panduan": "Jawaban baik memuat format yang jelas, judul menarik, caption singkat dengan ajakan daftar."
+  },
+  {
+   "n": 6,
+   "q": "(Portofolio) Lampirkan link portofolio foto, video, atau desain.",
+   "isian": true,
+   "panduan": "Dinilai saat seleksi berkas."
+  }
+ ],
+ "Dfinance": [
+  {
+   "n": 1,
+   "q": "Tirtonic membeli stok dari supplier dengan pembayaran tempo 30 hari. Bagaimana pencatatannya?",
+   "opsi": {
+    "A": "Persediaan bertambah, kas berkurang",
+    "B": "Persediaan bertambah, utang usaha bertambah",
+    "C": "Pendapatan bertambah, utang usaha bertambah",
+    "D": "Belum perlu dicatat sampai dibayar"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Customer membayar DP pre-order Rp100.000 untuk barang yang baru tiba bulan depan. Bagaimana DP ini dicatat?",
+   "opsi": {
+    "A": "Langsung sebagai pendapatan penjualan",
+    "B": "Sebagai uang muka pelanggan (kewajiban), diakui sebagai pendapatan saat barang diserahkan",
+    "C": "Sebagai modal",
+    "D": "Tidak perlu dicatat"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 3,
+   "q": "Penjualan via QRIS hari ini Rp10.000.000 dengan biaya MDR 0,3%. Berapa dana bersih yang seharusnya masuk?",
+   "opsi": {
+    "A": "Rp9.700.000",
+    "B": "Rp9.970.000",
+    "C": "Rp10.000.000",
+    "D": "Rp9.997.000"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 4,
+   "q": "Harga jual raket Rp1.200.000 dan harga beli Rp840.000. Berapa persentase margin kotor dari harga jual?",
+   "opsi": {
+    "A": "25%",
+    "B": "30%",
+    "C": "36%",
+    "D": "43%"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "Harga barang sudah termasuk PPN dengan tarif efektif 11%, yaitu Rp1.110.000. Berapa harga sebelum PPN?",
+   "opsi": {
+    "A": "Rp987.900",
+    "B": "Rp1.000.000",
+    "C": "Rp1.099.000",
+    "D": "Rp999.000"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 6,
+   "q": "Saat closing, uang kasir cabang kurang Rp50.000 dari catatan sistem. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Menutup selisih dengan uang pribadi",
+    "B": "Menelusuri transaksi hari itu, mencatat selisih, dan melaporkan kepada Kepala Kantor",
+    "C": "Mengubah angka di sistem agar sesuai",
+    "D": "Mengabaikan karena nilainya kecil"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 7,
+   "q": "Divisi lain mengajukan approval pembelian tanpa melampirkan nota atau bukti. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Langsung menyetujui karena sudah biasa",
+    "B": "Meminta bukti pendukung sebelum menyetujui",
+    "C": "Menolak tanpa penjelasan",
+    "D": "Menyetujui lalu meminta nota bulan depan"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 8,
+   "q": "Di Excel, fungsi apa yang paling tepat untuk menjumlah penjualan khusus cabang Solo pada bulan Oktober dari satu tabel transaksi?",
+   "opsi": {
+    "A": "SUM",
+    "B": "COUNTIF",
+    "C": "SUMIFS",
+    "D": "VLOOKUP"
+   },
+   "kunci": "C"
+  },
+  {
+   "n": 9,
+   "q": "Sinkronisasi ke Accurate gagal sehingga 5 transaksi tidak masuk. Apa langkah yang tepat?",
+   "opsi": {
+    "A": "Menginput ulang manual tanpa mengecek",
+    "B": "Mengecek log, memperbaiki penyebabnya, lalu sinkron ulang dan memastikan tidak ada transaksi ganda",
+    "C": "Menunggu bulan depan",
+    "D": "Menghapus transaksi di Tirtonic Hub"
+   },
+   "kunci": "B"
+  }
+ ]
+}

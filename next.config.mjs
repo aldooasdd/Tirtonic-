@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // CV pelamar /karier (PDF ≤2 MB) lewat server action; default limit 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   images: {
     // ponytail: Vercel Image Optimization kena limit kuota (HTTP 402 OPTIMIZED_IMAGE_
     // REQUEST_PAYMENT_REQUIRED) → gambar baru gagal render. Lewati optimizer, muat

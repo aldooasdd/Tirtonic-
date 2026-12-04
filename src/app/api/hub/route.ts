@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { hubAuthed } from "@/lib/hub-auth";
 import { uniqueProductSlug } from "@/lib/product-slug";
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -15,12 +15,7 @@ export const maxDuration = 60;
 // API untuk Tirtonichub (Tirtonic Channel): tarik pesanan & produk, isi resi, ubah stok/harga.
 // Kunci: header x-hub-secret = POINTS_API_SECRET (rahasia yang sama dengan integrasi Ace Points).
 
-function authed(req: NextRequest): boolean {
-  const secret = process.env.POINTS_API_SECRET ?? "";
-  const got = req.headers.get("x-hub-secret") ?? "";
-  if (!secret || got.length !== secret.length) return false;
-  return timingSafeEqual(Buffer.from(got), Buffer.from(secret));
-}
+const authed = hubAuthed;
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const effective = (harga: number, diskon: number | null) => (diskon != null && diskon > 0 && diskon < harga ? diskon : harga);
 const latest = (...d: (Date | null)[]) => new Date(Math.max(...d.map((x) => x?.getTime() ?? 0)));
