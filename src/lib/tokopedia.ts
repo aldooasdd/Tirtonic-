@@ -47,23 +47,32 @@ function decode(s: string): string {
     .trim();
 }
 
+// Jenis produk = kata kunci yang muncul PALING AWAL di nama ("Baju Tenis Mizuno … Racket Sport …" → Apparel,
+// "Tas Raket …" → Tas). Seri seperti Mizuno "Racket Sport" tak lagi bikin baju/rok masuk Raket. Seri → urutan aturan.
+const ATURAN: [RegExp, string][] = [
+  [/(sepatu|shoes?\b|footwear)/, "Sepatu Tenis"],
+  [/(kaos kaki|\bsocks?\b)/, "Kaos Kaki"], // sebelum Apparel ("kaos" ikut kena regex Apparel)
+  [/(raket|racket|racquet)/, "Raket Tenis"],
+  [/(overgrip|\bgrip)/, "Grip"],
+  [/(senar|\bstrings?\b)/, "String"],
+  [/(\bbola\b|\bballs?\b)/, "Bola Tenis"], // batas kata: "Babolat" bukan bola
+  [/(damper|dampener|vibration)/, "Damper"],
+  [/(wristband|wrist band)/, "Wristband"],
+  [/(headband|head band|headtie|head tie|bandana)/, "Headband/Headtie"],
+  [/(topi|\bcap\b|\bhat\b|visor|bucket)/, "Topi"],
+  [/(baju|kaos|t-?shirt|tshirt|\btee\b|jersey|celana|\bshorts?\b|pants|polo|jaket|jacket|hoodie|dress|\brok\b|skirt|skort|apparel|aparel)/, "Apparel"],
+  [/(\btas\b|\bbag\b|backpack)/, "Tas"],
+  [/(aksesoris|handuk|towel)/, "Aksesoris"],
+];
+
 export function detectKategori(nama: string): string {
   const n = nama.toLowerCase();
-  if (/(sepatu|shoe|footwear)/.test(n)) return "Sepatu Tenis";
-  if (/(raket|racket|racquet)/.test(n)) return "Raket Tenis";
-  if (/(grip|overgrip)/.test(n)) return "Grip";
-  if (/(senar|string)/.test(n)) return "String";
-  if (/(\bbola\b|\bballs?\b)/.test(n)) return "Bola Tenis"; // batas kata: "Babolat" bukan bola
-  // Kaos kaki & aksesoris spesifik dicek sebelum Apparel ("kaos" ikut kena regex Apparel).
-  if (/(kaos kaki|\bsocks?\b)/.test(n)) return "Kaos Kaki";
-  if (/(damper|dampener|vibration)/.test(n)) return "Damper";
-  if (/(wristband|wrist band)/.test(n)) return "Wristband";
-  if (/(headband|head band|headtie|head tie|bandana)/.test(n)) return "Headband/Headtie";
-  if (/(topi|\bcap\b|\bhat\b|visor|bucket)/.test(n)) return "Topi";
-  if (/(kaos|t-?shirt|tshirt|jersey|celana|short|pants|polo|jaket|jacket|dress|rok|skirt|apparel|aparel)/.test(n)) return "Apparel";
-  if (/(tas|bag|backpack)/.test(n)) return "Tas";
-  if (/(aksesoris|handuk|towel)/.test(n)) return "Aksesoris";
-  return KATEGORI[0];
+  let best: { i: number; k: string } | null = null;
+  for (const [re, k] of ATURAN) {
+    const i = n.search(re);
+    if (i >= 0 && (!best || i < best.i)) best = { i, k };
+  }
+  return best?.k ?? KATEGORI[0];
 }
 
 /** Parse Tokopedia's variant matrix from the embedded Apollo cache.
