@@ -7,6 +7,7 @@ import { markPreorderShipped } from "@/lib/preorder";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
+import { pisahRaket } from "@/lib/split-raket";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -311,6 +312,7 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   if (!existing) {
     const slug = await uniqueProductSlug(String(data.nama), async (x) => !!(await prisma.product.findUnique({ where: { slug: x }, select: { id: true } })));
     const created = await prisma.product.create({ data: { ...data, slug, sourceRef: ref, variants: { create: variants } } });
+    await pisahOtomatis(created.id);
     return { ok: true, id: created.id, created: true };
   }
 
@@ -332,7 +334,14 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   ]);
   const stale = existing.variants.filter((v) => !keep.has(v.id)).map((v) => v.id);
   if (stale.length) await prisma.productVariant.deleteMany({ where: { id: { in: stale } } });
+  await pisahOtomatis(existing.id);
   return { ok: true, id: existing.id, created: false };
+}
+
+// Raket dengan varian ukuran/berat (98 / 305g, 100 / 300g, …) → produk sendiri per varian, sama seperti shop web sekarang.
+async function pisahOtomatis(id: string) {
+  const p = await prisma.product.findUnique({ where: { id }, include: { variants: true, compareItems: true } });
+  if (p?.kategori === "Raket Tenis") await pisahRaket(prisma, p);
 }
 
 // --- Sinkron berat produk dari Tirtonichub (hanya kolom berat; data lain tak disentuh) ---
