@@ -141,6 +141,9 @@ model Order {
   voucherId   String? // MemberVoucher yang dipakai (otomatis dari nomor HP) — ditandai "used" saat LUNAS
   landingPage   String? // halaman pertama pembeli masuk web (first-touch, cookie tt_first)
   landingSource String? // asal kunjungan pertama: Instagram | Google | WhatsApp | Langsung | domain
+  gaClientId  String? // cookie _ga → client_id GA4; Tirtonichub kirim purchase (Measurement Protocol) saat lunas
+  gaSessionId String? // cookie _ga_<measurement id> → session_id (atribusi ke sesi iklan)
+  gclid       String? // cookie _gcl_aw (Conversion Linker), cadangan upload konversi offline Google Ads
   total       Int
   status      OrderStatus @default(PENDING)
   resi        String?

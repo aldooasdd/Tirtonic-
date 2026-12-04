@@ -5,7 +5,7 @@ import { createPayment, checkPaymentStatus, paymentLabel } from "@/lib/payment";
 import { notifyN8N } from "@/lib/notify";
 import { sendWa } from "@/lib/wa";
 import { computeCoupon, computeMemberVoucher } from "@/lib/coupons";
-import { readFirstTouch } from "@/lib/first-touch";
+import { readFirstTouch, readGa } from "@/lib/first-touch";
 import { trackResi } from "@/lib/tracking";
 import { ongkirConfigured, getRates, type RateOption } from "@/lib/ongkir";
 import { FREE_ONGKIR_MIN } from "@/lib/constants";
@@ -219,6 +219,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
       kupon,
       voucherId: voucher?.id ?? null,
       ...(() => { const ft = readFirstTouch(); return { landingPage: ft.page, landingSource: ft.source }; })(),
+      ...readGa(),
       total,
       items: { create: lines.map(({ wasDiscounted: _w, b1g1: _b, gift: _g, ...l }) => l) }, // flag hitung saja, bukan kolom OrderItem
     },
