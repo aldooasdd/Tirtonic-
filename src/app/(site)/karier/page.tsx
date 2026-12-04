@@ -120,7 +120,7 @@ export default function KarierPage() {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
           <div>
             <h2 className="font-[700]">Waspada penipuan</h2>
-            <p className="mt-1 leading-relaxed">Tirtonic tidak pernah memungut biaya apa pun dalam proses rekrutmen, termasuk biaya pelatihan, seragam, atau transportasi. Informasi resmi hanya dikirim melalui email @tirtonic.com dan WhatsApp resmi Tirtonic. Jika menerima tawaran yang mencurigakan, segera hubungi kami.</p>
+            <p className="mt-1 leading-relaxed">Tirtonic tidak pernah memungut biaya apa pun dalam proses rekrutmen, termasuk biaya pelatihan, seragam, atau transportasi. Informasi resmi hanya dikirim melalui WhatsApp resmi Tirtonic. Jika menerima tawaran yang mencurigakan, segera hubungi kami.</p>
           </div>
         </section>
       </div>
