@@ -31,7 +31,7 @@ const SET: Record<Jalur, { A: number[] | null; B: number[] | null; C: number[] |
   media: { A: [2, 3, 6, 7], B: [], C: [1, 3], D: "Dmedia" },
   finance: { A: [3, 6, 7, 8], B: null, C: [], D: "Dfinance" },
 };
-const PORTO = "D6"; // media: portofolio diisi di formulir lamaran, dinilai HR (0–3)
+const PORTO = "D6"; // media: portofolio PDF (opsional) dari formulir lamaran, dinilai HR (0–3)
 
 type Item = Raw & { id: string; bagian: Bagian };
 function items(j: Jalur): Item[] {

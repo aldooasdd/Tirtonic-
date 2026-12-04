@@ -42,8 +42,8 @@ export default function FormLamar({ posisi, cabang, portofolio }: { posisi: stri
       </label>
       {(portofolio || talent) && (
         <label className={lbl}>
-          Link portofolio {!portofolio && <span className="font-[400] text-neutral-500">(opsional)</span>}
-          <input name="portofolio" type="url" required={portofolio} placeholder="https://" className={inp} />
+          Portofolio <span className="font-[400] text-neutral-500">(opsional, PDF, maks. 2 MB)</span>
+          <input name="portofolio" type="file" accept="application/pdf,.pdf" className={`${inp} file:mr-3 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-1.5 file:text-sm file:font-[600]`} />
         </label>
       )}
       {talent && (

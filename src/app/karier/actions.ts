@@ -21,7 +21,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   const telepon = normalizePhone(s(f, "telepon", 30));
   const email = s(f, "email", 120).toLowerCase();
   const cabang = s(f, "cabang", 30);
-  const portofolio = s(f, "portofolio", 300) || null;
+  const porto = f.get("portofolio");
   const pesan = s(f, "pesan", 1000) || null;
   const cv = f.get("cv");
 
@@ -29,8 +29,9 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   if (!telepon) return { error: "Nomor WhatsApp tidak valid." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Email tidak valid." };
   if (!(CABANG as readonly string[]).includes(cabang)) return { error: "Pilih cabang." };
-  if (p?.portofolio && !portofolio) return { error: "Link portofolio wajib diisi untuk posisi ini." };
-  if (portofolio && !/^https?:\/\/\S+$/i.test(portofolio)) return { error: "Link portofolio harus diawali https://" };
+  const adaPorto = porto instanceof File && porto.size > 0;
+  if (adaPorto && porto.size > MAX_CV) return { error: "Ukuran portofolio maksimal 2 MB." };
+  if (adaPorto && porto.type !== "application/pdf" && !porto.name.toLowerCase().endsWith(".pdf")) return { error: "Portofolio harus berformat PDF." };
   if (!(cv instanceof File) || cv.size === 0) return { error: "Unggah CV Anda (PDF)." };
   if (cv.size > MAX_CV) return { error: "Ukuran CV maksimal 2 MB." };
   if (cv.type !== "application/pdf" && !cv.name.toLowerCase().endsWith(".pdf")) return { error: "CV harus berformat PDF." };
@@ -47,10 +48,12 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   }
 
   let cvPath: string;
+  let portofolio: string | null = null; // path PDF di bucket privat
   try {
     cvPath = await uploadPrivat(cv, `cv/${posisi}`);
+    if (adaPorto) portofolio = await uploadPrivat(porto, `portofolio/${posisi}`);
   } catch {
-    return { error: "CV gagal diunggah. Coba lagi beberapa saat." };
+    return { error: "File gagal diunggah. Coba lagi beberapa saat." };
   }
 
   const baru = await prisma.pelamar.create({

@@ -13,7 +13,7 @@ export type Posisi = {
   tugas: string[];
   syarat: string[];
   plus: string[];
-  portofolio?: boolean; // wajib lampirkan link portofolio
+  portofolio?: boolean; // tampilkan isian portofolio PDF (opsional)
 };
 
 export const POSISI: Posisi[] = [
@@ -57,9 +57,8 @@ export const POSISI: Posisi[] = [
       "Mahir mengambil foto dan video menggunakan kamera atau smartphone",
       "Mampu mengedit video pendek (CapCut, Premiere, atau sejenisnya)",
       "Kreatif dan mengikuti tren media sosial",
-      "Wajib melampirkan portofolio",
     ],
-    plus: ["Memahami dasar SEO", "Tertarik pada dunia tenis"],
+    plus: ["Memahami dasar SEO", "Tertarik pada dunia tenis", "Melampirkan portofolio foto, video, atau desain"],
     portofolio: true,
   },
   {

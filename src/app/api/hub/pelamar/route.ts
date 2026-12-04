@@ -38,10 +38,12 @@ export async function GET(req: NextRequest) {
   const p = await prisma.pelamar.findUnique({ where: { id } });
   if (!p) return bad("tidak ditemukan", 404);
   const j = jalur(p.posisi);
+  // portofolio: PDF di bucket privat → link 1 jam (data lama berupa URL dikirim apa adanya)
+  const porto = p.portofolio ? (/^https?:\/\//.test(p.portofolio) ? p.portofolio : await urlPrivat(p.portofolio)) : null;
   return NextResponse.json({
-    pelamar: ringkas(p),
+    pelamar: { ...ringkas(p), portofolio: porto },
     cvUrl: p.cvPath ? await urlPrivat(p.cvPath) : null,
-    rincian: j && p.jawaban ? rincian(j, p.jawaban as Jawaban, p.portofolio) : null,
+    rincian: j && p.jawaban ? rincian(j, p.jawaban as Jawaban, p.portofolio ? "PDF terlampir (tombol Portofolio)" : null) : null,
   });
 }
 
@@ -53,7 +55,7 @@ export async function POST(req: NextRequest) {
   if (!p) return bad("tidak ditemukan", 404);
 
   if (b.hapus) {
-    if (p.cvPath) await hapusPrivat(p.cvPath).catch(() => null);
+    for (const f of [p.cvPath, p.portofolio]) if (f && !/^https?:\/\//.test(f)) await hapusPrivat(f).catch(() => null);
     await prisma.pelamar.delete({ where: { id: p.id } });
     return NextResponse.json({ ok: true });
   }
