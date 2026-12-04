@@ -10,7 +10,7 @@ import BANK from "@/lib/karier-soal.json";
 type Raw = { n: number; q: string; opsi?: Record<string, string>; kunci?: string; skor?: Record<string, number>; isian?: boolean; panduan?: string };
 const B = BANK as Record<string, Raw[]>;
 
-export type Jalur = "sales" | "media" | "finance";
+export type Jalur = "sales" | "stringer" | "order" | "media" | "finance";
 export type Bagian = "A" | "B" | "C" | "D" | "E";
 export type SoalPublik = { id: string; bagian: Bagian; q: string; opsi?: { k: string; t: string }[]; isian?: boolean; skala?: boolean };
 
@@ -28,6 +28,9 @@ const GAYA: { q: string; balik?: boolean }[] = [
 // Komposisi soal per posisi (nomor soal). null = semua.
 const SET: Record<Jalur, { A: number[] | null; B: number[] | null; C: number[] | null; D: string }> = {
   sales: { A: null, B: null, C: null, D: "Dsales" },
+  // Stringer & Order Specialist: soal D disusun sendiri (tidak ada di dokumen Bank Soal). TODO HR: cek.
+  stringer: { A: [1, 2, 3, 7], B: [], C: null, D: "Dstringer" },
+  order: { A: [3, 5, 6, 7], B: [1, 3, 4, 5], C: [], D: "Dorder" },
   media: { A: [2, 3, 6, 7], B: [], C: [1, 3], D: "Dmedia" },
   finance: { A: [3, 6, 7, 8], B: null, C: [], D: "Dfinance" },
 };

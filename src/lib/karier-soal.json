@@ -483,5 +483,153 @@
    },
    "kunci": "B"
   }
+ ],
+ "Dstringer": [
+  {
+   "n": 1,
+   "q": "Raket yang akan di-string ternyata memiliki grommet pecah di bagian atas kepala raket. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Langsung memasang senar seperti biasa",
+    "B": "Memberi tahu customer dan menyarankan penggantian grommet sebelum dipasang senar",
+    "C": "Memasang senar dengan tension lebih rendah tanpa memberi tahu",
+    "D": "Menolak raket tanpa penjelasan"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Customer meminta tension tinggi dengan senar polyester, tetapi sering mengeluh nyeri siku. Saran apa yang paling tepat?",
+   "opsi": {
+    "A": "Mengikuti permintaan tanpa memberi saran",
+    "B": "Menaikkan tension agar kontrol lebih baik",
+    "C": "Menyarankan tension lebih rendah dan/atau senar yang lebih lembut seperti multifilamen atau hybrid, sambil menjelaskan alasannya",
+    "D": "Menyarankan customer berhenti bermain"
+   },
+   "kunci": "C"
+  },
+  {
+   "n": 3,
+   "q": "Pola senar 16×19 pada raket berarti…",
+   "opsi": {
+    "A": "16 senar main (vertikal) dan 19 senar cross (horizontal)",
+    "B": "16 senar cross dan 19 senar main",
+    "C": "Tension 16–19 kg",
+    "D": "Ukuran kepala 16–19 inci"
+   },
+   "kunci": "A"
+  },
+  {
+   "n": 4,
+   "q": "Apa fungsi pre-stretch pada senar?",
+   "opsi": {
+    "A": "Membuat senar lebih berwarna",
+    "B": "Mengurangi penurunan tension awal setelah senar dipasang",
+    "C": "Membuat senar tidak bisa putus",
+    "D": "Menambah berat raket"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "Mengapa support dan clamp pada mesin stringing harus terpasang dengan benar?",
+   "opsi": {
+    "A": "Agar proses lebih cepat",
+    "B": "Agar raket terlihat rapi di foto",
+    "C": "Mencegah rangka raket berubah bentuk atau retak saat senar ditarik",
+    "D": "Tidak ada pengaruhnya"
+   },
+   "kunci": "C"
+  },
+  {
+   "n": 6,
+   "q": "Setelah selesai memasang senar, apa yang Anda lakukan sebelum raket diserahkan?",
+   "opsi": {
+    "A": "Langsung menyerahkan ke customer",
+    "B": "Mengecek simpul dan kerapian senar, memotong sisa senar, lalu memperbarui status antrean di Tirtonic Hub",
+    "C": "Menyimpan raket tanpa mencatat",
+    "D": "Menunggu customer menanyakan"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 7,
+   "q": "(Isian singkat) Customer datang dengan senar putus dan bertanya senar apa yang cocok. Apa saja yang Anda tanyakan dan bagaimana Anda memberi saran?",
+   "isian": true,
+   "panduan": "Jawaban baik menanyakan level dan gaya bermain, frekuensi main, keluhan lengan, serta senar dan tension sebelumnya; lalu memberi rekomendasi senar dan tension beserta alasannya dengan bahasa sederhana."
+  }
+ ],
+ "Dorder": [
+  {
+   "n": 1,
+   "q": "Pesanan website sudah lunas, tetapi stok fisik ternyata habis. Apa langkah yang tepat?",
+   "opsi": {
+    "A": "Mendiamkan pesanan sampai stok datang",
+    "B": "Menghubungi customer, menawarkan stok cabang lain, varian lain, atau pengembalian dana, dan berkoordinasi dengan tim stok",
+    "C": "Mengirim barang lain tanpa konfirmasi",
+    "D": "Membatalkan pesanan tanpa memberi kabar"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 2,
+   "q": "Sebelum mengemas pesanan, apa yang harus dicek?",
+   "opsi": {
+    "A": "Alamat saja",
+    "B": "Kesesuaian produk, varian atau ukuran, jumlah, dan kondisi barang dengan pesanan",
+    "C": "Harga saja",
+    "D": "Tidak perlu dicek jika sudah lunas"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 3,
+   "q": "Customer mengeluh paket belum sampai setelah 5 hari, padahal estimasi 2–3 hari. Apa yang Anda lakukan?",
+   "opsi": {
+    "A": "Meminta customer menunggu saja",
+    "B": "Langsung mengirim barang pengganti",
+    "C": "Mengecek resi, menghubungi kurir bila paket tertahan, dan mengabari customer perkembangannya",
+    "D": "Mengatakan itu kesalahan kurir"
+   },
+   "kunci": "C"
+  },
+  {
+   "n": 4,
+   "q": "Mengapa stok di Shopee, Tokopedia, dan website perlu disinkronkan dengan Tirtonic Hub?",
+   "opsi": {
+    "A": "Agar harga naik otomatis",
+    "B": "Mencegah barang terjual dua kali (overselling) sehingga ada pesanan yang tidak bisa dipenuhi",
+    "C": "Agar ongkir lebih murah",
+    "D": "Tidak terlalu penting"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 5,
+   "q": "Barang pre-order yang sudah dibayar DP oleh customer telah tiba. Apa langkah berikutnya?",
+   "opsi": {
+    "A": "Langsung mengirim barang",
+    "B": "Mengirim tagihan pelunasan dan menginformasikan batas waktu pelunasan",
+    "C": "Menunggu customer menghubungi",
+    "D": "Mengembalikan DP"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 6,
+   "q": "Customer menerima sepatu dengan ukuran yang salah karena kesalahan tim Tirtonic. Siapa yang menanggung ongkos kirim penukarannya?",
+   "opsi": {
+    "A": "Customer",
+    "B": "Tirtonic, karena kesalahan dari pihak toko",
+    "C": "Dibagi dua",
+    "D": "Kurir"
+   },
+   "kunci": "B"
+  },
+  {
+   "n": 7,
+   "q": "(Isian singkat) Ada 40 pesanan online menjelang batas penjemputan kurir sore. Jelaskan dalam 2–3 kalimat bagaimana Anda memprioritaskan dan memastikan tidak ada salah kirim.",
+   "isian": true,
+   "panduan": "Jawaban baik menyebut prioritas berdasarkan jadwal kurir atau urutan pembayaran, pengecekan ganda produk dan alamat, input resi, serta koordinasi dengan tim gudang."
+  }
  ]
 }

@@ -4,7 +4,7 @@
 export const CABANG = ["Jogja", "Solo", "Semarang"] as const;
 
 export type Posisi = {
-  slug: "sales" | "media" | "finance";
+  slug: "sales" | "stringer" | "order" | "media" | "finance";
   judul: string;
   divisi: string;
   tipe: string;
@@ -39,6 +39,50 @@ export const POSISI: Posisi[] = [
       "Mampu menggunakan smartphone dan aplikasi kasir",
     ],
     plus: ["Bermain tenis atau olahraga raket", "Pengalaman di retail olahraga atau fashion"],
+  },
+  {
+    slug: "stringer",
+    judul: "Stringer",
+    divisi: "Stringing",
+    tipe: "Penuh waktu",
+    cabang: CABANG,
+    intro: "Anda memegang layanan inti Tirtonic: memastikan setiap raket dipasang senar dengan rapi, tepat, dan sesuai kebutuhan pemainnya.",
+    tugas: [
+      "Memasang senar raket sesuai jenis senar dan tension yang diminta",
+      "Memeriksa kondisi raket (rangka, grommet, grip) sebelum dikerjakan",
+      "Memberi saran senar dan tension kepada customer",
+      "Mengelola antrean stringing di sistem Tirtonic Hub",
+      "Menjaga dan merawat mesin stringing",
+    ],
+    syarat: [
+      "Berpengalaman memasang senar raket tenis", // TODO HR: lama pengalaman minimal [1] tahun
+      "Teliti, rapi, dan tepat waktu",
+      "Mampu menjelaskan karakter senar kepada customer",
+      "Bersedia mengikuti tes praktik stringing",
+    ],
+    plus: ["Sertifikasi stringer (misalnya GRSA atau sejenisnya)", "Bermain tenis secara aktif"],
+  },
+  {
+    slug: "order",
+    judul: "Order Specialist",
+    divisi: "Online",
+    tipe: "Penuh waktu",
+    cabang: CABANG,
+    intro: "Anda memastikan setiap pesanan dari website, Shopee, dan Tokopedia sampai ke customer dengan cepat dan tepat.",
+    tugas: [
+      "Memproses pesanan online dan memverifikasi pembayaran",
+      "Menyiapkan, mengecek, dan mengemas barang",
+      "Menginput resi dan memantau status pengiriman",
+      "Menangani retur, komplain, dan pre-order (DP dan pelunasan)",
+      "Berkoordinasi dengan tim gudang dan cabang",
+    ],
+    syarat: [
+      "Pendidikan minimal SMA/SMK atau sederajat",
+      "Sangat teliti dan terorganisir",
+      "Terbiasa menggunakan marketplace dan spreadsheet",
+      "Mampu bekerja dengan target waktu",
+    ],
+    plus: ["Pengalaman sebagai admin online shop"],
   },
   {
     slug: "media",

@@ -29,7 +29,7 @@ const PROSES = [
   ["Kirim lamaran", "Isi formulir dan unggah CV"],
   ["Assessment online", `Tes singkat sekitar ${DURASI_MENIT} menit`],
   ["Interview", "Bersama HR dan Kepala Cabang"],
-  ["Tes praktik", "Khusus posisi tertentu, misalnya simulasi pelayanan"],
+  ["Tes praktik", "Khusus posisi tertentu, misalnya stringing atau simulasi pelayanan"],
   ["Penawaran kerja", "Selamat bergabung"],
 ];
 
