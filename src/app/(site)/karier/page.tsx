@@ -52,7 +52,7 @@ export default function KarierPage() {
         </svg>
         <div className="relative mx-auto max-w-5xl">
           <p className="text-xs font-[600] uppercase tracking-widest text-lime-300">Karier di Tirtonic</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-[700] leading-[1.05] tracking-tight sm:text-6xl">Bawa passion tenis Anda ke tempat kerja</h1>
+          <h1 className="mt-3 max-w-2xl text-4xl font-[700] leading-[1.05] tracking-tight sm:text-6xl">Tumbuh bersama Tirtonic Tennis Store</h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-neutral-300">
             Bergabunglah bersama Tirtonic Tennis Store dan bantu para pemain di Jogja, Solo, dan Semarang menemukan perlengkapan terbaik untuk permainan mereka.
           </p>
@@ -73,7 +73,7 @@ export default function KarierPage() {
         </section>
 
         <section>
-          <Judul kicker="Kenapa Tirtonic">Tumbuh bersama kami</Judul>
+          <Judul kicker="Kenapa Tirtonic">Alasan bergabung dengan kami</Judul>
           <div className="grid border-t border-black/[0.08] sm:grid-cols-3">
             {ALASAN.map(([t, d], i) => (
               <div key={t} className="border-b border-black/[0.08] py-6 sm:border-b-0 sm:border-l sm:px-6 sm:first:border-l-0 sm:first:pl-0">
