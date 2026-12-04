@@ -82,10 +82,14 @@ export async function GET(req: NextRequest) {
 
   if (type === "products") {
     const products = await prisma.product.findMany({ include: { variants: { orderBy: { urutan: "asc" } } }, orderBy: { nama: "asc" } });
+    const refOf = new Map(products.map((p) => [p.id, p.sourceRef]));
+    const atr = (p: (typeof products)[number]) => (p.atribut ?? {}) as { _induk?: string[]; _varianAsal?: string[] };
     return NextResponse.json({
       products: products.map((p) => ({
         id: p.id,
-        ref: p.sourceRef, // asal impor (mis. "TOKOPEDIA:<id>"), null = dibuat di web
+        // asal impor (mis. "TOKOPEDIA:<id>"), null = dibuat di web. Raket pecahan ikut ref induknya.
+        ref: p.sourceRef ?? refOf.get(atr(p)._induk?.[0] ?? "") ?? null,
+        pecahan: !!atr(p)._varianAsal, // raket hasil pisah per varian: nama jangan ditimpa Produk Master
         name: p.nama,
         brand: p.brand,
         category: p.kategori,
