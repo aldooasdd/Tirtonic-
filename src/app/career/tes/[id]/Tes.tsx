@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { SoalPublik } from "@/lib/karier";
-import { kirimTes } from "@/app/karier/actions";
+import { kirimTes } from "@/app/career/actions";
 
 const BAGIAN: Record<string, string> = { A: "Situasi kerja", B: "Hitungan dasar", C: "Pengetahuan tenis", D: "Soal posisi", E: "Gaya kerja" };
 const SKALA = ["Sangat tidak sesuai", "Tidak sesuai", "Netral", "Sesuai", "Sangat sesuai"];
@@ -33,7 +33,7 @@ export default function Tes({ id, nama, posisi, soal, batas }: { id: string; nam
       if (r?.error) { terkirim.current = false; setErr(r.error); }
       else {
         try { localStorage.removeItem(KEY); } catch {}
-        router.replace("/karier/terkirim");
+        router.replace("/career/terkirim");
       }
     });
   };

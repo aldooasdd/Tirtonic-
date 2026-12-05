@@ -1,4 +1,4 @@
-// Teks lowongan /karier (aman dipakai di client). Bank soal + kunci ada di lib/karier.ts (server-only).
+// Teks lowongan /career (aman dipakai di client). Bank soal + kunci ada di lib/karier.ts (server-only).
 // TODO HR: nilai [kurung siku] di dokumen Karier belum diisi (cabang per lowongan, benefit, batas balasan, email).
 
 export const CABANG = ["Jogja", "Solo", "Semarang"] as const;

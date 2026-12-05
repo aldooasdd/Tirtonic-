@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // CV + portofolio pelamar /karier (PDF ≤2 MB masing-masing) lewat server action; default limit 1 MB, Vercel maks 4,5 MB.
+  // /karier lama → /career
+  async redirects() {
+    return [{ source: "/karier/:path*", destination: "/career/:path*", permanent: true }, { source: "/karier", destination: "/career", permanent: true }];
+  },
+  // CV + portofolio pelamar /career (PDF ≤2 MB masing-masing) lewat server action; default limit 1 MB, Vercel maks 4,5 MB.
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   images: {
     // ponytail: Vercel Image Optimization kena limit kuota (HTTP 402 OPTIMIZED_IMAGE_

@@ -44,7 +44,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
       orderBy: { createdAt: "desc" },
     });
     if (ada?.selesaiAt) return { error: "Nomor ini sudah melamar posisi ini. Kami akan menghubungi Anda lewat WhatsApp atau email." };
-    if (ada) redirect(`/karier/tes/${ada.id}`);
+    if (ada) redirect(`/career/tes/${ada.id}`);
   }
 
   let cvPath: string;
@@ -59,7 +59,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   const baru = await prisma.pelamar.create({
     data: { posisi, nama, telepon, email, cabang, cvPath, portofolio, pesan, setujuAt: new Date(), ...(posisi === "talent" ? { selesaiAt: new Date() } : {}) },
   });
-  redirect(posisi === "talent" ? "/karier/terkirim" : `/karier/tes/${baru.id}`);
+  redirect(posisi === "talent" ? "/career/terkirim" : `/career/tes/${baru.id}`);
 }
 
 /** Kirim jawaban assessment. Hanya id soal milik pelamar ini yang disimpan; skor dihitung di server. */

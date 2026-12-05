@@ -60,7 +60,7 @@ export default function Lowongan({ posisi }: { posisi: Posisi[] }) {
                   <Daftar judul="Nilai tambah" isi={p.plus} />
                 </div>
               </div>
-              <Link href={`/karier/lamar/${p.slug}`} className="inline-flex rounded-full bg-neutral-950 px-6 py-3 text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">
+              <Link href={`/career/lamar/${p.slug}`} className="inline-flex rounded-full bg-neutral-950 px-6 py-3 text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">
                 Lamar sekarang
               </Link>
             </div>

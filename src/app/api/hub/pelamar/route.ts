@@ -6,7 +6,7 @@ import { jalur, persen, rincian, type Jawaban, type Skor } from "@/lib/karier";
 
 export const dynamic = "force-dynamic";
 
-// Pelamar /karier untuk Tirtonichub (HR → Rekrutmen). Kunci: x-hub-secret.
+// Pelamar /career untuk Tirtonichub (HR → Rekrutmen). Kunci: x-hub-secret.
 // GET            → daftar pelamar + skor ringkas
 // GET ?id=       → detail + rincian jawaban (dengan kunci) + link CV 1 jam
 // POST {id, status?, catatan?, nilaiIsian?} → ubah; POST {id, hapus:true} → hapus data + CV (permintaan pelamar, UU PDP)

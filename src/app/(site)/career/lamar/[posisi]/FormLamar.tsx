@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { lamar } from "@/app/karier/actions";
+import { lamar } from "@/app/career/actions";
 
 const inp = "mt-1.5 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base outline-none transition focus:border-neutral-900 focus:ring-4 focus:ring-neutral-900/5";
 const lbl = "block text-sm font-[600] text-neutral-800";

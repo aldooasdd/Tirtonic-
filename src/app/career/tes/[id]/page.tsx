@@ -6,13 +6,13 @@ import { posisiBySlug, DURASI_MENIT } from "@/lib/karier-info";
 import Tes from "./Tes";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Assessment — Carrier Tirtonic", robots: { index: false } };
+export const metadata: Metadata = { title: "Assessment — Career Tirtonic", robots: { index: false } };
 
 export default async function TesPage({ params }: { params: { id: string } }) {
   const p = await prisma.pelamar.findUnique({ where: { id: params.id } });
   const j = p && jalur(p.posisi);
   if (!p || !j) notFound();
-  if (p.selesaiAt) redirect("/karier/terkirim");
+  if (p.selesaiAt) redirect("/career/terkirim");
 
   // Waktu mulai dicatat saat soal pertama kali dibuka (reload tidak mengulang timer).
   const mulai = p.mulaiAt ?? (await prisma.pelamar.update({ where: { id: p.id }, data: { mulaiAt: new Date() } })).mulaiAt!;

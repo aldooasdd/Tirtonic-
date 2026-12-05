@@ -5,7 +5,7 @@ import Lowongan from "./Lowongan";
 import { BENEFIT, POSISI, DURASI_MENIT } from "@/lib/karier-info";
 
 export const metadata: Metadata = {
-  title: "Carrier — Tirtonic Tennis Store",
+  title: "Career — Tirtonic Tennis Store",
   description: "Lowongan kerja Tirtonic Tennis Store di Jogja, Solo, dan Semarang. Lamar online dan ikuti assessment singkat.",
 };
 
@@ -51,7 +51,7 @@ export default function KarierPage() {
           <rect x="10" y="10" width="380" height="180" /><path d="M10 40h380M10 160h380M200 10v180M90 40v120M310 40v120M90 100h220" />
         </svg>
         <div className="relative mx-auto max-w-5xl">
-          <p className="text-xs font-[600] uppercase tracking-widest text-lime-300">Carrier di Tirtonic</p>
+          <p className="text-xs font-[600] uppercase tracking-widest text-lime-300">Career di Tirtonic</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-[700] leading-[1.05] tracking-tight sm:text-6xl">Tumbuh bersama Tirtonic Tennis Store</h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-neutral-300">
             Bergabunglah bersama Tirtonic Tennis Store dan bantu para pemain di Jogja, Solo, dan Semarang menemukan perlengkapan terbaik untuk permainan mereka.
@@ -129,7 +129,7 @@ export default function KarierPage() {
             <h2 className="text-xl font-[600] text-neutral-950">Belum ada posisi yang cocok?</h2>
             <p className="mt-1 text-sm text-neutral-600">Kirimkan CV Anda ke talent pool kami. Kami akan menghubungi Anda saat ada posisi yang sesuai.</p>
           </div>
-          <Link href="/karier/lamar/talent" className="shrink-0 rounded-full bg-neutral-950 px-6 py-3 text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">Kirim CV</Link>
+          <Link href="/career/lamar/talent" className="shrink-0 rounded-full bg-neutral-950 px-6 py-3 text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">Kirim CV</Link>
         </section>
 
         <section className="flex gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/70 p-6 text-sm text-amber-900">
