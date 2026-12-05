@@ -6,7 +6,7 @@ import { posisiBySlug, DURASI_MENIT } from "@/lib/karier-info";
 import Tes from "./Tes";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Assessment — Karier Tirtonic", robots: { index: false } };
+export const metadata: Metadata = { title: "Assessment — Carrier Tirtonic", robots: { index: false } };
 
 export default async function TesPage({ params }: { params: { id: string } }) {
   const p = await prisma.pelamar.findUnique({ where: { id: params.id } });
