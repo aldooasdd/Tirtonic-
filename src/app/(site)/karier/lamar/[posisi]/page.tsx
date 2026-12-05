@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { posisiBySlug, CABANG, DURASI_MENIT } from "@/lib/karier-info";
 import FormLamar from "./FormLamar";
 
-export const metadata: Metadata = { title: "Lamar — Karier Tirtonic", robots: { index: false } };
+export const metadata: Metadata = { title: "Lamar — Carrier Tirtonic", robots: { index: false } };
 
 export default function LamarPage({ params }: { params: { posisi: string } }) {
   const talent = params.posisi === "talent";
@@ -16,7 +16,7 @@ export default function LamarPage({ params }: { params: { posisi: string } }) {
       <div className="mx-auto max-w-xl">
         <Link href="/karier#lowongan" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 18-6-6 6-6" /></svg>
-          Karier
+          Carrier
         </Link>
         <h1 className="mt-4 text-3xl font-[700] tracking-tight text-neutral-950">{talent ? "Kirim CV ke talent pool" : `Lamar ${p!.judul}`}</h1>
         <p className="mt-2 text-sm text-neutral-600">
