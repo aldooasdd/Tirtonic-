@@ -4,6 +4,7 @@ import { rupiah } from "@/lib/format";
 import { sendWa } from "@/lib/wa";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { BANK, EWALLET } from "@/lib/refund-opsi";
+import { uploadPrivat } from "@/lib/storage";
 import { MIDTRANS_REFUNDABLE, checkMidtransStatus, refundMidtrans } from "@/lib/midtrans";
 
 // Refund pesanan web (lihat model Refund). Semua perubahan status lewat sini.
@@ -113,12 +114,16 @@ export async function tolakRefund(id: string, oleh: string, catatan: string): Pr
   return { ok: true };
 }
 
-/** Admin sudah transfer manual (refund VA/DOKU). */
-export async function selesaiManual(id: string, catatan: string): Promise<Hasil> {
-  if (catatan.trim().length < 3) return gagal("Isi catatan transfer (mis. tanggal & rekening pengirim).");
+/** Bos/admin sudah transfer manual (refund VA/DOKU) — wajib unggah bukti transfer. */
+export async function selesaiManual(id: string, catatan: string, bukti: File | null): Promise<Hasil> {
+  if (!bukti || !bukti.size) return gagal("Unggah bukti transfer.");
+  if (!/^image\/|^application\/pdf$/.test(bukti.type)) return gagal("Bukti harus foto/screenshot atau PDF.");
+  if (bukti.size > 4 * 1024 * 1024) return gagal("Bukti maksimal 4 MB.");
   const r = await prisma.refund.findUnique({ where: { id } });
   if (!r || r.status !== "TRANSFER") return gagal("Refund tidak dalam status menunggu transfer.");
-  await selesaikan(id, catatan.trim().slice(0, 500), null);
+  const path = await uploadPrivat(bukti, "refund");
+  await prisma.refund.update({ where: { id }, data: { bukti: path } });
+  await selesaikan(id, catatan.trim().slice(0, 500) || "Transfer manual", null);
   return { ok: true };
 }
 

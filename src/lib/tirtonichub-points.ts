@@ -72,7 +72,11 @@ async function rowsFor(phone: string, base?: string, secret?: string): Promise<R
   const hub = fresh ? (c.rows as Row[]) : ((await hubRows(phone, base, secret)) ?? ((c?.rows as Row[] | undefined) ?? []));
   const nota = new Set(hub.map((r) => r.nota?.trim().toUpperCase()).filter(Boolean));
   const web = (await webRows(phone)).filter((r) => !nota.has(r.nota!.toUpperCase()));
-  return [...hub, ...web].sort((a, b) => a.t - b.t);
+  // Order web yang sudah direfund: baris web hilang sendiri (status Batal); nota hub dgn invoice sama dibuang di sini.
+  const refund = nota.size
+    ? new Set((await prisma.refund.findMany({ where: { status: "SELESAI", order: { invoice: { in: [...nota] as string[] } } }, select: { order: { select: { invoice: true } } } }).catch(() => [])).map((r) => r.order.invoice.toUpperCase()))
+    : new Set<string>();
+  return [...hub.filter((r) => !refund.has(r.nota?.trim().toUpperCase() ?? "")), ...web].sort((a, b) => a.t - b.t);
 }
 
 // Order web lunas (nilai tanpa ongkir), nomor dicocokkan dalam bentuk 62.., 0.., 8.., +62..

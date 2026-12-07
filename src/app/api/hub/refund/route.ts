@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hubAuthed } from "@/lib/hub-auth";
+import { urlPrivat } from "@/lib/storage";
 import { bukaRefund, tutupRefund, setujuiRefund, tolakRefund, selesaiManual } from "@/lib/refund";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const maxDuration = 60;
 // GET          → semua refund (aktif + 60 hari terakhir)
 // GET ?q=      → cari pesanan lunas (invoice / nama / nomor) untuk dibuka tombol refund-nya
 // POST {action: buka|tutup (invoice) | setujui|tolak|selesai (id), oleh, catatan}
+//      selesai dikirim multipart (field + file "bukti").
 // Peran (siapa boleh ACC) dicek di Tirtonichub.
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -41,12 +43,15 @@ export async function GET(req: NextRequest) {
     take: 300,
     include: { order: ORDER },
   });
-  return NextResponse.json({ refunds });
+  // Link bukti transfer berlaku 1 jam (halaman hub dimuat ulang tiap dibuka).
+  return NextResponse.json({ refunds: await Promise.all(refunds.map(async (r) => ({ ...r, buktiUrl: r.bukti ? await urlPrivat(r.bukti) : null }))) });
 }
 
 export async function POST(req: NextRequest) {
   if (!hubAuthed(req)) return bad("unauthorized", 401);
-  const b = (await req.json().catch(() => null)) as { action?: string; invoice?: string; id?: string; oleh?: string; catatan?: string } | null;
+  const multipart = req.headers.get("content-type")?.includes("multipart/form-data");
+  const b = (multipart ? Object.fromEntries(await req.formData()) : await req.json().catch(() => null)) as
+    { action?: string; invoice?: string; id?: string; oleh?: string; catatan?: string; bukti?: File } | null;
   if (!b?.action) return bad("action wajib");
   const oleh = (b.oleh ?? "Tirtonichub").slice(0, 100);
   const r =
@@ -54,7 +59,7 @@ export async function POST(req: NextRequest) {
     : b.action === "tutup" ? await tutupRefund(b.invoice ?? "")
     : b.action === "setujui" ? await setujuiRefund(b.id ?? "", oleh)
     : b.action === "tolak" ? await tolakRefund(b.id ?? "", oleh, b.catatan ?? "")
-    : b.action === "selesai" ? await selesaiManual(b.id ?? "", b.catatan ?? "")
+    : b.action === "selesai" ? await selesaiManual(b.id ?? "", b.catatan ?? "", b.bukti instanceof File ? b.bukti : null)
     : { ok: false as const, error: "action tidak dikenal" };
   return r.ok ? NextResponse.json({ ok: true }) : bad(r.error);
 }

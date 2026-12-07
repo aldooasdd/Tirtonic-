@@ -10,6 +10,7 @@ import { cekBayarTukar } from "@/lib/tukar-ukuran";
 import { AKTIF, masihBoleh } from "@/lib/tukar-hitung";
 import { batalkanTukar } from "@/app/riwayat/tukar-ukuran-actions";
 import RefundForm from "@/components/RefundForm";
+import { urlPrivat } from "@/lib/storage";
 
 const REFUND: Record<string, string> = {
   DIAJUKAN: "Refund diajukan · menunggu persetujuan",
@@ -62,6 +63,11 @@ export default async function OrderHistory({ phone }: { phone: string }) {
     await cekBayarTukar(bayar);
     for (const o of orders) o.tukar = await prisma.tukarUkuran.findMany({ where: { orderId: o.id }, orderBy: { createdAt: "desc" } });
   }
+
+  // Bukti transfer refund manual (bucket privat) → link bertanda tangan 1 jam.
+  const buktiUrl: Record<string, string | null> = Object.fromEntries(
+    await Promise.all(orders.filter((o) => o.refund?.bukti).map(async (o) => [o.id, await urlPrivat(o.refund!.bukti!).catch(() => null)] as const)),
+  );
 
   if (orders.length === 0) {
     return <p className="glass-card rounded-2xl p-8 text-center text-sm text-gray-400">Belum ada pesanan untuk nomor ini.</p>;
@@ -130,7 +136,12 @@ export default async function OrderHistory({ phone }: { phone: string }) {
             )}
             {o.refund && REFUND[o.refund.status] && (
               <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs">
-                <p className="font-semibold text-gray-800">{REFUND[o.refund.status]}{o.refund.status === "SELESAI" ? ` · ${rupiah(o.refund.jumlah)}` : ""}</p>
+                <p className="font-semibold text-gray-800">
+                  {o.refund.status === "SELESAI" && <span className="mr-1.5 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Sudah direfund</span>}
+                  {REFUND[o.refund.status]}{o.refund.status === "SELESAI" ? ` · ${rupiah(o.refund.jumlah)}` : ""}
+                </p>
+                {o.refund.status === "SELESAI" && o.refund.selesaiAt && <p className="mt-0.5 text-gray-600">Diproses {fmt(o.refund.selesaiAt)}</p>}
+                {buktiUrl[o.id] && <a href={buktiUrl[o.id]!} target="_blank" rel="noreferrer" className="mt-1 inline-block font-semibold text-gray-800 underline">Lihat bukti transfer</a>}
                 {o.refund.tujuanNama && <p className="mt-0.5 text-gray-600">Ke {o.refund.tujuanNama} {o.refund.tujuanNomor} a.n. {o.refund.tujuanPemilik}</p>}
                 {o.refund.status === "DITOLAK" && o.refund.catatan && <p className="mt-0.5 text-red-600">{o.refund.catatan}</p>}
               </div>

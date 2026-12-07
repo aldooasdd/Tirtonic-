@@ -807,6 +807,7 @@ model Refund {
   diputusAt     DateTime?
   catatan       String? // alasan tolak / bukti transfer manual / galat Midtrans
   midtrans      Json? // respons API refund Midtrans
+  bukti         String? // path bukti transfer manual (bucket privat)
   selesaiAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

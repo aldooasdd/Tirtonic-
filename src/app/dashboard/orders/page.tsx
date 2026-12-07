@@ -45,7 +45,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { sta
 
   await expirePendingOrders(); // hapus PENDING kadaluarsa (60 menit + grace)
   const all = await safeQuery(
-    () => prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } }),
+    () => prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true, refund: { select: { status: true } } } }),
     []
   );
   const tab = TABS.some((t) => t.key === searchParams.status) ? searchParams.status! : "";
@@ -123,7 +123,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { sta
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-gray-900">{o.invoice}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${BADGE[o.status] ?? ""}`}>{LABEL[o.status] ?? o.status}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${BADGE[o.status] ?? ""}`}>{o.refund?.status === "SELESAI" ? "Direfund" : LABEL[o.status] ?? o.status}</span>
                     {o.landingPage && (
                       <span title={`Pertama masuk web lewat ${o.landingPage}${o.landingSource ? ` (dari ${o.landingSource})` : ""}`} className="max-w-[16rem] truncate rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200">
                         ↪ {o.landingSource ? `${o.landingSource} · ` : ""}{o.landingPage}
