@@ -261,6 +261,8 @@ export async function markOrderPaid(orderId: string, info?: { metodeBayar?: stri
   // Batal karena kadaluarsa tapi ternyata lunas (notif DOKU telat) → tetap diproses jadi PAID.
   const expiredUnpaid = order.status === "CANCELLED" && !order.paidAt;
   if (order.status !== "PENDING" && !expiredUnpaid) return true; // sudah diproses, jangan dobel
+  // Pesanan chat: stok sudah dicadangkan saat link dibuat, WA ke pelanggan dikirim Tirtonichub lewat Inbox.
+  const chat = order.sumber === "CHAT";
 
   await prisma.$transaction([
     prisma.order.update({
@@ -272,15 +274,15 @@ export async function markOrderPaid(orderId: string, info?: { metodeBayar?: stri
     // Produk non-varian tanpa batas stok (stok null) → decrement null tetap null, aman.
     // Race antar-pesanan bisa bikin minus — tambah lock/stok reservasi kalau volume tinggi.
     ...order.items
-      .filter((i) => i.variantId)
+      .filter((i) => i.variantId && !chat)
       .map((i) => prisma.productVariant.update({ where: { id: i.variantId! }, data: { stok: { decrement: i.qty } } })),
     ...order.items
-      .filter((i) => !i.variantId && i.productId)
+      .filter((i) => !i.variantId && i.productId && !chat)
       .map((i) => prisma.product.update({ where: { id: i.productId! }, data: { stok: { decrement: i.qty } } })),
   ]);
 
   const fresh = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
-  if (fresh) await notifyN8N("paid", fresh);
+  if (fresh && !chat) await notifyN8N("paid", fresh);
   // Pesanan berisi Buy 1 Get 1 → WA konfirmasi tambahan soal kondisi stok akhir.
   if (fresh && /\bB1G1\b/.test(fresh.kupon ?? "")) {
     await sendWa(
@@ -290,7 +292,8 @@ export async function markOrderPaid(orderId: string, info?: { metodeBayar?: stri
   }
 
   // Ambil di toko → tidak ada pengiriman, langsung DELIVERED (tanpa klik admin).
-  if (/^AMBIL DI TOKO/i.test(order.alamat)) {
+  // Pesanan chat tetap PAID (= siap diambil) sampai kasir klik Serahkan di POS Tirtonichub.
+  if (/^AMBIL DI TOKO/i.test(order.alamat) && !chat) {
     await prisma.order.update({ where: { id: orderId }, data: { status: "DELIVERED", deliveredAt: new Date() } });
   }
   return true;
@@ -305,7 +308,7 @@ export async function markOrderShipped(orderId: string, resi: string, kurir?: st
     data: { status: "SHIPPED", resi: r, shippedAt: new Date(), ...(kurir ? { kurir } : {}) },
     include: { items: true },
   });
-  await notifyN8N("shipped", order);
+  if (order.sumber !== "CHAT") await notifyN8N("shipped", order); // chat: WA resi dari Tirtonichub (Inbox)
   return true;
 }
 
@@ -322,7 +325,8 @@ export async function expirePendingOrders(): Promise<void> {
   // JANGAN dihapus: notif lunas DOKU bisa telat/diulang — kalau dihapus, pesanan lunas hilang.
   // Cek status ke DOKU dulu: lunas → PAID, selain itu → CANCELLED (tetap tercatat di tab Batal).
   try {
-    const expired = await prisma.order.findMany({ where: { status: "PENDING", createdAt: { lt: cutoff } }, select: { id: true, invoice: true } });
+    // Pesanan chat (transfer, 24 jam) diurus tickChat — bukan DOKU.
+    const expired = await prisma.order.findMany({ where: { status: "PENDING", sumber: "WEB", createdAt: { lt: cutoff } }, select: { id: true, invoice: true } });
     for (const o of expired) {
       const st = await checkPaymentStatus(o.invoice);
       if (st === "SUCCESS" || st === "PAID") await markOrderPaid(o.id, { metodeBayar: paymentLabel() });
@@ -363,6 +367,11 @@ export async function markOrderDelivered(orderId: string): Promise<boolean> {
 export async function cancelOrder(orderId: string): Promise<boolean> {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order || order.status === "SHIPPED") return false;
+  if (order.sumber === "CHAT" && order.status === "PENDING") {
+    const { batalChat } = await import("@/lib/chat-order"); // stok cadangan dikembalikan
+    await batalChat(orderId);
+    return true;
+  }
   await prisma.order.update({ where: { id: orderId }, data: { status: "CANCELLED" } });
   return true;
 }

@@ -2,12 +2,13 @@ import { hubAuthed } from "@/lib/hub-auth";
 import { uniqueProductSlug } from "@/lib/product-slug";
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { markOrderShipped } from "@/lib/orders";
+import { markOrderShipped, markOrderDelivered } from "@/lib/orders";
 import { markPreorderShipped } from "@/lib/preorder";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
 import { pisahRaket } from "@/lib/split-raket";
+import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -51,7 +52,8 @@ export async function GET(req: NextRequest) {
           courier: o.kurir,
           resi: o.resi,
           note: o.catatan,
-          payment: o.metodeBayar,
+          payment: o.sumber === "CHAT" ? `Chat · ${o.metodeBayar ?? "Transfer"}` : o.metodeBayar,
+          channel: o.sumber, // WEB | CHAT (pesanan dari Inbox)
           total: o.total,
           ongkir: o.ongkir,
           paidAt: o.paidAt,
@@ -112,7 +114,7 @@ export async function GET(req: NextRequest) {
     const p = normalizePhone(req.nextUrl.searchParams.get("phone") ?? "");
     if (!p) return bad("nomor tidak valid");
     const rest = p.slice(2);
-    const [pre, sf] = await Promise.all([
+    const [pre, sf, chat] = await Promise.all([
       prisma.preorderOrder.findMany({
         where: { telepon: { in: [p, "0" + rest, "+" + p, rest] }, status: { in: ["DP_PAID", "WAITING_LUNAS", "LUNAS"] } },
         orderBy: { createdAt: "desc" },
@@ -121,6 +123,13 @@ export async function GET(req: NextRequest) {
       prisma.sfOrder.findMany({
         where: { phone: p, status: { not: "batal" }, pickedUpAt: null, createdAt: { gte: new Date(Date.now() - 90 * 86_400_000) } },
         include: { branch: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }),
+      // Pesanan chat "ambil di toko" yang sudah lunas, belum diserahkan.
+      prisma.order.findMany({
+        where: { sumber: "CHAT", status: "PAID", alamat: { startsWith: "AMBIL DI TOKO" }, telepon: { in: [p, "0" + rest, "+" + p, rest] } },
+        include: { items: true },
         orderBy: { createdAt: "desc" },
         take: 20,
       }),
@@ -134,8 +143,15 @@ export async function GET(req: NextRequest) {
         id: o.id, kode: o.resultCode, nama: o.customerName, raket: o.racket, senar: o.chosenString, tension: o.tensionLbs ? `${o.tensionLbs}/${o.tensionCrossLbs ?? o.tensionLbs} lbs` : null,
         stringer: o.stringerName, harga: o.price, status: o.status, cabang: o.branch.name, createdAt: o.createdAt, finishedAt: o.finishedAt,
       })),
+      orders: chat.map((o) => ({
+        sn: o.invoice, nama: o.nama, cabang: o.kota, total: o.total, paidAt: o.paidAt,
+        produk: o.items.map((i) => `${i.qty}× ${i.varian ? `${i.nama} - ${i.varian}` : i.nama}`).join(", "),
+      })),
     });
   }
+
+  // Pesanan dari chat: daftar aktif + kedaluwarsakan yang lewat 24 jam (dipanggil berkala oleh Tirtonichub).
+  if (type === "chat-orders") return NextResponse.json({ orders: await tickChat() });
 
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });
   return bad("type harus orders, products, atau form");
@@ -143,7 +159,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!authed(req)) return bad("unauthorized", 401);
-  let body: { action?: string; sn?: string; resi?: string; kurir?: string; productId?: string; variantId?: string; stock?: number; price?: number; name?: string; product?: ImportProduct; weights?: WeightRow[]; produk?: SimpanProduk; foto?: { nama: string; tipe: string; data: string } };
+  let body: { action?: string; kode?: string; alasan?: string; metode?: string; chat?: Parameters<typeof buatChatOrder>[0]; sn?: string; resi?: string; kurir?: string; productId?: string; variantId?: string; stock?: number; price?: number; name?: string; product?: ImportProduct; weights?: WeightRow[]; produk?: SimpanProduk; foto?: { nama: string; tipe: string; data: string } };
   try {
     body = await req.json();
   } catch {
@@ -220,6 +236,24 @@ export async function POST(req: NextRequest) {
     const r = await simpanProduk(body.produk);
     return "error" in r ? bad(r.error) : NextResponse.json({ ok: true, ...r });
   }
+  // Pesanan dari chat (Inbox Tirtonichub).
+  if (body.action === "chatOrder") {
+    if (!body.chat?.items?.length) return bad("chat.items wajib");
+    const r = await buatChatOrder(body.chat);
+    return r.ok ? NextResponse.json(r) : bad(r.error);
+  }
+  if (body.action === "setujuiTransfer" || body.action === "tolakTransfer") {
+    if (!body.kode) return bad("kode wajib");
+    const r = body.action === "setujuiTransfer" ? await setujuiTransfer(body.kode, body.metode) : await tolakTransfer(body.kode, body.alasan ?? "");
+    return r.ok ? NextResponse.json({ ok: true }) : bad(r.error);
+  }
+  // Kurir (Biteship) lapor paket diterima.
+  if (body.action === "delivered") {
+    const o = await prisma.order.findUnique({ where: { invoice: body.sn ?? "" }, select: { id: true } });
+    if (!o) return bad("Pesanan tidak ditemukan.", 404);
+    return NextResponse.json({ ok: await markOrderDelivered(o.id) });
+  }
+
   // Kasir Tirtonichub: serahkan pre-order (diambil di toko) / raket stringing ke pelanggan.
   if (body.action === "ambil") {
     const b = body as { kind?: string; id?: string; sn?: string };
@@ -229,14 +263,19 @@ export async function POST(req: NextRequest) {
       const r = await markPreorderShipped(pre.id, ""); // tanpa resi = diambil di toko, tanpa notif kirim
       return r.ok ? NextResponse.json({ ok: true }) : bad(r.error ?? "Gagal.");
     }
+    if (b.kind === "order") {
+      const o = await prisma.order.findUnique({ where: { invoice: b.sn ?? "" }, select: { id: true, sumber: true, alamat: true } });
+      if (!o || o.sumber !== "CHAT" || !o.alamat.startsWith("AMBIL DI TOKO")) return bad("Pesanan ambil di toko tidak ditemukan.", 404);
+      return (await markOrderDelivered(o.id)) ? NextResponse.json({ ok: true }) : bad("Pesanan belum lunas / sudah diserahkan.");
+    }
     if (b.kind === "stringing") {
       const r = await prisma.sfOrder.updateMany({ where: { id: b.id ?? "", status: "selesai", pickedUpAt: null }, data: { pickedUpAt: new Date() } });
       return r.count ? NextResponse.json({ ok: true }) : bad("Raket belum selesai dipasang / sudah diambil.");
     }
-    return bad("kind harus preorder atau stringing");
+    return bad("kind harus preorder, order, atau stringing");
   }
 
-  return bad("action harus ship, update, import, weights, upload, simpan, atau ambil");
+  return bad("action harus ship, update, import, weights, upload, simpan, ambil, chatOrder, setujuiTransfer, tolakTransfer, atau delivered");
 }
 
 // --- Impor produk dari Produk Master Tirtonichub (mis. semua produk Tokopedia) ---

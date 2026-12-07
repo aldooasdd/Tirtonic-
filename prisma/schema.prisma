@@ -152,6 +152,16 @@ model Order {
   paidAt        DateTime?
   shippedAt     DateTime?
   deliveredAt   DateTime? // diisi saat admin tandai pesanan diterima
+  // Pesanan dari chat (Inbox Tirtonichub): link /o/{kode}, bayar transfer + kode unik, dicek Finance / mutasi.
+  sumber        String        @default("WEB") // WEB | CHAT
+  kode          String?       @unique // 8 karakter acak untuk /o/{kode}
+  kodeUnik      Int           @default(0) // 1–999, total transfer DIKURANGI ini
+  expiresAt     DateTime? // batas bayar (24 jam); lewat → dibatalkan + stok kembali
+  hubThread     String? // kunci percakapan Inbox Tirtonichub ("t:<id>")
+  buktiKey      String? // bukti transfer (bucket privat)
+  statusCek     String? // PERLU_CEK | DITOLAK (antrean Cek Transfer Finance)
+  catatanCek    String? // alasan ditolak
+  mutasiId      String?       @unique // id mutasi rekening yang melunasi (idempoten)
   items         OrderItem[]
   reviews       Review[]
   tukar         TukarUkuran[]
