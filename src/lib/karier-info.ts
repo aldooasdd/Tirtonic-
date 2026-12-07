@@ -14,6 +14,7 @@ export type Posisi = {
   syarat: string[];
   plus: string[];
   portofolio?: boolean; // tampilkan isian portofolio PDF (opsional)
+  batas?: string; // batas lamar, mis. "2026-12-31". TODO HR: belum ditentukan → "sampai posisi terisi"
 };
 
 export const POSISI: Posisi[] = [
