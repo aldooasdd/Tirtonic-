@@ -788,6 +788,8 @@ model Pelamar {
   selesaiAt  DateTime?
   status     String    @default("BARU") // BARU | DISELEKSI | INTERVIEW | DITERIMA | DITOLAK
   catatan    String? // catatan HR
+  ai         Json? // analisis karakter AI dari Tirtonichub (skor kecocokan per posisi, ringkasan)
+  interview  Json? // jadwal interview yang dikirim HR {tanggal, jam, cabang, catatan, dikirimAt}
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 

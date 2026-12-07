@@ -3,6 +3,7 @@ import BANK from "@/lib/karier-soal.json";
 
 // Assessment rekrutmen (Bank Soal Assessment Tirtonic). Kunci jawaban HANYA di server:
 // pelamar menerima soal tanpa kunci (tesUntuk), skor dihitung di sini (nilai).
+// LAMA (pelamar s.d. Des 2026). Pelamar baru pakai assessment karakter: lib/karakter.ts.
 // Hasil (bagian A + B + D): ≥75% prioritas interview · 60–74% bila kuota ada · <60% talent pool.
 // C (pengetahuan tenis) = nilai tambah, E (gaya kerja) = bahan interview; keduanya tidak masuk persen.
 // ponytail: soal di JSON (diubah lewat kode). Editor bank soal di Tirtonichub kalau HR sering ganti soal.
@@ -11,7 +12,7 @@ type Raw = { n: number; q: string; opsi?: Record<string, string>; kunci?: string
 const B = BANK as Record<string, Raw[]>;
 
 export type Jalur = "sales" | "stringer" | "order" | "media" | "finance";
-export type Bagian = "A" | "B" | "C" | "D" | "E";
+export type Bagian = "A" | "B" | "C" | "D" | "E" | "K" | "P"; // K/P = assessment karakter (lib/karakter.ts)
 export type SoalPublik = { id: string; bagian: Bagian; q: string; opsi?: { k: string; t: string }[]; isian?: boolean; skala?: boolean };
 
 const GAYA: { q: string; balik?: boolean }[] = [

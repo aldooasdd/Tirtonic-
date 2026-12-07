@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { SoalPublik } from "@/lib/karier";
 import { kirimTes } from "@/app/career/actions";
 
-const BAGIAN: Record<string, string> = { A: "Situasi kerja", B: "Hitungan dasar", C: "Pengetahuan tenis", D: "Soal posisi", E: "Gaya kerja" };
+const BAGIAN: Record<string, string> = { A: "Situasi kerja", B: "Hitungan dasar", C: "Pengetahuan tenis", D: "Soal posisi", E: "Gaya kerja", K: "Karakter", P: "Situasi kerja" };
 const SKALA = ["Sangat tidak sesuai", "Tidak sesuai", "Netral", "Sesuai", "Sangat sesuai"];
 
 type Jw = Record<string, string | number>;
@@ -75,7 +75,7 @@ export default function Tes({ id, nama, posisi, soal, batas }: { id: string; nam
       </header>
 
       <main className="mx-auto max-w-xl px-4 pt-8">
-        {i === 0 && !terjawab && <p className="mb-6 text-sm text-neutral-600">Halo {nama}, jawab sesuai cara Anda bekerja sehari-hari. Jawaban tersimpan otomatis di perangkat ini.</p>}
+        {i === 0 && !terjawab && <p className="mb-6 text-sm text-neutral-600">Halo {nama}, tidak ada jawaban benar atau salah. Pilih yang paling mirip dengan cara Anda bekerja sehari-hari. Jawaban tersimpan otomatis di perangkat ini.</p>}
 
         {s ? (
           <div key={s.id}>

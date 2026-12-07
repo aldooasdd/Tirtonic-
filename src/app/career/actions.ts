@@ -7,7 +7,8 @@ import { normalizePhone } from "@/lib/string-finder/phone";
 import { uploadPrivat } from "@/lib/storage";
 import { CABANG } from "@/lib/karier-info";
 import { lowonganBySlug, penuh } from "@/lib/lowongan";
-import { jalur, nilai, tesUntuk, type Jawaban } from "@/lib/karier";
+import { jalur, type Jawaban } from "@/lib/karier";
+import { saringKarakter } from "@/lib/karakter";
 
 const MAX_CV = 2 * 1024 * 1024;
 const s = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -73,13 +74,22 @@ export async function kirimTes(id: string, masuk: Jawaban): Promise<{ error?: st
   if (!p || !j) return { error: "Lamaran tidak ditemukan." };
   if (p.selesaiAt) return {};
 
-  const jw: Jawaban = {};
-  for (const soal of tesUntuk(j, p.id)) {
-    const v = masuk?.[soal.id];
-    if (soal.skala) { const n = Number(v); if (n >= 1 && n <= 5) jw[soal.id] = n; }
-    else if (soal.isian) { if (typeof v === "string" && v.trim()) jw[soal.id] = v.trim().slice(0, 2000); }
-    else if (typeof v === "string" && soal.opsi?.some((o) => o.k === v)) jw[soal.id] = v;
-  }
-  await prisma.pelamar.update({ where: { id }, data: { jawaban: jw, skor: nilai(j, jw), selesaiAt: new Date() } });
+  // Assessment karakter: tidak ada jawaban benar → tanpa skor di sini; AI Tirtonichub yang menilai.
+  const jw: Jawaban = saringKarakter(j, masuk);
+  await prisma.pelamar.update({ where: { id }, data: { jawaban: jw, selesaiAt: new Date() } });
+  await kabariHub(id);
   return {};
+}
+
+// Tirtonichub menjalankan analisis AI (lonceng HR). Gagal → diam: HR bisa klik "Analisis AI" manual.
+async function kabariHub(id: string) {
+  const base = process.env.TIRTONICHUB_POINTS_URL;
+  const secret = process.env.POINTS_API_SECRET;
+  if (!base || !secret) return;
+  await fetch(`${new URL(base).origin}/api/web/pelamar`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-points-secret": secret },
+    body: JSON.stringify({ id }),
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
 }

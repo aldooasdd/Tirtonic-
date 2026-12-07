@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { jalur, tesUntuk } from "@/lib/karier";
+import { jalur } from "@/lib/karier";
+import { tesKarakter } from "@/lib/karakter";
 import { posisiBySlug, DURASI_MENIT } from "@/lib/karier-info";
 import { semuaLowongan } from "@/lib/lowongan";
 import Tes from "./Tes";
@@ -23,7 +24,7 @@ export default async function TesPage({ params }: { params: { id: string } }) {
       id={p.id}
       nama={p.nama.split(" ")[0]}
       posisi={(await semuaLowongan()).find((l) => l.slug === p.posisi)?.judul ?? posisiBySlug(j)?.judul ?? p.posisi}
-      soal={tesUntuk(j, p.id)}
+      soal={tesKarakter(j, p.id)}
       batas={mulai.getTime() + DURASI_MENIT * 60_000}
     />
   );
