@@ -80,3 +80,23 @@ export function verifyMidtransNotification(n: { order_id?: string; status_code?:
   const expected = crypto.createHash("sha512").update(`${n.order_id}${n.status_code ?? ""}${n.gross_amount ?? ""}${SERVER_KEY}`).digest("hex");
   return expected.length === n.signature_key.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(n.signature_key));
 }
+
+/** Metode bayar Midtrans yang bisa refund lewat API (VA/transfer bank & minimarket tidak bisa). */
+export const MIDTRANS_REFUNDABLE = ["credit_card", "gopay", "shopeepay", "qris", "dana", "ovo", "kredivo", "akulaku"];
+
+/** Refund penuh via API Midtrans (transaksi harus settlement). refundKey = kunci anti-dobel (retry pakai kunci sama). */
+export async function refundMidtrans(invoice: string, refundKey: string, amount: number, reason: string): Promise<{ ok: boolean; message: string; data: unknown }> {
+  if (!midtransConfigured) return { ok: false, message: "Midtrans belum dikonfigurasi", data: null };
+  try {
+    const res = await fetch(`${API_URL}/v2/${encodeURIComponent(invoice)}/refund`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: auth() },
+      body: JSON.stringify({ refund_key: refundKey, amount: Math.round(amount), reason: reason.slice(0, 255) || "Refund pesanan" }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const d = (await res.json().catch(() => ({}))) as { status_code?: string; status_message?: string };
+    return { ok: d.status_code === "200", message: d.status_message ?? `HTTP ${res.status}`, data: d };
+  } catch (e) {
+    return { ok: false, message: (e as Error).message, data: null };
+  }
+}

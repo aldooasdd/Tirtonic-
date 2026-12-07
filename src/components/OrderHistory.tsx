@@ -9,6 +9,16 @@ import TukarUkuran from "@/components/TukarUkuran";
 import { cekBayarTukar } from "@/lib/tukar-ukuran";
 import { AKTIF, masihBoleh } from "@/lib/tukar-hitung";
 import { batalkanTukar } from "@/app/riwayat/tukar-ukuran-actions";
+import RefundForm from "@/components/RefundForm";
+
+const REFUND: Record<string, string> = {
+  DIAJUKAN: "Refund diajukan · menunggu persetujuan",
+  PROSES: "Refund sedang diproses",
+  GAGAL: "Refund sedang diproses",
+  TRANSFER: "Refund disetujui · dana sedang ditransfer",
+  SELESAI: "Refund selesai",
+  DITOLAK: "Refund ditolak",
+};
 
 const TUKAR: Record<string, string> = {
   BAYAR: "Menunggu bayar selisih",
@@ -42,7 +52,7 @@ export default async function OrderHistory({ phone }: { phone: string }) {
       where: { telepon: { in: phoneVariants } },
       orderBy: { createdAt: "desc" },
       take: 100,
-      include: { items: true, reviews: { select: { productNama: true, rating: true } }, tukar: { orderBy: { createdAt: "desc" } } },
+      include: { items: true, reviews: { select: { productNama: true, rating: true } }, tukar: { orderBy: { createdAt: "desc" } }, refund: true },
     }),
     []
   );
@@ -114,6 +124,17 @@ export default async function OrderHistory({ phone }: { phone: string }) {
                 );
               })}
             </ul>
+
+            {o.refund?.status === "DIBUKA" && o.refund.bukaSampai > new Date() && (
+              <RefundForm orderId={o.id} phone={phone} otomatis={o.refund.otomatis} metode={o.refund.metode} sampai={fmt(o.refund.bukaSampai)} />
+            )}
+            {o.refund && REFUND[o.refund.status] && (
+              <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs">
+                <p className="font-semibold text-gray-800">{REFUND[o.refund.status]}{o.refund.status === "SELESAI" ? ` · ${rupiah(o.refund.jumlah)}` : ""}</p>
+                {o.refund.tujuanNama && <p className="mt-0.5 text-gray-600">Ke {o.refund.tujuanNama} {o.refund.tujuanNomor} a.n. {o.refund.tujuanPemilik}</p>}
+                {o.refund.status === "DITOLAK" && o.refund.catatan && <p className="mt-0.5 text-red-600">{o.refund.catatan}</p>}
+              </div>
+            )}
 
             <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-sm">
               <span className="text-gray-500">Total</span>

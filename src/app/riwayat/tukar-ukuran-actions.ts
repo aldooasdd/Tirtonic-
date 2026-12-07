@@ -19,3 +19,11 @@ export async function batalkanTukar(id: string, phone: string) {
   revalidatePath(`/riwayat/${phone}`);
   return ok;
 }
+
+// Refund: publik seperti tukar ukuran — diverifikasi nomor HP + tombol dibuka admin (lib/refund).
+export async function kirimRefund(input: { orderId: string; phone: string; alasan: string; jenis?: string; nama?: string; nomor?: string; pemilik?: string }) {
+  const { ajukanRefund } = await import("@/lib/refund");
+  const r = await ajukanRefund(input);
+  if (r.ok) revalidatePath(`/riwayat/${input.phone}`);
+  return r;
+}
