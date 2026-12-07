@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { uploadPrivat } from "@/lib/storage";
-import { posisiBySlug, CABANG } from "@/lib/karier-info";
+import { CABANG } from "@/lib/karier-info";
+import { lowonganBySlug } from "@/lib/lowongan";
 import { jalur, nilai, tesUntuk, type Jawaban } from "@/lib/karier";
 
 const MAX_CV = 2 * 1024 * 1024;
@@ -14,7 +15,7 @@ const s = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().s
 export async function lamar(_: unknown, f: FormData): Promise<{ error: string } | undefined> {
   if (s(f, "situs")) return { error: "Gagal mengirim." }; // honeypot bot
   const posisi = s(f, "posisi");
-  const p = posisi === "talent" ? null : posisiBySlug(posisi);
+  const p = posisi === "talent" ? null : await lowonganBySlug(posisi);
   if (posisi !== "talent" && !p) return { error: "Posisi tidak ditemukan." };
 
   const nama = s(f, "nama", 100);
@@ -57,7 +58,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   }
 
   const baru = await prisma.pelamar.create({
-    data: { posisi, nama, telepon, email, cabang, cvPath, portofolio, pesan, setujuAt: new Date(), ...(posisi === "talent" ? { selesaiAt: new Date() } : {}) },
+    data: { posisi, jalur: p?.jalur ?? null, nama, telepon, email, cabang, cvPath, portofolio, pesan, setujuAt: new Date(), ...(posisi === "talent" ? { selesaiAt: new Date() } : {}) },
   });
   redirect(posisi === "talent" ? "/career/terkirim" : `/career/tes/${baru.id}`);
 }
@@ -65,7 +66,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
 /** Kirim jawaban assessment. Hanya id soal milik pelamar ini yang disimpan; skor dihitung di server. */
 export async function kirimTes(id: string, masuk: Jawaban): Promise<{ error?: string }> {
   const p = await prisma.pelamar.findUnique({ where: { id } });
-  const j = p && jalur(p.posisi);
+  const j = p && jalur(p.jalur ?? p.posisi);
   if (!p || !j) return { error: "Lamaran tidak ditemukan." };
   if (p.selesaiAt) return {};
 

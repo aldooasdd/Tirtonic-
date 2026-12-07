@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hubAuthed } from "@/lib/hub-auth";
 import { hapusPrivat, urlPrivat } from "@/lib/storage";
+import { semuaLowongan } from "@/lib/lowongan";
 import { jalur, persen, rincian, type Jawaban, type Skor } from "@/lib/karier";
 
 export const dynamic = "force-dynamic";
@@ -33,11 +34,12 @@ export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
   if (!id) {
     const rows = await prisma.pelamar.findMany({ orderBy: { createdAt: "desc" }, take: 500 });
-    return NextResponse.json({ pelamar: rows.map(ringkas) });
+    const judul = Object.fromEntries((await semuaLowongan()).map((l) => [l.slug, l.judul]));
+    return NextResponse.json({ pelamar: rows.map((r) => ({ ...ringkas(r), judul: judul[r.posisi] ?? null })) });
   }
   const p = await prisma.pelamar.findUnique({ where: { id } });
   if (!p) return bad("tidak ditemukan", 404);
-  const j = jalur(p.posisi);
+  const j = jalur(p.jalur ?? p.posisi);
   // portofolio: PDF di bucket privat → link 1 jam (data lama berupa URL dikirim apa adanya)
   const porto = p.portofolio ? (/^https?:\/\//.test(p.portofolio) ? p.portofolio : await urlPrivat(p.portofolio)) : null;
   return NextResponse.json({

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { POSISI, posisiBySlug, CABANG, DURASI_MENIT } from "@/lib/karier-info";
+import { CABANG, DURASI_MENIT } from "@/lib/karier-info";
+import { lowonganBySlug } from "@/lib/lowongan";
 import { Ikon, KOPER, PIN, JAM, tglBatas } from "../meta";
 import Bagikan from "../Bagikan";
 
@@ -13,10 +14,10 @@ const ALAMAT: Record<string, string> = {
   Semarang: "Jl. Pekunden Dalam No.19C, Pekunden, Semarang Tengah",
 };
 
-export const generateStaticParams = () => POSISI.map((p) => ({ slug: p.slug }));
+export const revalidate = 300; // + revalidatePath saat HR simpan lowongan
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const p = posisiBySlug(params.slug);
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const p = await lowonganBySlug(params.slug);
   return p ? { title: `${p.judul} — Career Tirtonic`, description: p.intro } : {};
 }
 
@@ -34,8 +35,8 @@ const Lamar = ({ slug }: { slug: string }) => (
   </Link>
 );
 
-export default function DetailLowongan({ params }: { params: { slug: string } }) {
-  const p = posisiBySlug(params.slug);
+export default async function DetailLowongan({ params }: { params: { slug: string } }) {
+  const p = await lowonganBySlug(params.slug);
   if (!p) notFound();
 
   return (

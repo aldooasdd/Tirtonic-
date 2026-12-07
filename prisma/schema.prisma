@@ -760,7 +760,8 @@ model TukarUkuran {
 // Pelamar kerja dari /karier. Dikelola tim HR di Tirtonichub (HR → Rekrutmen) lewat /api/hub.
 model Pelamar {
   id         String    @id @default(cuid())
-  posisi     String // sales | media | finance | talent
+  posisi     String // slug Lowongan | talent
+  jalur      String? // set soal assessment saat melamar (lama: null → posisi = jalur)
   nama       String
   telepon    String // 62xxx
   email      String
@@ -813,4 +814,25 @@ model Refund {
   updatedAt     DateTime  @updatedAt
 
   @@index([status])
+}
+
+// Lowongan /career, diisi HR di Tirtonichub (HR → Rekrutmen → Lowongan). Tabel kosong → diisi dari POSISI (lib/karier-info).
+// jalur = set soal assessment (sales | stringer | order | media | finance), soal sendiri masih di kode.
+model Lowongan {
+  slug       String   @id
+  jalur      String
+  judul      String
+  divisi     String
+  tipe       String
+  cabang     String[]
+  intro      String
+  tugas      String[]
+  syarat     String[]
+  plus       String[]
+  portofolio Boolean  @default(false)
+  batas      String? // "2026-12-31"; null = sampai posisi terisi
+  aktif      Boolean  @default(true)
+  urut       Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

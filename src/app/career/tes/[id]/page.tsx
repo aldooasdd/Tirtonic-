@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { jalur, tesUntuk } from "@/lib/karier";
 import { posisiBySlug, DURASI_MENIT } from "@/lib/karier-info";
+import { semuaLowongan } from "@/lib/lowongan";
 import Tes from "./Tes";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Assessment — Career Tirtonic", rob
 
 export default async function TesPage({ params }: { params: { id: string } }) {
   const p = await prisma.pelamar.findUnique({ where: { id: params.id } });
-  const j = p && jalur(p.posisi);
+  const j = p && jalur(p.jalur ?? p.posisi);
   if (!p || !j) notFound();
   if (p.selesaiAt) redirect("/career/terkirim");
 
@@ -21,7 +22,7 @@ export default async function TesPage({ params }: { params: { id: string } }) {
     <Tes
       id={p.id}
       nama={p.nama.split(" ")[0]}
-      posisi={posisiBySlug(j)!.judul}
+      posisi={(await semuaLowongan()).find((l) => l.slug === p.posisi)?.judul ?? posisiBySlug(j)?.judul ?? p.posisi}
       soal={tesUntuk(j, p.id)}
       batas={mulai.getTime() + DURASI_MENIT * 60_000}
     />

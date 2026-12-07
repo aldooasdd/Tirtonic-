@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import Lowongan from "./Lowongan";
-import { BENEFIT, POSISI, DURASI_MENIT } from "@/lib/karier-info";
+import { BENEFIT, DURASI_MENIT } from "@/lib/karier-info";
+import { lowonganAktif } from "@/lib/lowongan";
+
+export const revalidate = 300; // + revalidatePath saat HR simpan lowongan
 
 export const metadata: Metadata = {
   title: "Career — Tirtonic Tennis Store",
@@ -42,7 +45,7 @@ function Judul({ kicker, children }: { kicker: string; children: React.ReactNode
   );
 }
 
-export default function KarierPage() {
+export default async function KarierPage() {
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-neutral-950 to-lime-950 px-4 pb-20 pt-16 text-white sm:pt-24">
@@ -121,7 +124,7 @@ export default function KarierPage() {
 
         <section id="lowongan" className="scroll-mt-24">
           <Judul kicker="Lowongan tersedia">Posisi yang sedang dibuka</Judul>
-          <Lowongan posisi={POSISI} />
+          <Lowongan posisi={await lowonganAktif()} />
         </section>
 
         <section className="flex flex-col items-start justify-between gap-6 border-y border-black/[0.08] py-8 sm:flex-row sm:items-center">

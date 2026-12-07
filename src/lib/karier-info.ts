@@ -4,7 +4,7 @@
 export const CABANG = ["Jogja", "Solo", "Semarang"] as const;
 
 export type Posisi = {
-  slug: "sales" | "stringer" | "order" | "media" | "finance";
+  slug: string;
   judul: string;
   divisi: string;
   tipe: string;
