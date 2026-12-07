@@ -158,8 +158,8 @@ export default async function OrderHistory({ phone }: { phone: string }) {
               )}
               {o.status === "PENDING" && (
                 <div className="mt-3">
-                  <PaymentCountdown deadline={new Date(o.createdAt.getTime() + PAY_WINDOW_MIN * 60_000).toISOString()} className="mb-2 text-center" />
-                  <Link href={`/order/${o.id}`} className="glass-primary block rounded-full px-3 py-2 text-center text-xs font-bold transition">
+                  <PaymentCountdown deadline={(o.sumber === "CHAT" && o.expiresAt ? o.expiresAt : new Date(o.createdAt.getTime() + PAY_WINDOW_MIN * 60_000)).toISOString()} className="mb-2 text-center" />
+                  <Link href={o.sumber === "CHAT" && o.kode ? `/o/${o.kode}` : `/order/${o.id}`} className="glass-primary block rounded-full px-3 py-2 text-center text-xs font-bold transition">
                     Selesaikan pembayaran →
                   </Link>
                 </div>
