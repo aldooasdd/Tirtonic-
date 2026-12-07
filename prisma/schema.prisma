@@ -831,6 +831,7 @@ model Lowongan {
   plus       String[]
   portofolio Boolean  @default(false)
   batas      String? // "2026-12-31"; null = sampai posisi terisi
+  kuota      Int? // maks. jumlah pelamar; penuh → tombol Lamar mati. null = tanpa batas
   aktif      Boolean  @default(true)
   urut       Int      @default(0)
   createdAt  DateTime @default(now())

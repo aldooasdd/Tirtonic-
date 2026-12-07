@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // Lowongan /career untuk Tirtonichub (HR → Rekrutmen → Lowongan). Kunci: x-hub-secret.
 // GET  → semua lowongan (termasuk nonaktif)
 // POST {slug?, jalur, judul, divisi, tipe, cabang[], intro, tugas[], syarat[], plus[], portofolio, batas, aktif, urut}
-//      tanpa slug = lowongan baru (slug dari judul). Lowongan tidak dihapus, cukup nonaktif (pelamar lama tetap merujuk slug).
+//      kuota (angka, kosong = tanpa batas). Tanpa slug = lowongan baru (slug dari judul). Lowongan tidak dihapus, cukup nonaktif (pelamar lama tetap merujuk slug).
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 const teks = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   const data = {
     jalur: j, judul, divisi: teks(b.divisi, 60) || "Umum", tipe: teks(b.tipe, 60) || "Penuh waktu", cabang,
     intro: teks(b.intro, 1000), tugas: daftar(b.tugas), syarat: daftar(b.syarat), plus: daftar(b.plus),
-    portofolio: !!b.portofolio, batas: batas || null, aktif: b.aktif !== false, urut: Math.round(Number(b.urut) || 0),
+    portofolio: !!b.portofolio, batas: batas || null, kuota: Number(b.kuota) > 0 ? Math.min(10_000, Math.round(Number(b.kuota))) : null, aktif: b.aktif !== false, urut: Math.round(Number(b.urut) || 0),
   };
   if (!data.intro || !data.tugas.length || !data.syarat.length) return bad("Isi deskripsi, tugas, dan persyaratan.");
 

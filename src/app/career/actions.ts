@@ -1,11 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { uploadPrivat } from "@/lib/storage";
 import { CABANG } from "@/lib/karier-info";
-import { lowonganBySlug } from "@/lib/lowongan";
+import { lowonganBySlug, penuh } from "@/lib/lowongan";
 import { jalur, nilai, tesUntuk, type Jawaban } from "@/lib/karier";
 
 const MAX_CV = 2 * 1024 * 1024;
@@ -17,6 +18,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   const posisi = s(f, "posisi");
   const p = posisi === "talent" ? null : await lowonganBySlug(posisi);
   if (posisi !== "talent" && !p) return { error: "Posisi tidak ditemukan." };
+  if (p && penuh(p)) return { error: "Maaf, kuota pelamar untuk posisi ini sudah penuh." };
 
   const nama = s(f, "nama", 100);
   const telepon = normalizePhone(s(f, "telepon", 30));
@@ -60,6 +62,7 @@ export async function lamar(_: unknown, f: FormData): Promise<{ error: string } 
   const baru = await prisma.pelamar.create({
     data: { posisi, jalur: p?.jalur ?? null, nama, telepon, email, cabang, cvPath, portofolio, pesan, setujuAt: new Date(), ...(posisi === "talent" ? { selesaiAt: new Date() } : {}) },
   });
+  if (p) revalidatePath("/career"), revalidatePath(`/career/${p.slug}`); // jumlah pelamar / kuota
   redirect(posisi === "talent" ? "/career/terkirim" : `/career/tes/${baru.id}`);
 }
 

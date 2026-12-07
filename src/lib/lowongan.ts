@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { POSISI, type Posisi } from "@/lib/karier-info";
+export { penuh } from "@/lib/kuota";
 import { jalur as cekJalur, type Jalur } from "@/lib/karier";
 
 // Lowongan /career dari DB (diubah HR lewat Tirtonichub, /api/hub/lowongan).
@@ -17,7 +18,9 @@ async function semua(): Promise<Lowongan[]> {
     });
     rows = await prisma.lowongan.findMany({ orderBy: [{ urut: "asc" }, { createdAt: "asc" }] });
   }
-  return rows.map((r) => ({ ...r, jalur: cekJalur(r.jalur) ?? "sales", batas: r.batas ?? undefined }));
+  const n = await prisma.pelamar.groupBy({ by: ["posisi"], _count: true }).catch(() => []);
+  const hitung = Object.fromEntries(n.map((x) => [x.posisi, x._count]));
+  return rows.map((r) => ({ ...r, jalur: cekJalur(r.jalur) ?? "sales", batas: r.batas ?? undefined, pelamar: hitung[r.slug] ?? 0 }));
 }
 
 export const semuaLowongan = semua;

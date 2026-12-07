@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CABANG, DURASI_MENIT } from "@/lib/karier-info";
 import { lowonganBySlug } from "@/lib/lowongan";
-import { Ikon, KOPER, PIN, JAM, tglBatas } from "../meta";
+import { Ikon, KOPER, PIN, JAM, Kuota, tglBatas } from "../meta";
+import { penuh } from "@/lib/kuota";
 import Bagikan from "../Bagikan";
 
 // Alamat cabang = salinan dari SeoBlock (sumber yang sama di situs).
@@ -29,7 +30,10 @@ const Bagian = ({ judul, children }: { judul: string; children: React.ReactNode 
 );
 const Daftar = ({ isi }: { isi: string[] }) => <ul className="list-disc space-y-2 pl-5 marker:text-neutral-400">{isi.map((x) => <li key={x}>{x}</li>)}</ul>;
 
-const Lamar = ({ slug }: { slug: string }) => (
+const Lamar = ({ slug, tutup }: { slug: string; tutup?: boolean }) =>
+  tutup ? (
+    <span className="inline-flex justify-center rounded-full bg-neutral-100 px-8 py-3 text-sm font-[600] text-neutral-400">Kuota penuh</span>
+  ) : (
   <Link href={`/career/lamar/${slug}`} className="inline-flex justify-center rounded-full bg-neutral-950 px-8 py-3 text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">
     Lamar
   </Link>
@@ -65,9 +69,10 @@ export default async function DetailLowongan({ params }: { params: { slug: strin
                   </li>
                   <li className="flex items-center gap-2.5"><Ikon d={PIN} />{p.cabang.join(", ")}</li>
                   <li className="flex items-center gap-2.5"><Ikon d={JAM} />Batas lamar: {tglBatas(p.batas)}</li>
+                  <li className="flex w-full"><Kuota kuota={p.kuota} pelamar={p.pelamar} /></li>
                 </ul>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Lamar slug={p.slug} />
+                  <Lamar slug={p.slug} tutup={penuh(p)} />
                   <Bagikan slug={p.slug} judul={p.judul} label />
                 </div>
               </div>
@@ -88,7 +93,7 @@ export default async function DetailLowongan({ params }: { params: { slug: strin
                   <p className="text-lg font-[650] text-neutral-950">Siap bergabung?</p>
                   <p className="mt-1 text-sm text-neutral-600">Setelah isi formulir, langsung assessment online ±{DURASI_MENIT} menit.</p>
                 </div>
-                <Lamar slug={p.slug} />
+                <Lamar slug={p.slug} tutup={penuh(p)} />
               </div>
             </div>
           </div>

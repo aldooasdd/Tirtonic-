@@ -14,6 +14,8 @@ export type Posisi = {
   syarat: string[];
   plus: string[];
   portofolio?: boolean; // tampilkan isian portofolio PDF (opsional)
+  kuota?: number | null; // maks. pelamar (null = tanpa batas)
+  pelamar?: number; // jumlah lamaran masuk (diisi lib/lowongan)
   batas?: string; // batas lamar, mis. "2026-12-31". TODO HR: belum ditentukan → "sampai posisi terisi"
 };
 

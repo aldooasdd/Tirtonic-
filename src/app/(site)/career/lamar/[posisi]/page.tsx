@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CABANG, DURASI_MENIT } from "@/lib/karier-info";
-import { lowonganBySlug } from "@/lib/lowongan";
+import { lowonganBySlug, penuh } from "@/lib/lowongan";
 import FormLamar from "./FormLamar";
 
 export const metadata: Metadata = { title: "Lamar — Career Tirtonic", robots: { index: false } };
@@ -11,6 +11,7 @@ export default async function LamarPage({ params }: { params: { posisi: string }
   const talent = params.posisi === "talent";
   const p = talent ? null : await lowonganBySlug(params.posisi);
   if (!talent && !p) notFound();
+  if (p && penuh(p)) redirect(`/career/${p.slug}`);
 
   return (
     <div className="min-h-screen bg-neutral-50 px-4 pb-24 pt-10">

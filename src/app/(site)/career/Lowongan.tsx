@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { CABANG, type Posisi } from "@/lib/karier-info";
-import { Ikon, KOPER, PIN, JAM, tglBatas } from "./meta";
+import { Ikon, KOPER, PIN, JAM, Kuota, tglBatas } from "./meta";
+import { penuh } from "@/lib/kuota";
 import Bagikan from "./Bagikan";
 
 function Chips({ semua, opsi, on, set }: { semua: string; opsi: string[]; on: string; set: (v: string) => void }) {
@@ -58,15 +59,20 @@ export default function Lowongan({ posisi }: { posisi: Posisi[] }) {
               </li>
               <li className="flex items-center gap-2.5"><Ikon d={PIN} />{p.cabang.join(", ")}</li>
               <li className="flex items-center gap-2.5"><Ikon d={JAM} />Batas lamar: {tglBatas(p.batas)}</li>
+              <li className="flex"><Kuota kuota={p.kuota} pelamar={p.pelamar} /></li>
             </ul>
 
             <div className="mt-auto grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-5">
               <Link href={`/career/${p.slug}`} className="rounded-full px-4 py-3 text-center text-sm font-[600] text-neutral-950 transition-colors hover:bg-neutral-100">
                 Lihat detail
               </Link>
-              <Link href={`/career/lamar/${p.slug}`} className="rounded-full bg-neutral-950 px-4 py-3 text-center text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">
-                Lamar
-              </Link>
+              {penuh(p) ? (
+                <span className="rounded-full bg-neutral-100 px-4 py-3 text-center text-sm font-[600] text-neutral-400">Kuota penuh</span>
+              ) : (
+                <Link href={`/career/lamar/${p.slug}`} className="rounded-full bg-neutral-950 px-4 py-3 text-center text-sm font-[600] text-white transition-[background-color,transform] duration-150 hover:bg-neutral-800 active:scale-[0.97]">
+                  Lamar
+                </Link>
+              )}
             </div>
           </article>
         ))}
