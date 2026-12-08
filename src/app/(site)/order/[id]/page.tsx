@@ -1,3 +1,4 @@
+import { normalizePhone } from "@/lib/string-finder/phone";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma, safeQuery } from "@/lib/prisma";
@@ -45,6 +46,8 @@ export default async function OrderPage({ params, searchParams }: { params: { id
           coupon={order.kupon}
           paidAt={(order.paidAt ?? order.createdAt).toISOString()}
           newCustomer={newCustomer}
+          email={order.email || null}
+          phone={(() => { const n = normalizePhone(order.telepon); return n ? `+${n}` : null; })()}
           items={order.items.map((i) => ({ item_id: i.productId ?? i.id, item_name: i.nama, ...(i.varian ? { item_variant: i.varian } : {}), price: i.harga, quantity: i.qty }))}
         />
       )}
