@@ -4,11 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { resolveLines, shippingOptions, markOrderPaid, type CartLine } from "@/lib/orders";
 import { FREE_ONGKIR_MIN } from "@/lib/constants";
 import { uploadPrivat, urlPrivat } from "@/lib/storage";
-import { CHAT_BERLAKU_JAM, cocokMutasi, hitungTotal, jatuhTempo, kodeLink, pilihKodeUnik } from "@/lib/chat-order-logic";
+import { CHAT_BERLAKU_JAM, hitungTotal, jatuhTempo, kodeLink, pilihKodeUnik } from "@/lib/chat-order-logic";
 
 // Pesanan dari chat (Inbox Tirtonichub): pakai mesin order web yang sama (Order/OrderItem, riwayat, poin, refund).
 // Beda dengan checkout web: stok dicadangkan saat link dibuat (bukan saat lunas), bayar transfer + kode unik,
-// dilunasi oleh Finance (Cek Transfer di Tirtonichub) atau webhook mutasi rekening.
+// dilunasi oleh Finance (Cek Transfer di Tirtonichub).
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tirtonic.com").replace(/\/$/, "");
 export const linkPesanan = (kode: string) => `${SITE}/o/${kode}`;
@@ -175,22 +175,3 @@ export async function tickChat(now = new Date()) {
   })));
 }
 
-/** Webhook mutasi rekening (Moota-ready). Nominal persis ke 1 pesanan → LUNAS; ambigu → PERLU_CEK. Idempoten via mutasiId. */
-export async function terimaMutasi(list: { id: string; nominal: number; bank?: string }[]): Promise<{ lunas: number; cek: number }> {
-  let lunas = 0, cek = 0;
-  for (const m of list) {
-    if (!m.id || !(m.nominal > 0)) continue;
-    if (await prisma.order.findUnique({ where: { mutasiId: m.id }, select: { id: true } })) continue; // sudah diproses
-    const tunggu = await prisma.order.findMany({ where: { sumber: "CHAT", status: "PENDING", kurir: { not: "" } }, select: { id: true, total: true } });
-    const { cocok, kandidat } = cocokMutasi(m.nominal, tunggu);
-    if (cocok) {
-      await prisma.order.update({ where: { id: cocok.id }, data: { mutasiId: m.id, statusCek: null } });
-      await markOrderPaid(cocok.id, { metodeBayar: `Transfer ${m.bank ?? "bank"}`, paymentRef: m.id });
-      lunas++;
-    } else if (kandidat.length) {
-      await prisma.order.updateMany({ where: { id: { in: kandidat.map((k) => k.id) } }, data: { statusCek: "PERLU_CEK" } });
-      cek++;
-    }
-  }
-  return { lunas, cek };
-}

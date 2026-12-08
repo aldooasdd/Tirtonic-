@@ -26,12 +26,6 @@ export function hitungTotal(subtotal: number, ongkir: number, kodeUnik: number, 
   return { ongkir: ongkirAkhir, gratis, total: Math.max(0, subtotal + ongkirAkhir - kodeUnik) };
 }
 
-/** Cocokkan nominal mutasi ke pesanan menunggu bayar (nominal persis). */
-export function cocokMutasi<T extends { total: number }>(nominal: number, pesanan: T[]): { cocok: T | null; kandidat: T[] } {
-  const k = pesanan.filter((p) => p.total === nominal);
-  return { cocok: k.length === 1 ? k[0] : null, kandidat: k };
-}
-
 /** Pesan pengingat/kedaluwarsa yang jatuh tempo untuk pesanan dibuat `dibuat`. */
 export function jatuhTempo(dibuat: Date, now: Date): ("ingat6" | "ingat20" | "kedaluwarsa")[] {
   const jam = (now.getTime() - dibuat.getTime()) / 3_600_000;
