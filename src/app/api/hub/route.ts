@@ -154,6 +154,19 @@ export async function GET(req: NextRequest) {
   if (type === "chat-orders") return NextResponse.json({ orders: await tickChat() });
 
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });
+
+  // Semua pembeli lunas (web + chat) → Custom Audience Meta "Pelanggan Tirtonic" (disinkron harian oleh Tirtonichub).
+  if (type === "pembeli") {
+    const rows = await prisma.order.findMany({ where: { paidAt: { not: null } }, select: { telepon: true, email: true, nama: true, kota: true }, orderBy: { paidAt: "desc" } });
+    const seen = new Set<string>();
+    const pembeli = rows.filter((r) => {
+      const k = normalizePhone(r.telepon) ?? r.email.toLowerCase();
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).map((r) => ({ phone: normalizePhone(r.telepon), email: r.email || null, nama: r.nama, kota: r.kota }));
+    return NextResponse.json({ pembeli });
+  }
   return bad("type harus orders, products, atau form");
 }
 

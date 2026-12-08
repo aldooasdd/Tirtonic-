@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 // Asal kunjungan pertama dari cookie tt_first (diset components/FirstTouch).
 export function readFirstTouch(): { page: string | null; source: string | null } {
@@ -52,5 +52,21 @@ export function readGa() {
     return parseGa(c.get("_ga")?.value, c.get("_ga_8SEHXV32QQX")?.value, c.get("_gcl_aw")?.value);
   } catch {
     return parseGa();
+  }
+}
+
+// Cookie Meta Pixel (_fbp, _fbc) + IP & user agent pembeli → dicocokkan Meta saat event Purchase server (CAPI).
+export function readMeta() {
+  try {
+    const c = cookies();
+    const h = headers();
+    return {
+      fbp: c.get("_fbp")?.value ?? null,
+      fbc: c.get("_fbc")?.value ?? null,
+      ip: h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || null,
+      ua: h.get("user-agent"),
+    };
+  } catch {
+    return null;
   }
 }

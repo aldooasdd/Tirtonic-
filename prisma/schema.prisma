@@ -144,6 +144,7 @@ model Order {
   gaClientId    String? // cookie _ga → client_id GA4; Tirtonichub kirim purchase (Measurement Protocol) saat lunas
   gaSessionId   String? // cookie _ga_<measurement id> → session_id (atribusi ke sesi iklan)
   gclid         String? // cookie _gcl_aw (Conversion Linker), cadangan upload konversi offline Google Ads
+  metaAtribusi  Json? // { fbp, fbc, ip, ua } saat checkout → Conversions API Meta (Purchase) saat lunas
   total         Int
   status        OrderStatus   @default(PENDING)
   resi          String?

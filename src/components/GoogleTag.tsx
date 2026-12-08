@@ -3,9 +3,9 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { track } from "@/lib/gtag";
+import { fbq, track } from "@/lib/gtag";
 
-// Google tag (GA4 + Google Ads) — sekali di root layout. Dashboard/stringer (internal) tidak dilacak.
+// Google tag (GA4 + Google Ads) + Meta Pixel — sekali di root layout. Dashboard/stringer (internal) tidak dilacak.
 // Perpindahan halaman tanpa reload dicatat GA4 lewat "page changes based on browser history events" (default aktif).
 const ID = "GTM-NVHS5B2T";
 
@@ -24,6 +24,11 @@ export default function GoogleTag() {
     return () => document.removeEventListener("click", onClick, true);
   }, [internal]);
 
+  // Meta Pixel: PageView tiap pindah halaman (termasuk navigasi tanpa reload); init otomatis di fbq()
+  useEffect(() => {
+    if (!internal) fbq("track", "PageView");
+  }, [path, internal]);
+
   if (internal) return null;
   return (
     <>
@@ -34,6 +39,7 @@ function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());`}
       </Script>
+      <Script id="meta-pixel" async src="https://connect.facebook.net/en_US/fbevents.js" strategy="afterInteractive" />
     </>
   );
 }

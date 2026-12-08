@@ -5,7 +5,8 @@ import { createPayment, checkPaymentStatus, paymentLabel } from "@/lib/payment";
 import { notifyN8N } from "@/lib/notify";
 import { sendWa } from "@/lib/wa";
 import { computeCoupon, computeMemberVoucher } from "@/lib/coupons";
-import { readFirstTouch, readGa } from "@/lib/first-touch";
+import { readFirstTouch, readGa, readMeta } from "@/lib/first-touch";
+import { capiPurchase } from "@/lib/meta-capi";
 import { trackResi } from "@/lib/tracking";
 import { ongkirConfigured, getRates, type RateOption } from "@/lib/ongkir";
 import { FREE_ONGKIR_MIN } from "@/lib/constants";
@@ -220,6 +221,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
       voucherId: voucher?.id ?? null,
       ...(() => { const ft = readFirstTouch(); return { landingPage: ft.page, landingSource: ft.source }; })(),
       ...readGa(),
+      metaAtribusi: readMeta() ?? undefined,
       total,
       items: { create: lines.map(({ wasDiscounted: _w, b1g1: _b, gift: _g, ...l }) => l) }, // flag hitung saja, bukan kolom OrderItem
     },
@@ -283,6 +285,7 @@ export async function markOrderPaid(orderId: string, info?: { metodeBayar?: stri
 
   const fresh = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (fresh && !chat) await notifyN8N("paid", fresh);
+  if (fresh && !chat) await capiPurchase(fresh); // pesanan chat: Purchase dikirim Tirtonichub (atribusi iklan WA)
   // Pesanan berisi Buy 1 Get 1 → WA konfirmasi tambahan soal kondisi stok akhir.
   if (fresh && /\bB1G1\b/.test(fresh.kupon ?? "")) {
     await sendWa(
