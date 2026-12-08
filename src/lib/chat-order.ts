@@ -42,7 +42,7 @@ async function cadangkan(tx: typeof prisma, items: { productId: string | null; v
 /** Dari Inbox Tirtonichub: buat draf pesanan (harga dari DB, tanpa diskon), cadangkan stok 24 jam. */
 export async function buatChatOrder(input: {
   nama: string; telepon: string; hubThread?: string | null; catatan?: string | null;
-  items: (CartLine & { catatanSenar?: string | null })[];
+  items: (CartLine & { catatanSenar?: string | null; harga?: number | null })[];
 }): Promise<{ ok: true; kode: string; invoice: string; url: string; subtotal: number } | Gagal> {
   const nama = input.nama?.trim();
   const telepon = input.telepon?.replace(/[^\d+]/g, "") ?? "";
@@ -50,7 +50,11 @@ export async function buatChatOrder(input: {
   const r = await resolveLines(input.items.map(({ productId, variantId, qty }) => ({ productId, variantId, qty })));
   if (!r.ok) return r;
   // ponytail: B1G1 & bonus tidak dihitung di pesanan chat (harga satuan apa adanya, tanpa diskon admin).
-  const lines = r.lines;
+  // Pesanan affiliator (Tirtonichub): harga jual per barang diisi affiliator (Hub memvalidasi ≥ harga affiliator).
+  const lines = r.lines.map((l, n) => {
+    const h = Math.round(Number(input.items[n]?.harga));
+    return h > 0 ? { ...l, harga: h } : l;
+  });
   const subtotal = lines.reduce((s, l) => s + l.harga * l.qty, 0);
   const senar = input.items.map((i, n) => (i.catatanSenar?.trim() ? `${lines[n]?.nama}: ${i.catatanSenar.trim()}` : "")).filter(Boolean);
   const catatan = [input.catatan?.trim(), senar.length ? `Pasang senar — ${senar.join("; ")}` : ""].filter(Boolean).join("\n") || null;
