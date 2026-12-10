@@ -166,6 +166,7 @@ export async function tickChat(now = new Date()) {
     where: { sumber: "CHAT", OR: [{ status: "PENDING" }, { updatedAt: { gte: new Date(now.getTime() - 10 * 86_400_000) } }] },
     orderBy: { createdAt: "desc" },
     take: 500,
+    include: { items: { select: { nama: true, varian: true, qty: true } } },
   });
   for (const o of aktif) if (o.status === "PENDING" && jatuhTempo(o.createdAt, now).includes("kedaluwarsa")) { await kedaluwarsakan(o.id); o.status = "CANCELLED"; }
   return Promise.all(aktif.map(async (o) => ({
@@ -176,6 +177,7 @@ export async function tickChat(now = new Date()) {
     ingat: o.status === "PENDING" ? jatuhTempo(o.createdAt, now) : [],
     bukti: o.buktiKey && o.status === "PENDING" ? await urlPrivat(o.buktiKey, 3600) : null,
     url: o.kode ? linkPesanan(o.kode) : null,
+    items: o.items, // untuk kabar grup online order di Hub
   })));
 }
 
