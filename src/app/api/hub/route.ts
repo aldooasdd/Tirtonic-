@@ -8,6 +8,7 @@ import { normalizePhone } from "@/lib/string-finder/phone";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
 import { grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
+import { uploadFromUrl } from "@/lib/storage";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
 
 export const dynamic = "force-dynamic";
@@ -352,9 +353,6 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
     harga,
     berat: kat === "Sepatu Tenis" ? 2000 : p.weightGram && p.weightGram > 0 ? Math.round(p.weightGram) : 500, // sepatu selalu 2 kg
     deskripsi: p.description ? htmlToText(p.description) || null : null,
-    // ponytail: foto di-hotlink dari CDN marketplace (tak di-upload ulang → hemat egress Supabase).
-    // Kalau CDN mulai menolak/kedaluwarsa, re-host via uploadFromUrl.
-    gambar: (p.images ?? []).filter(Boolean).slice(0, 10),
     status: stokTotal > 0 ? ("READY" as const) : ("SOLD" as const),
     stok: variants.length ? null : stokTotal,
   };
@@ -369,9 +367,19 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   }
   // raket yang sudah dipisah per varian (scripts/split-raket.ts): jangan sinkron ulang varian, nanti varian lain balik lagi
   if (existing && (existing.atribut as Record<string, unknown> | null)?._varianAsal) return { ok: true, id: existing.id, created: false };
+
+  // CDN marketplace (ibyteimg dll.) sering menolak hotlink → foto disalin ke storage sendiri.
+  // ponytail: foto yang sudah tersalin tak diperbarui dari marketplace lagi (hindari upload ulang tiap sinkron).
+  const sudah = (u?: string | null) => !!u && !CDN.test(u);
+  const lama = new Map(existing?.variants.map((v) => [`${v.warna}|${v.ukuran}`.toLowerCase(), v.gambar]));
+  for (const v of variants) {
+    const o = lama.get(`${v.warna}|${v.ukuran}`.toLowerCase());
+    if (v.gambar) v.gambar = sudah(o) ? o! : await salinFoto(v.gambar);
+  }
+  const gambar = existing?.gambar.length && existing.gambar.every(sudah) ? existing.gambar : await Promise.all((p.images ?? []).filter(Boolean).slice(0, 10).map(salinFoto));
   if (!existing) {
     const slug = await uniqueProductSlug(String(data.nama), async (x) => !!(await prisma.product.findUnique({ where: { slug: x }, select: { id: true } })));
-    const created = await prisma.product.create({ data: { ...data, slug, sourceRef: ref, variants: { create: variants } } });
+    const created = await prisma.product.create({ data: { ...data, gambar, slug, sourceRef: ref, variants: { create: variants } } });
     await pisahOtomatis(created.id);
     return { ok: true, id: created.id, created: true };
   }
@@ -382,7 +390,7 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   const old = new Map(existing.variants.map((v) => [key(v.warna, v.ukuran), v]));
   const keep = new Set<string>();
   await prisma.$transaction([
-    prisma.product.update({ where: { id: existing.id }, data }),
+    prisma.product.update({ where: { id: existing.id }, data: { ...data, gambar } }),
     ...variants.map((v) => {
       const o = old.get(key(v.warna, v.ukuran));
       if (o) {
@@ -396,6 +404,13 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   if (stale.length) await prisma.productVariant.deleteMany({ where: { id: { in: stale } } });
   await pisahOtomatis(existing.id);
   return { ok: true, id: existing.id, created: false };
+}
+
+const CDN = /ibyteimg\.com|shopee\.co\.id|tokopedia\.net|tokopedia-static/;
+/** Salin foto CDN marketplace ke storage sendiri; gagal → tetap pakai URL asli. */
+async function salinFoto(u: string) {
+  if (!CDN.test(u)) return u;
+  return uploadFromUrl(u, "products").catch(() => u);
 }
 
 // Raket dengan varian ukuran/berat (98 / 305g, 100 / 300g, …) → produk sendiri per varian, sama seperti shop web sekarang.
