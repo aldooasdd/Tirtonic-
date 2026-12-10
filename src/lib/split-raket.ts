@@ -7,6 +7,8 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { uniqueProductSlug } from "@/lib/product-slug";
 const GRIP = /^[GL]\d$/i;
+/** Nama varian yang sebenarnya ukuran baju (S, M, XL, 2XL, 40…) — apparel jangan dipisah berdasarkan ini. */
+export const UKURAN = /^(X{0,3}S|M|X{0,3}L|\d?XL|all ?size|free ?size|\d{1,3})$/i;
 export const tanpaGrip = (w: string) => w.replace(/\s*(-\s*G\d?|\(G?\d?\)|\bG\d)\s*$/i, "").replace(/\s*\(\)\s*$/, "").trim();
 const gripDari = (w: string) => w.match(/\bG(\d)\s*\)?\s*$/i)?.[1];
 
@@ -43,6 +45,7 @@ export function demo() {
   console.assert(varianBaru({ warna: "100/276g", ukuran: "G1" }, "100/276g").warna === "G1");
   console.assert(varianBaru({ warna: "MP L", ukuran: "" }, "MP L").warna === "MP L");
   console.assert(tanpaGrip("G2") === "", "grip saja = bukan varian");
+  console.assert(["S", "M", "XL", "2XL", "XXL", "40", "All Size"].every((u) => UKURAN.test(u)) && !UKURAN.test("Black") && !UKURAN.test("Navy Blue"));
 }
 
 
