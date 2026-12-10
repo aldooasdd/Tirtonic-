@@ -156,7 +156,7 @@ export async function GET(req: NextRequest) {
 
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });
 
-  // Semua pembeli lunas (web + chat) → Custom Audience Meta "Pelanggan Tirtonic" (disinkron harian oleh Tirtonichub).
+  // Semua pembeli lunas (web + chat) + pelanggan stringing → Custom Audience Meta "Pelanggan Tirtonic" (disinkron harian oleh Tirtonichub).
   if (type === "pembeli") {
     const rows = await prisma.order.findMany({ where: { paidAt: { not: null } }, select: { telepon: true, email: true, nama: true, kota: true }, orderBy: { paidAt: "desc" } });
     const seen = new Set<string>();
@@ -166,6 +166,14 @@ export async function GET(req: NextRequest) {
       seen.add(k);
       return true;
     }).map((r) => ({ phone: normalizePhone(r.telepon), email: r.email || null, nama: r.nama, kota: r.kota }));
+    // Pelanggan stringing (SfOrder) juga masuk audiens.
+    const sf = await prisma.sfOrder.findMany({ select: { phone: true, customerName: true }, orderBy: { createdAt: "desc" } });
+    for (const o of sf) {
+      const ph = normalizePhone(o.phone);
+      if (!ph || seen.has(ph)) continue;
+      seen.add(ph);
+      pembeli.push({ phone: ph, email: null, nama: o.customerName ?? "", kota: "" });
+    }
     return NextResponse.json({ pembeli });
   }
   return bad("type harus orders, products, atau form");
