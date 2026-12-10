@@ -7,7 +7,7 @@ import { markPreorderShipped } from "@/lib/preorder";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
-import { pisahRaket } from "@/lib/split-raket";
+import { grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
 
 export const dynamic = "force-dynamic";
@@ -399,9 +399,14 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
 }
 
 // Raket dengan varian ukuran/berat (98 / 305g, 100 / 300g, …) → produk sendiri per varian, sama seperti shop web sekarang.
+// Apparel dengan warna berbeda → produk sendiri per warna (ukuran tetap jadi pilihan varian).
 async function pisahOtomatis(id: string) {
   const p = await prisma.product.findUnique({ where: { id }, include: { variants: true, compareItems: true } });
   if (p?.kategori === "Raket Tenis") await pisahRaket(prisma, p);
+  if (p?.kategori === "Apparel") {
+    const g = grupRaket(p);
+    if (g && !g.some((x) => UKURAN.test(x.nama))) await pisahRaket(prisma, p, g); // "warna" berisi ukuran (S/M/L) → jangan pisah
+  }
 }
 
 // --- Sinkron berat produk dari Tirtonichub (hanya kolom berat; data lain tak disentuh) ---
