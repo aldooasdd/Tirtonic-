@@ -48,7 +48,7 @@ async function salin(u: string): Promise<string> {
   let n = 0;
   const kerja = async () => {
     for (let x = target.shift(); x; x = target.shift()) {
-      const gambar = [];
+      const gambar: string[] = [];
       for (const u of x.gambar) gambar.push(await salin(u));
       const sizeChart = x.sizeChart ? await salin(x.sizeChart) : x.sizeChart;
       await ulang(() => p.product.update({ where: { id: x.id }, data: { gambar, sizeChart } }));
