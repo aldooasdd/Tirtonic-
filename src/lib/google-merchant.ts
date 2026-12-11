@@ -54,7 +54,7 @@ type P = {
   variants: { harga: number; hargaDiskon: number | null; stok: number; gambar: string | null }[];
 };
 
-const jual = (harga: number, diskon: number | null) =>
+export const jual = (harga: number, diskon: number | null) =>
   diskon != null && diskon < harga && !isB1G1(harga, diskon) ? diskon : null;
 const micros = (rp: number) => ({ amountMicros: String(rp * 1_000_000), currencyCode: "IDR" });
 

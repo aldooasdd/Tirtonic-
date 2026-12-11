@@ -11,7 +11,7 @@ type Atribusi = { fbp?: string | null; fbc?: string | null; ip?: string | null; 
 type O = {
   invoice: string; nama: string; email: string; telepon: string; kota: string; kodePos: string | null;
   subtotal: number; diskon: number; paidAt: Date | null; landingPage: string | null; metaAtribusi: unknown;
-  items: { productId: string | null; qty: number }[];
+  items: { productId: string | null; variantId: string | null; qty: number }[];
 };
 
 export async function capiPurchase(o: O): Promise<void> {
@@ -32,7 +32,7 @@ export async function capiPurchase(o: O): Promise<void> {
     },
     custom_data: {
       currency: "IDR", value: Math.max(0, o.subtotal - o.diskon), order_id: o.invoice, content_type: "product",
-      content_ids: o.items.map((i) => i.productId).filter(Boolean), num_items: o.items.reduce((n, i) => n + i.qty, 0),
+      content_ids: o.items.map((i) => i.variantId ?? i.productId).filter(Boolean), // = kolom id feed katalog (src/lib/meta-feed.ts) num_items: o.items.reduce((n, i) => n + i.qty, 0),
     },
   };
   try {

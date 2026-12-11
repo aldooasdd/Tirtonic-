@@ -1,6 +1,7 @@
 // Google tag (GTM-NVHS5B2T, dipasang di src/components/GoogleTag.tsx) — kirim event e-commerce GA4 / Google Ads.
 // Aman dipanggil di server/SSR atau saat tag belum termuat: event masuk dataLayer dan dikirim begitu tag siap.
-export type GaItem = { item_id: string; item_name: string; item_brand?: string; item_category?: string; item_variant?: string; price: number; quantity: number };
+// meta_id = id di feed katalog Meta (id varian; produk tanpa varian = id produk). Tanpa meta_id → item_id.
+export type GaItem = { item_id: string; meta_id?: string; item_name: string; item_brand?: string; item_category?: string; item_variant?: string; price: number; quantity: number };
 
 type Fbq = ((...a: unknown[]) => void) & { queue?: unknown[]; callMethod?: (...a: unknown[]) => void; push?: unknown; loaded?: boolean; version?: string };
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; fbq?: Fbq; _fbq?: Fbq };
@@ -41,7 +42,7 @@ export function track(event: string, params: Record<string, unknown> = {}) {
   const items = (params.items as GaItem[] | undefined) ?? [];
   const value = typeof params.value === "number" ? params.value - (Number(params.shipping) || 0) : undefined; // tanpa ongkir, sama dengan server
   const data = items.length
-    ? { currency: "IDR", value, content_type: "product", content_ids: items.map((i) => i.item_id), contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity, item_price: i.price })), num_items: items.reduce((n, i) => n + i.quantity, 0) }
+    ? { currency: "IDR", value, content_type: params.meta_type === "product_group" ? "product_group" : "product", content_ids: items.map((i) => i.meta_id ?? i.item_id), contents: items.map((i) => ({ id: i.meta_id ?? i.item_id, quantity: i.quantity, item_price: i.price })), num_items: items.reduce((n, i) => n + i.quantity, 0) }
     : {};
   if (params.transaction_id) fbq("track", m, data, { eventID: String(params.transaction_id) });
   else fbq("track", m, data);

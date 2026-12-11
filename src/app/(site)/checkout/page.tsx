@@ -51,7 +51,7 @@ export default function CheckoutPage() {
 
   useEffect(() => setMounted(true), []);
   // begin_checkout sekali saat keranjang termuat
-  const ga = (x: typeof items) => x.filter((i) => !i.gift).map((i) => ({ item_id: i.productId, item_name: i.nama, ...(i.varian ? { item_variant: i.varian } : {}), price: i.harga, quantity: i.qty }));
+  const ga = (x: typeof items) => x.filter((i) => !i.gift).map((i) => ({ item_id: i.productId, meta_id: i.variantId ?? i.productId, item_name: i.nama, ...(i.varian ? { item_variant: i.varian } : {}), price: i.harga, quantity: i.qty }));
   const [gaSent, setGaSent] = useState(false);
   useEffect(() => {
     if (gaSent || !items.length) return;

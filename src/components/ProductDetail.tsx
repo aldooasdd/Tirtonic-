@@ -93,7 +93,7 @@ export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan }: {
 
   useEffect(() => setUrl(window.location.href), []);
   useEffect(() => {
-    trackEcom("view_item", [{ item_id: p.id, item_name: p.nama, ...(p.brand ? { item_brand: p.brand } : {}), item_category: p.kategori, price: p.hargaDiskon && p.hargaDiskon < p.harga ? p.hargaDiskon : p.harga, quantity: 1 }]);
+    trackEcom("view_item", [{ item_id: p.id, item_name: p.nama, ...(p.brand ? { item_brand: p.brand } : {}), item_category: p.kategori, price: p.hargaDiskon && p.hargaDiskon < p.harga ? p.hargaDiskon : p.harga, quantity: 1 }], p.variants?.length ? { meta_type: "product_group" } : {}); // bervarian: id produk = item_group_id feed Meta
   }, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // when the color changes, its photo becomes first — jump the gallery back to the start
   useEffect(() => {

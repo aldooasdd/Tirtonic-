@@ -48,7 +48,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
           newCustomer={newCustomer}
           email={order.email || null}
           phone={(() => { const n = normalizePhone(order.telepon); return n ? `+${n}` : null; })()}
-          items={order.items.map((i) => ({ item_id: i.productId ?? i.id, item_name: i.nama, ...(i.varian ? { item_variant: i.varian } : {}), price: i.harga, quantity: i.qty }))}
+          items={order.items.map((i) => ({ item_id: i.productId ?? i.id, meta_id: i.variantId ?? i.productId ?? i.id, item_name: i.nama, ...(i.varian ? { item_variant: i.varian } : {}), price: i.harga, quantity: i.qty }))}
         />
       )}
       <div className="rounded-2xl border bg-white p-6">
