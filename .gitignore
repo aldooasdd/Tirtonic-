@@ -14,4 +14,4 @@ discord-yt-bot
 .claude/skills/
 skills-lock.json
 strix_runs/
-scripts/salin-foto-cdn.backup.json
+scripts/salin-foto-cdn.backup*.json

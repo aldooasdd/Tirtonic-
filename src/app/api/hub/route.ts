@@ -408,10 +408,12 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
 }
 
 const CDN = /ibyteimg\.com|shopee\.co\.id|tokopedia\.net|tokopedia-static/;
+/** Versi 1000px dari foto TikTok/Tokopedia (~80 KB vs 1–2 MB asli: unduh lebih cepat, hemat egress). */
+const kecil = (u: string) => u.replace(/~tplv-([a-z0-9]+)-[^?]+(\?.*)?$/, "~tplv-$1-resize-jpeg:1000:1000.jpeg");
 /** Salin foto CDN marketplace ke storage sendiri; gagal → tetap pakai URL asli. */
 async function salinFoto(u: string) {
   if (!CDN.test(u)) return u;
-  return uploadFromUrl(u, "products").catch(() => u);
+  return uploadFromUrl(kecil(u), "products").catch(() => uploadFromUrl(u, "products")).catch(() => u);
 }
 
 // Raket dengan varian ukuran/berat (98 / 305g, 100 / 300g, …) → produk sendiri per varian, sama seperti shop web sekarang.
