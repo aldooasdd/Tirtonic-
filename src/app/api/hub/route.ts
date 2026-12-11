@@ -95,6 +95,7 @@ export async function GET(req: NextRequest) {
         ref: p.sourceRef ?? refOf.get(atr(p)._induk?.[0] ?? "") ?? null,
         pecahan: !!atr(p)._varianAsal, // raket hasil pisah per varian: nama jangan ditimpa Produk Master
         name: p.nama,
+        slug: p.slug, // halaman detail /product/<slug> (null → id)
         brand: p.brand,
         category: p.kategori,
         status: p.status,
