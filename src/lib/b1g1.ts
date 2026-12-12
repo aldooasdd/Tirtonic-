@@ -3,8 +3,9 @@
 // Pasangan tak memenuhi → tetap boleh checkout, bayar penuh. Tidak bisa digabung kupon/voucher.
 // Pure (dipakai server & client).
 
+// Persen dibulatkan seperti badge diskon: 2.799.990 → 1.400.000 (49,9997%) tampil "50%" → ikut B1G1.
 export const isB1G1 = (harga: number, hargaDiskon: number | null | undefined) =>
-  hargaDiskon != null && harga > 0 && hargaDiskon <= harga / 2;
+  hargaDiskon != null && harga > 0 && hargaDiskon < harga && Math.round((1 - hargaDiskon / harga) * 100) >= 50;
 
 export const B1G1_MAX_SELISIH = 500_000;
 /** Dua harga boleh dipasangkan B1G1: beda harga & selisih ≤ Rp500.000. */
@@ -53,5 +54,6 @@ export function demo() {
   if (!b1g1PairOk(1_000_000, 1_400_000) || b1g1PairOk(1_000_000, 1_600_000)) throw new Error("pairOk salah");
   if (b1g1OngkirQty([{ qty: 2, b1g1: true }, { qty: 3 }]) !== 2 || b1g1OngkirQty([{ qty: 4 }]) !== 1) throw new Error("ongkir b1g1 salah");
   if (!isB1G1(100, 50) || isB1G1(100, 51) || isB1G1(100, null)) throw new Error("isB1G1 salah");
+  if (!isB1G1(2_799_990, 1_400_000) || !isB1G1(1_999_888, 1_000_000) || isB1G1(1000, 506)) throw new Error("isB1G1 pembulatan salah");
   return "ok";
 }
