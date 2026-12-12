@@ -11,6 +11,7 @@ import { AKTIF, masihBoleh } from "@/lib/tukar-hitung";
 import { batalkanTukar } from "@/app/riwayat/tukar-ukuran-actions";
 import RefundForm from "@/components/RefundForm";
 import { urlPrivat } from "@/lib/storage";
+import { fetchNotaToko, type NotaToko } from "@/lib/nota-toko";
 
 const REFUND: Record<string, string> = {
   DIAJUKAN: "Refund diajukan · menunggu persetujuan",
@@ -48,6 +49,7 @@ export default async function OrderHistory({ phone }: { phone: string }) {
   // telepon disimpan apa adanya saat checkout (0xxx / +62xxx / 62xxx) → cari semua varian.
   const rest = phone.slice(2); // tanpa "62"
   const phoneVariants = [phone, "0" + rest, "+62" + rest];
+  const notaP = fetchNotaToko(phone); // nota kasir toko (Hub), paralel dgn query pesanan online
   const orders = await safeQuery(
     () => prisma.order.findMany({
       where: { telepon: { in: phoneVariants } },
@@ -69,13 +71,21 @@ export default async function OrderHistory({ phone }: { phone: string }) {
     await Promise.all(orders.filter((o) => o.refund?.bukti).map(async (o) => [o.id, await urlPrivat(o.refund!.bukti!).catch(() => null)] as const)),
   );
 
-  if (orders.length === 0) {
+  const nota = await notaP;
+  const list = [
+    ...orders.map((o) => ({ t: o.createdAt.getTime(), o })),
+    ...nota.map((n) => ({ t: new Date(n.soldAt).getTime(), n })),
+  ].sort((a, b) => b.t - a.t);
+
+  if (list.length === 0) {
     return <p className="glass-card rounded-2xl p-8 text-center text-sm text-gray-400">Belum ada pesanan untuk nomor ini.</p>;
   }
 
   return (
     <div className="space-y-3">
-      {orders.map((o) => {
+      {list.map((x) => {
+        if ("n" in x) return <NotaCard key={x.n.notaNo} n={x.n} phone={phone} />;
+        const o = x.o;
         const reviewed = new Set(o.reviews.map((r) => r.productNama));
         return (
           <div key={o.id} className="glass-card flex flex-col rounded-2xl p-4">
@@ -168,6 +178,44 @@ export default async function OrderHistory({ phone }: { phone: string }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const qtyFmt = (q: number) => q.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+const wib = (iso: string) =>
+  new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WIB";
+
+// Nota belanja langsung di toko (kasir POS Tirtonichub).
+function NotaCard({ n, phone }: { n: NotaToko; phone: string }) {
+  return (
+    <div className="glass-card flex flex-col rounded-2xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-bold text-gray-900">Toko {n.cabang}</span>
+        <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">Lunas</span>
+      </div>
+      <p className="text-xs text-gray-400">{n.notaNo} · {wib(n.soldAt)}</p>
+      <ul className="mt-3 space-y-1.5">
+        {n.items.map((i, k) => (
+          <li key={k} className="flex justify-between gap-3 text-sm">
+            <span className="text-gray-800">{qtyFmt(i.qty)}× {i.name}</span>
+            <span className="shrink-0 text-xs text-gray-500">{rupiah(i.total)}</span>
+          </li>
+        ))}
+      </ul>
+      {n.discountNote && <p className="mt-2 text-xs text-gray-500">{n.discountNote}</p>}
+      <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-sm">
+        <span className="text-gray-500">Total{n.payments.length ? ` · ${n.payments.map((p) => p.method).join(" + ")}` : ""}</span>
+        <span className="font-extrabold text-gray-900">{rupiah(n.total)}</span>
+      </div>
+      <a
+        href={`/api/nota-toko?phone=${phone}&nota=${encodeURIComponent(n.notaNo)}`}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-3 block rounded-full border px-3 py-2 text-center text-xs font-bold text-gray-700"
+      >
+        Unduh nota (PDF)
+      </a>
     </div>
   );
 }
