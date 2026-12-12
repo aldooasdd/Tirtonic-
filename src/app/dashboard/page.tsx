@@ -13,6 +13,7 @@ import ArticleRowActions from "@/components/ArticleRowActions";
 import SponsorshipDeleteButton from "@/components/SponsorshipDeleteButton";
 import { PageHeader, StatCard, Icon, card, btnPrimary } from "@/components/dashboard/ui";
 import TopViewedChart from "@/components/dashboard/TopViewedChart";
+import FileKompres from "@/components/FileKompres";
 
 export const dynamic = "force-dynamic";
 // Tokopedia import via the residential proxy can take longer than the default limit.
@@ -144,11 +145,11 @@ export default async function AdminDashboard() {
               </div>
               <div>
                 <label className="label">Gambar * (sesuai ukuran posisi)</label>
-                <input name="gambar" type="file" accept="image/*" required className="text-sm" />
+                <FileKompres name="gambar" required className="text-sm" />
               </div>
               <div>
                 <label className="label">Gambar HP (opsional, slider saja, kotak 1080×1080)</label>
-                <input name="gambarMobile" type="file" accept="image/*" className="text-sm" />
+                <FileKompres name="gambarMobile" className="text-sm" />
               </div>
               <div>
                 <label className="label">Link (opsional)</label>
