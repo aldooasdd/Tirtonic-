@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { racketLabel } from "@/lib/string-finder/racket";
+import { PATTERN, normPattern, validKnot } from "@/lib/string-finder/tarikan";
 
 // Pecah string raket tersimpan ("Nama · 100 in²") → field terpisah.
 function parseRacket(str: string): { name: string; head: string } {
@@ -62,6 +63,8 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
   const [racketHead, setRacketHead] = useState("");
   const [racketName, setRacketName] = useState(""); // merk/tipe raket, diketik manual
   const [racketWeight, setRacketWeight] = useState(""); // berat raket (gram)
+  const [pattern, setPattern] = useState(""); // pola senar, mis. "16x19" — diisi stringer
+  const [knot, setKnot] = useState(""); // jumlah knot (tiap knot = 1 tarikan mesin)
   const [tension, setTension] = useState(""); // Main (dalam satuan `unit`)
   const [tensionCross, setTensionCross] = useState(""); // Cross (dalam satuan `unit`)
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs"); // satuan tampilan tarikan; disimpan selalu lbs
@@ -122,7 +125,7 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
     setPhase("intro"); setStep(0); setAnswers({}); setRec(null); setErr("");
     setChosen(null); setNama(""); setWa(""); setRacketHead(""); setRacketWeight("");
     setTension(""); setHistory(null); setManualPick(null); setCatalogSearch("");
-    setRacketName("");
+    setRacketName(""); setPattern(""); setKnot("");
     setManualKind(null); setHybridMain(""); setHybridCross(""); setCatalogManual(""); setUnit("lbs");
   }
 
@@ -303,7 +306,7 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
       const res = await fetch("/api/sf/order", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: rec.code, chosenRank: manualPick ? undefined : (chosen! + 1), chosenString: selected.name, price: selected.price ?? undefined, phone: wa, customerName: nama, racket: racketStr ?? undefined, tensionLbs: tensionToLbs(tension), tensionCrossLbs: tensionToLbs(tensionCross) }),
+        body: JSON.stringify({ code: rec.code, chosenRank: manualPick ? undefined : (chosen! + 1), chosenString: selected.name, price: selected.price ?? undefined, phone: wa, customerName: nama, racket: racketStr ?? undefined, pattern: normPattern(pattern), knot: validKnot(knot), tensionLbs: tensionToLbs(tension), tensionCrossLbs: tensionToLbs(tensionCross) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal mengirim pesanan.");
@@ -422,10 +425,22 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
               />
               <p className="mt-1 text-xs text-gray-400">Berat raket tanpa senar. Lihat di frame/gagang raket.</p>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label">Pattern <span className="text-red-500">*</span></label>
+                <input value={pattern} onChange={(e) => setPattern(e.target.value.replace(/[^\dxX× ]/g, "").slice(0, 7))} list="sf-pattern" className="field" placeholder="16x19" />
+                <datalist id="sf-pattern">{PATTERN.map((p) => <option key={p} value={p} />)}</datalist>
+              </div>
+              <div>
+                <label className="label">Jumlah knot <span className="text-red-500">*</span></label>
+                <input value={knot} onChange={(e) => setKnot(e.target.value.replace(/[^\d]/g, "").slice(0, 2))} inputMode="numeric" className="field" placeholder="2" />
+              </div>
+            </div>
+            <p className="-mt-2 text-xs text-gray-400">Diisi stringer. Knot: 2 = one-piece, 4 = two-piece/hybrid.</p>
             {err && <p className="text-sm text-red-600">{err}</p>}
 
             <div className="space-y-2">
-              <button onClick={() => { if (!nama.trim()) { setErr("Isi nama dulu ya."); return; } if (!wa.trim()) { setErr("Isi nomor WhatsApp dulu ya."); return; } if (!racketName.trim()) { setErr("Isi raket dulu ya."); return; } if (!racketHead.trim()) { setErr("Isi head size raket dulu ya."); return; } if (!racketWeight.trim()) { setErr("Isi berat raket dulu ya."); return; } setErr(""); setPhase("choice"); }} disabled={!nama.trim() || !wa.trim() || !racketName.trim() || !racketHead.trim() || !racketWeight.trim()} className="btn-green w-full py-3 disabled:opacity-40">
+              <button onClick={() => { if (!nama.trim()) { setErr("Isi nama dulu ya."); return; } if (!wa.trim()) { setErr("Isi nomor WhatsApp dulu ya."); return; } if (!racketName.trim()) { setErr("Isi raket dulu ya."); return; } if (!racketHead.trim()) { setErr("Isi head size raket dulu ya."); return; } if (!racketWeight.trim()) { setErr("Isi berat raket dulu ya."); return; } if (!normPattern(pattern)) { setErr("Isi pattern raket, mis. 16x19."); return; } if (!validKnot(knot)) { setErr("Isi jumlah knot (minimal 1)."); return; } setErr(""); setPhase("choice"); }} disabled={!nama.trim() || !wa.trim() || !racketName.trim() || !racketHead.trim() || !racketWeight.trim() || !normPattern(pattern) || !validKnot(knot)} className="btn-green w-full py-3 disabled:opacity-40">
                 Langsung cari senar →
               </button>
             </div>

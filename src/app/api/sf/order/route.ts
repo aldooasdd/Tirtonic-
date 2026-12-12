@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { normPattern, validKnot } from "@/lib/string-finder/tarikan";
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { sendWa, salam, stringingRoomLink } from "@/lib/wa";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Customer pilih rekomendasi + isi WhatsApp → buat antrian stringing + WA "pesanan masuk". */
 export async function POST(req: NextRequest) {
-  let body: { code?: string; chosenRank?: number; chosenString?: string; price?: number; phone?: string; customerName?: string; tensionLbs?: number; tensionCrossLbs?: number; racket?: string };
+  let body: { code?: string; chosenRank?: number; chosenString?: string; price?: number; phone?: string; customerName?: string; tensionLbs?: number; tensionCrossLbs?: number; racket?: string; pattern?: string; knot?: number };
   try {
     body = await req.json();
   } catch {
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
   const chosenString = chosenRank ? picks[chosenRank - 1]?.name ?? null : manualString;
   const customerName = String(body.customerName ?? "").trim() || null;
   const racket = String(body.racket ?? "").trim() || null;
+  const pattern = normPattern(body.pattern);
+  const knot = validKnot(body.knot);
+  if (!pattern || !knot) return NextResponse.json({ error: "Isi pattern (mis. 16x19) & jumlah knot (minimal 1)." }, { status: 400 });
   const validTension = (v: unknown) => {
     const n = Number(v);
     return Number.isFinite(n) && n >= 30 && n <= 75 ? Math.round(n) : null;
@@ -63,6 +67,8 @@ export async function POST(req: NextRequest) {
       tensionLbs,
       tensionCrossLbs,
       racket,
+      pattern,
+      knot,
       price,
       etaMinutes: branch.etaMinutes,
     },

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { markOrderShipped, markOrderDelivered } from "@/lib/orders";
 import { markPreorderShipped } from "@/lib/preorder";
 import { normalizePhone } from "@/lib/string-finder/phone";
+import { tarikan } from "@/lib/string-finder/tarikan";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
 import { grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
@@ -154,6 +155,26 @@ export async function GET(req: NextRequest) {
   }
 
   // Pesanan dari chat: daftar aktif + kedaluwarsakan yang lewat 24 jam (dipanggil berkala oleh Tirtonichub).
+  // Sinkron counter mesin senar (Tirtonichub): raket selesai disenar per cabang pada tanggal WIB + tarikan standar (main + cross + knot).
+  if (type === "stringing-harian") {
+    const tq = req.nextUrl.searchParams.get("tanggal") ?? "";
+    const tgl = /^\d{4}-\d{2}-\d{2}$/.test(tq) ? tq : null;
+    if (!tgl) return bad("tanggal wajib (YYYY-MM-DD)");
+    const dari = new Date(`${tgl}T00:00:00+07:00`), sampai = new Date(dari.getTime() + 86_400_000);
+    const rows = await prisma.sfOrder.findMany({
+      where: { finishedAt: { gte: dari, lt: sampai }, status: { not: "batal" } },
+      select: { pattern: true, knot: true, branch: { select: { name: true, slug: true } } },
+    });
+    const per = new Map<string, { cabang: string; slug: string; raket: number; tarikanStandar: number; tanpaData: number }>();
+    for (const r of rows) {
+      const x = per.get(r.branch.slug) ?? { cabang: r.branch.name, slug: r.branch.slug, raket: 0, tarikanStandar: 0, tanpaData: 0 };
+      const t = tarikan(r.pattern, r.knot);
+      x.raket++;
+      if (t) x.tarikanStandar += t; else x.tanpaData++;
+      per.set(r.branch.slug, x);
+    }
+    return NextResponse.json({ tanggal: tgl, cabang: [...per.values()] });
+  }
   if (type === "chat-orders") return NextResponse.json({ orders: await tickChat() });
 
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });

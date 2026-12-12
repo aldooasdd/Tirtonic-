@@ -444,6 +444,8 @@ model SfOrder {
   tensionLbs      Int? // tarikan Main (lbs) — saran finder, bisa diubah customer
   tensionCrossLbs Int? // tarikan Cross (lbs) — saran finder (biasanya Main −2), bisa diubah
   racket          String? // label raket dari finder, mis. "Power · 100 in²" (head size + jenis)
+  pattern         String? // pola senar "16x19" — diisi stringer; tarikan mesin = main + cross + knot (lib/string-finder/tarikan)
+  knot            Int? // jumlah ikatan/knot (tiap knot = 1 tarikan mesin), diisi stringer
   stringerName    String? // nama stringer yang mengerjakan — wajib diisi saat mulai kerjakan
   price           Int? // total harga senar (rupiah) saat order — untuk kasir
   paidAt          DateTime? // waktu dibayar/lunas (null = belum lunas). Bayar dulu baru dikerjakan.
