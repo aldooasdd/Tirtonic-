@@ -2,6 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import RichText from "@/components/RichText";
+import FileKompres from "@/components/FileKompres";
 
 type ArticleInput = {
   id: string;
@@ -83,7 +84,7 @@ export default function ArticleForm({
             <input type="hidden" name="existingGambar" value={article!.gambar} />
           </div>
         )}
-        <input name="gambar" type="file" accept="image/*" className="text-sm" />
+        <FileKompres name="gambar" className="text-sm" />
         {edit && <p className="mt-1 text-xs text-gray-400">Kosongkan kalau tidak ingin ganti gambar.</p>}
       </div>
 
