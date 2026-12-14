@@ -11,6 +11,7 @@ import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/h
 import { grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
 import { uploadFromUrl } from "@/lib/storage";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
+import { fetchAcePoints } from "@/lib/tirtonichub-points";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -26,6 +27,14 @@ const latest = (...d: (Date | null)[]) => new Date(Math.max(...d.map((x) => x?.g
 export async function GET(req: NextRequest) {
   if (!authed(req)) return bad("unauthorized", 401);
   const type = req.nextUrl.searchParams.get("type");
+
+  // Kasir Tirtonichub: saldo Ace Points pelanggan (earned + referral − terpakai), sama dengan halaman riwayat.
+  if (type === "poin") {
+    const phone = normalizePhone(req.nextUrl.searchParams.get("phone") ?? "");
+    if (!phone) return bad("nomor tidak valid");
+    const a = await fetchAcePoints(phone);
+    return NextResponse.json({ balance: a.balance, tierLabel: a.tierLabel });
+  }
 
   if (type === "orders") {
     const since = new Date(req.nextUrl.searchParams.get("since") ?? Date.now() - 7 * 86_400_000);
@@ -320,7 +329,27 @@ export async function POST(req: NextRequest) {
     return bad("kind harus preorder, order, atau stringing");
   }
 
-  return bad("action harus ship, update, import, weights, upload, simpan, ambil, chatOrder, setujuiTransfer, tolakTransfer, atau delivered");
+  // Kasir Tirtonichub: pakai Ace Points sebagai potongan nota → langsung tercatat terpakai (kind "kasir").
+  if (body.action === "tukarPoin") {
+    const b = body as { phone?: string; points?: number; note?: string; by?: string };
+    const phone = normalizePhone(b.phone ?? "");
+    const p = Math.floor(Number(b.points));
+    if (!phone || !Number.isFinite(p) || p <= 0) return bad("nomor / poin tidak valid");
+    const a = await fetchAcePoints(phone);
+    if (p > a.balance) return bad(`Poin tidak cukup (saldo ${a.balance}).`);
+    const r = await prisma.pointRedemption.create({
+      data: { phone, points: p, rupiah: p * 1000, kind: "kasir", note: b.note?.slice(0, 120) || null, status: "used", usedAt: new Date(), usedBy: b.by?.slice(0, 60) || "Kasir Tirtonichub" },
+    });
+    return NextResponse.json({ ok: true, id: r.id });
+  }
+  // Nota kasir gagal tersimpan setelah poin dipotong → kembalikan (hanya penukaran kasir < 1 jam).
+  if (body.action === "batalTukar") {
+    const id = (body as { id?: string }).id ?? "";
+    const r = await prisma.pointRedemption.deleteMany({ where: { id, kind: "kasir", createdAt: { gte: new Date(Date.now() - 3_600_000) } } });
+    return NextResponse.json({ ok: r.count > 0 });
+  }
+
+  return bad("action harus ship, update, import, weights, upload, simpan, ambil, chatOrder, setujuiTransfer, tolakTransfer, delivered, tukarPoin, atau batalTukar");
 }
 
 // --- Impor produk dari Produk Master Tirtonichub (mis. semua produk Tokopedia) ---
