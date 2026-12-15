@@ -24,13 +24,22 @@ export default function FileKompres({ maks = 2400, ...rest }: InputHTMLAttribute
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, c.width, c.height);
           img.close();
-          const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.9));
-          if (!blob || blob.size >= f.size) return;
-          const dt = new DataTransfer();
-          dt.items.add(new File([blob], f.name.replace(/\.\w+$/, "") + (blob.type === "image/webp" ? ".webp" : ".png"), { type: blob.type }));
-          el.files = dt.files;
+          const toBlob = (t: string, q: number) => new Promise<Blob | null>((r) => c.toBlob(r, t, q));
+          let blob = await toBlob("image/webp", 0.9);
+          // Safari tak bisa encode WebP → toBlob diam-diam kasih PNG (lebih besar dari foto asli) → pakai JPEG.
+          if (blob && blob.type !== "image/webp") blob = await toBlob("image/jpeg", 0.85);
+          if (blob && blob.size < f.size) {
+            const ext = blob.type === "image/webp" ? ".webp" : ".jpg";
+            const dt = new DataTransfer();
+            dt.items.add(new File([blob], f.name.replace(/\.\w+$/, "") + ext, { type: blob.type }));
+            el.files = dt.files;
+          }
         } catch {
           // gagal kompres → kirim file asli
+        }
+        if ((el.files?.[0]?.size ?? 0) > 4_300_000) {
+          alert("Gambar terlalu besar (maks ~4 MB). Kecilkan dulu atau pilih gambar lain.");
+          el.value = "";
         }
       }}
     />
