@@ -20,6 +20,8 @@ export async function settleInvoice(invoice: string, info: { gateway: string; me
   if (poDp) return void (await markPreorderDpPaid(poDp.id, info.ref));
   const poLunas = await prisma.preorderOrder.findUnique({ where: { invoiceLunas: invoice }, select: { id: true } });
   if (poLunas) return void (await markPreorderLunas(invoice, info.ref));
+  // QRIS kasir toko (Tirtonichub POS, invoice POS-…): dicek & dicatat Hub sendiri → bukan pesanan web
+  if (invoice.startsWith("POS-")) return;
   // Selisih tukar ukuran (invoice TKR-…)
   if (await markTukarPaid(invoice)) return;
 
