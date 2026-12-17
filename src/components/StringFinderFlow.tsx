@@ -396,7 +396,7 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
             </div>
             <div>
               <label className="label">Nomor WhatsApp <span className="text-red-500">*</span></label>
-              <input value={wa} onChange={(e) => { setWa(e.target.value); setHistory(null); }} inputMode="tel" className="field" placeholder="08xxxxxxxxxx" />
+              <input value={wa} onChange={(e) => { setWa(e.target.value); setHistory(null); }} inputMode="tel" className="field" placeholder="08xxxxxxxxxx / +61… (luar negeri)" />
             </div>
             <div>
               <label className="label">Raket <span className="text-red-500">*</span> <span className="text-gray-400">(merk/tipe)</span></label>
