@@ -27,6 +27,15 @@ export function namaVarian(nama: string, varian: string) {
   return `${nama.slice(0, i)} ${kata.join(" ")}${nama.slice(i)}`.replace(/\s+/g, " ").trim();
 }
 
+/** Foto produk hasil pisah: foto varian grup ini di depan, foto milik varian grup lain dibuang.
+ *  Tanpa foto varian → foto produk apa adanya. */
+export function fotoPecahan(gambar: string[], vs: { gambar: string | null }[], lain: { gambar: string | null }[]) {
+  const milik = [...new Set(vs.map((v) => v.gambar).filter((u): u is string => !!u))];
+  if (!milik.length) return gambar;
+  const asing = new Set(lain.map((v) => v.gambar));
+  return [...milik, ...gambar.filter((u) => !milik.includes(u) && !asing.has(u))].slice(0, 10);
+}
+
 /** Varian baru di dalam produk hasil pisah: grip jadi pilihan, kalau tak ada grip pakai nama varian. */
 export function varianBaru(v: { warna: string; ukuran: string }, grup: string) {
   if (GRIP.test(v.ukuran.trim())) return { warna: v.ukuran.trim().toUpperCase().replace(/^L/, "G"), ukuran: "" };
@@ -44,6 +53,8 @@ export function demo() {
   console.assert(varianBaru({ warna: "98 / 305g - G2", ukuran: "" }, "98 / 305g").warna === "G2");
   console.assert(varianBaru({ warna: "100/276g", ukuran: "G1" }, "100/276g").warna === "G1");
   console.assert(varianBaru({ warna: "MP L", ukuran: "" }, "MP L").warna === "MP L");
+  console.assert(fotoPecahan(["p1", "hijau", "biru"], [{ gambar: "biru" }], [{ gambar: "hijau" }]).join() === "biru,p1");
+  console.assert(fotoPecahan(["p1"], [{ gambar: null }], [{ gambar: "x" }]).join() === "p1");
   console.assert(tanpaGrip("G2") === "", "grip saja = bukan varian");
   console.assert(["S", "M", "XL", "2XL", "XXL", "40", "All Size"].every((u) => UKURAN.test(u)) && !UKURAN.test("Black") && !UKURAN.test("Navy Blue"));
 }
@@ -79,7 +90,7 @@ export async function pisahRaket(db: PrismaClient, p: Raket, grup = grupRaket(p)
       nama,
       harga: Math.min(...g.vs.map((v) => v.harga)),
       hargaDiskon: hargaD.length ? Math.min(...hargaD) : null,
-      gambar: p.gambar, // foto sama untuk semua pecahan
+      gambar: fotoPecahan(p.gambar, g.vs, grup.filter((x) => x !== g).flatMap((x) => x.vs)),
       varianLabel: grip ? "Grip" : "Varian",
       status: g.vs.some((v) => v.stok > 0) ? ("READY" as const) : ("SOLD" as const),
       atribut: { ...atributLama, _varianAsal: [g.nama], ...(i ? { _induk: [p.id] } : {}) } as Prisma.InputJsonValue,
