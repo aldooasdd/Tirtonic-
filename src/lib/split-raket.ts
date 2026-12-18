@@ -36,6 +36,12 @@ export function fotoPecahan(gambar: string[], vs: { gambar: string | null }[], l
   return [...milik, ...gambar.filter((u) => !milik.includes(u) && !asing.has(u))].slice(0, 10);
 }
 
+/** Tiap grup varian punya foto sendiri & semuanya berbeda → layak dipisah jadi produk per foto. */
+export function fotoBeda(grup: { vs: { gambar: string | null }[] }[]) {
+  const foto = grup.map((g) => g.vs.find((v) => v.gambar)?.gambar);
+  return foto.every(Boolean) && new Set(foto).size === grup.length;
+}
+
 /** Varian baru di dalam produk hasil pisah: grip jadi pilihan, kalau tak ada grip pakai nama varian. */
 export function varianBaru(v: { warna: string; ukuran: string }, grup: string) {
   if (GRIP.test(v.ukuran.trim())) return { warna: v.ukuran.trim().toUpperCase().replace(/^L/, "G"), ukuran: "" };
@@ -56,6 +62,7 @@ export function demo() {
   console.assert(fotoPecahan(["p1", "hijau", "biru"], [{ gambar: "biru" }], [{ gambar: "hijau" }]).join() === "biru,p1");
   console.assert(fotoPecahan(["p1"], [{ gambar: null }], [{ gambar: "x" }]).join() === "p1");
   console.assert(tanpaGrip("G2") === "", "grip saja = bukan varian");
+  console.assert(fotoBeda([{ vs: [{ gambar: "a" }] }, { vs: [{ gambar: "b" }] }]) && !fotoBeda([{ vs: [{ gambar: "a" }] }, { vs: [{ gambar: "a" }] }]) && !fotoBeda([{ vs: [{ gambar: "a" }] }, { vs: [{ gambar: null }] }]));
   console.assert(["S", "M", "XL", "2XL", "XXL", "40", "All Size"].every((u) => UKURAN.test(u)) && !UKURAN.test("Black") && !UKURAN.test("Navy Blue"));
 }
 

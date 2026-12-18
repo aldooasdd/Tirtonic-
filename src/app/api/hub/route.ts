@@ -8,7 +8,7 @@ import { normalizePhone } from "@/lib/string-finder/phone";
 import { tarikan } from "@/lib/string-finder/tarikan";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
-import { grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
+import { fotoBeda, grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
 import { uploadFromUrl } from "@/lib/storage";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
 import { fetchAcePoints } from "@/lib/tirtonichub-points";
@@ -422,7 +422,9 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   // CDN marketplace (ibyteimg dll.) sering menolak hotlink → foto disalin ke storage sendiri.
   // ponytail: foto yang sudah tersalin tak diperbarui dari marketplace lagi (hindari upload ulang tiap sinkron).
   const sudah = (u?: string | null) => !!u && !CDN.test(u);
-  const lama = new Map(existing?.variants.map((v) => [`${v.warna}|${v.ukuran}`.toLowerCase(), v.gambar]));
+  // Dulu semua varian dapat foto produk yang sama (Shopee); kalau sekarang foto varian berbeda-beda → salin ulang.
+  const seragam = !!existing && new Set(existing.variants.map((v) => v.gambar)).size <= 1 && new Set(variants.map((v) => v.gambar).filter(Boolean)).size > 1;
+  const lama = new Map(seragam ? [] : existing?.variants.map((v) => [`${v.warna}|${v.ukuran}`.toLowerCase(), v.gambar]));
   for (const v of variants) {
     const o = lama.get(`${v.warna}|${v.ukuran}`.toLowerCase());
     if (v.gambar) v.gambar = sudah(o) ? o! : await salinFoto(v.gambar);
@@ -468,13 +470,14 @@ async function salinFoto(u: string) {
 
 // Raket dengan varian ukuran/berat (98 / 305g, 100 / 300g, …) → produk sendiri per varian, sama seperti shop web sekarang.
 // Apparel dengan warna berbeda → produk sendiri per warna (ukuran tetap jadi pilihan varian).
+// Kategori lain: dipisah bila tiap varian (warna) punya foto sendiri yang berbeda (mis. sepatu beda warna).
 async function pisahOtomatis(id: string) {
   const p = await prisma.product.findUnique({ where: { id }, include: { variants: true, compareItems: true } });
-  if (p?.kategori === "Raket Tenis") await pisahRaket(prisma, p);
-  if (p?.kategori === "Apparel") {
-    const g = grupRaket(p);
-    if (g && !g.some((x) => UKURAN.test(x.nama))) await pisahRaket(prisma, p, g); // "warna" berisi ukuran (S/M/L) → jangan pisah
-  }
+  if (!p) return;
+  if (p.kategori === "Raket Tenis") return void (await pisahRaket(prisma, p));
+  const g = grupRaket(p);
+  if (!g || g.some((x) => UKURAN.test(x.nama))) return; // "warna" berisi ukuran (S/M/L/40) → jangan pisah
+  if (p.kategori === "Apparel" || fotoBeda(g)) await pisahRaket(prisma, p, g);
 }
 
 // --- Sinkron berat produk dari Tirtonichub (hanya kolom berat; data lain tak disentuh) ---
