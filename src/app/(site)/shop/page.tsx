@@ -101,6 +101,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
     gambar: p.gambar,
     status: p.status,
     fromPrice: p._count.variants > 0,
+    terjual: p.terjual,
     varian: variantChips(p.variants),
     spek: p.kategori === "Raket Tenis" ? spekKartuRaket({ nama: p.nama, variants: p.variants as Row["variants"], lab: p.compareItems.map((c) => ({ skor: null, nilai: {}, spek: c.spek as Record<string, string> })) }) : undefined,
   }));

@@ -25,7 +25,7 @@ export const rowsKategori = unstable_cache(
     });
     return ps.map((p) => ({
       id: p.id, slug: p.slug, nama: p.nama, brand: p.brand, harga: p.harga, hargaDiskon: p.hargaDiskon,
-      gambar: p.gambar.slice(0, 2), status: p.status, stok: p.stok, ukuran: p.ukuran, views: p.views,
+      gambar: p.gambar.slice(0, 2), status: p.status, stok: p.stok, ukuran: p.ukuran, views: p.views, terjual: p.terjual,
       createdAt: p.createdAt.toISOString(), atribut: (p.atribut ?? {}) as Row["atribut"], variants: p.variants,
       lab: p.compareItems.map((c) => ({ skor: c.skor, nilai: c.nilai as Record<string, number>, spek: c.spek as Record<string, string> })),
     }));
@@ -59,5 +59,5 @@ export function variantChips(vs: { warna: string; ukuran: string; stok: number }
 
 export const kartu = (r: Row): ProductCardData => ({
   id: r.id, slug: r.slug, nama: r.nama, harga: r.harga, hargaDiskon: r.hargaDiskon, gambar: r.gambar, status: r.status,
-  fromPrice: r.variants.length > 0, varian: variantChips(r.variants), spek: spekKartuRaket(r),
+  fromPrice: r.variants.length > 0, terjual: r.terjual, varian: variantChips(r.variants), spek: spekKartuRaket(r),
 });

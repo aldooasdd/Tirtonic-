@@ -12,10 +12,14 @@ export type ProductCardData = {
   hargaDiskon?: number | null; // discounted price; when < harga → show cut + badge
   gambar: string[];
   status: "READY" | "SOLD";
+  terjual?: number; // gabungan Shopee+Tokopedia+offline+web
   fromPrice?: boolean; // true → show "mulai Rp ..." (product has variants)
   varian?: { label: string; sold: boolean }[]; // chip varian di panel hover (grid shop)
   spek?: { berat?: string; balance?: string; head?: string; headIn?: string; pola?: string }; // spek singkat raket
 };
+
+/** 1234 → "1,2rb" */
+const labelTerjual = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(".0", "").replace(".", ",")}rb` : String(n));
 
 const ik = "mx-auto h-5 w-5";
 const SPEK_IKON = {
@@ -67,6 +71,7 @@ export default function ProductCard({ p, thinPrice = false, hoverExpand = false,
         ) : (
           <p className={`mt-1 text-base text-gray-900 ${thinPrice ? "font-thin" : "font-bold"}`}>{rupiah(p.harga)}</p>
         )}
+        {!!p.terjual && <p className="mt-1 text-xs text-gray-500">{labelTerjual(p.terjual)} terjual</p>}
         {p.spek && (
           <div className="mt-3 grid grid-cols-4 gap-0.5 text-center text-[10px] leading-tight tabular-nums text-gray-700">
             {/* spek yang tidak diketahui tidak ditampilkan (bukan ikon kosong) */}

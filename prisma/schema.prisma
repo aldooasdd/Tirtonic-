@@ -224,6 +224,7 @@ model Product {
   status        StockStatus      @default(READY)
   stok          Int? // stok produk non-varian (null = tak terbatas; 0 = habis). Produk bervarian pakai stok per-varian.
   views         Int              @default(0) // product-page view counter
+  terjual       Int              @default(0) // Shopee+Tokopedia+offline (hub) + web; cron harian /api/cron/terjual
   sourceRef     String?          @unique // asal impor dari Tirtonichub, mis. "TOKOPEDIA:<productId>" (upsert, tak dobel)
   variants      ProductVariant[]
   racketRail    RacketRail?

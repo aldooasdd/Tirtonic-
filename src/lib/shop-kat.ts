@@ -56,6 +56,7 @@ export type Row = {
   stok: number | null;
   ukuran: string[];
   views: number;
+  terjual?: number;
   createdAt: string;
   atribut: Record<string, string[]>; // koreksi admin (menimpa hasil otomatis per kunci)
   variants: { warna: string; ukuran: string; stok: number; harga: number; hargaDiskon: number | null }[];
