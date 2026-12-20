@@ -73,6 +73,8 @@ const cabang = unstable_cache(
 );
 
 const WA_CS = "https://wa.me/6285111455113";
+/** "Jl. Sedan Asri No.84, Waras, Sariharjo, …" → "Jl. Sedan Asri No.84" */
+const alamatPendek = (a: string) => a.split(",")[0].trim();
 const KOLOM: { judul: string; link: { t: string; h: string }[] }[] = [
   {
     judul: "Belanja",
@@ -144,13 +146,26 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
               <Link href="/" aria-label="Tirtonic">
                 <Image src="/logo-wordmark.png" alt="Tirtonic" width={180} height={36} className="h-9 w-auto" />
               </Link>
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-600">
-                Toko tenis lengkap: raket, senar, sepatu & apparel 100% original, plus jasa stringing di toko kami.
-              </p>
-              <a href={WA_CS} target="_blank" rel="noreferrer" className="btn-green mt-5 gap-2">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d={SOSIAL[2].d} /></svg>
-                Chat Customer Care
-              </a>
+              <ul className="mt-6 space-y-4 text-left">
+                {toko.map((c) => (
+                  <li key={c.nama}>
+                    <a href={c.maps!} target="_blank" rel="noreferrer" className="group flex items-start gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M3 9l1.6-4.5h14.8L21 9" />
+                          <path d="M3 9a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0" />
+                          <path d="M4.5 11.2V20h15v-8.8" />
+                          <path d="M9.5 20v-4.5h5V20" />
+                        </svg>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold uppercase tracking-wide text-gray-900 group-hover:text-primary">{c.nama}</span>
+                        <span className="block text-xs text-gray-500">{alamatPendek(c.alamat)}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
               <ul className="mt-5 flex gap-4">
                 {SOSIAL.map((s) => (
                   <li key={s.label}>
@@ -176,24 +191,6 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
               ))}
             </nav>
           </div>
-
-          {/* cabang */}
-          {toko.length > 0 && (
-            <div className="mt-10 border-t border-primary/10 pt-6">
-              <div className={`${judulKolom} text-center sm:text-left`}>Toko Kami</div>
-              <ul className="grid gap-4 text-center sm:grid-cols-3 sm:text-left">
-                {toko.map((c) => (
-                  <li key={c.nama}>
-                    <a href={c.maps!} target="_blank" rel="noreferrer" className="group block rounded-xl p-2 transition hover:bg-white/60 sm:-m-2">
-                      <span className="text-sm font-medium text-gray-800 group-hover:text-primary">{c.nama} ↗</span>
-                      <span className="mt-0.5 block text-xs leading-snug text-gray-500">{c.alamat}</span>
-                      {c.jam && <span className="mt-0.5 block text-xs text-gray-400">{c.jam}</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           {/* penanda kepercayaan */}
           <div className="mt-10 grid gap-5 border-t border-primary/10 pt-6 text-center sm:grid-cols-3 sm:text-left">
