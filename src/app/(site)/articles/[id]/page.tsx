@@ -69,7 +69,7 @@ export default async function ArticleDetail({ params }: { params: { id: string }
         where: { id: { not: a.id } },
         orderBy: [{ views: "desc" }, { tanggal: "desc" }],
         take: 5,
-        select: { id: true, slug: true, judul: true },
+        select: { id: true, slug: true, judul: true, gambar: true, tanggal: true },
       }),
       [],
     ),
@@ -117,21 +117,29 @@ export default async function ArticleDetail({ params }: { params: { id: string }
           </div>
         </article>
 
-        {/* Paling banyak dibaca (ala "Les plus lus") */}
+        {/* Artikel populer (views terbanyak) */}
         {populer.length > 0 && (
           <aside>
-            <div className="sticky top-28 border-t-4 border-gray-900 bg-gray-100 px-6 pb-4 pt-6">
-              <h2 className="text-2xl font-bold tracking-tight text-gray-900">Paling banyak dibaca</h2>
-              <ol className={`mt-4 ${serif.className}`}>
-                {populer.map((p, i) => (
-                  <li key={p.id} className="border-b border-gray-900/10 py-4 last:border-0">
+            <div className="sticky top-28">
+              <h2 className="text-xl font-extrabold text-gray-900">Artikel Populer</h2>
+              <ul className="mt-4 space-y-5">
+                {populer.map((p) => (
+                  <li key={p.id}>
                     <Link href={articleHref(p)} className="group flex gap-3">
-                      <span className="w-6 shrink-0 text-[28px] font-semibold leading-none text-gray-900 tabular-nums">{i + 1}</span>
-                      <span className="text-[17px] leading-snug text-gray-800 transition-colors group-hover:text-primary">{p.judul}</span>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                        {p.gambar && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img loading="lazy" decoding="async" src={p.gambar} alt="" className="h-full w-full object-cover" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="line-clamp-3 text-sm font-semibold leading-snug text-gray-900 group-hover:text-primary">{p.judul}</p>
+                        <p className="mt-1 text-xs text-gray-400">{p.tanggal.toLocaleDateString("id-ID", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</p>
+                      </div>
                     </Link>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
           </aside>
         )}
