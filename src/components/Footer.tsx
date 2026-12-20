@@ -129,8 +129,9 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
       <div className="relative px-4 pb-28 pt-16 sm:pb-8">{/* pb-28 HP: ruang bar Quick Access */}
         {/* glow latar (referensi FooterGlow, warna Tirtonic) */}
         <div className="pointer-events-none absolute inset-0 select-none" aria-hidden>
-          <div className="absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-          <div className="absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-lime-300/30 blur-3xl" />
+          <div className="absolute -top-24 left-[15%] h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
+          <div className="absolute bottom-0 right-[15%] h-96 w-96 rounded-full bg-lime-300/45 blur-3xl" />
+          <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-emerald-200/40 blur-3xl" />
         </div>
 
         <div className="footer-glass relative mx-auto max-w-6xl rounded-2xl px-6 py-10 sm:px-10">
@@ -144,7 +145,7 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
                 {toko.map((c) => (
                   <li key={c.nama}>
                     <a href={c.maps!} target="_blank" rel="noreferrer" className="group flex items-start gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+                      <span className="glass-tile grid h-10 w-10 shrink-0 place-items-center rounded-xl text-primary transition group-hover:scale-105">
                         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M3 9l1.6-4.5h14.8L21 9" />
                           <path d="M3 9a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0" />
