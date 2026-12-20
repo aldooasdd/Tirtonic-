@@ -15,7 +15,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const fotoHtml = (src: string, ket: string) =>
   `<figure data-blok="foto" data-src="${esc(src)}" contenteditable="false" class="rt-blok"><img src="${esc(src)}" alt=""><figcaption contenteditable="true" data-ph="Tulis keterangan foto…">${esc(ket)}</figcaption><button type="button" data-hapus title="Hapus foto">×</button></figure>`;
 
-const produkHtml = (ids: string[], nama: string[] = []) =>
+const namaProduk = new Map<string, string>(); // id → nama, hanya untuk label di editor
+const produkHtml = (ids: string[], nama: string[] = ids.map((id) => namaProduk.get(id)).filter((n): n is string => !!n)) =>
   `<div data-blok="produk" data-ids="${esc(ids.join(","))}" contenteditable="false" class="rt-blok rt-produk"><b>Carousel produk · ${ids.length} produk</b>${nama.length ? `<span>${esc(nama.join(" · "))}</span>` : ""}<button type="button" data-hapus title="Hapus carousel">×</button></div>`;
 
 // mini-markdown → HTML (isi awal editor saat edit artikel).
@@ -54,6 +55,85 @@ function serialize(root: HTMLElement): string {
   let out = "";
   root.childNodes.forEach((n) => { out += nodeToMd(n); });
   return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+const PENANDA = "\u2063BLOK\u2063";
+const PENANDA_AKHIR = "\u2063AKHIR\u2063";
+
+/** HTML tempelan (Google Docs / Word / web) → mini-markdown: paragraf, tebal, miring, subjudul ikut;
+ *  pembungkus, warna, font, dll. dibuang. Docs menandai tebal lewat style font-weight, bukan <b>. */
+export function htmlKeMd(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const jalan = (n: Node): string => {
+    if (n.nodeType === Node.TEXT_NODE) return (n.nodeValue ?? "").replace(/\s+/g, " ");
+    if (n.nodeType !== Node.ELEMENT_NODE) return "";
+    const el = n as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    if (["script", "style", "meta", "title", "head"].includes(tag)) return "";
+    if (tag === "br") return "\n";
+    let inner = "";
+    el.childNodes.forEach((c) => { inner += jalan(c); });
+    const st = el.getAttribute("style") ?? "";
+    const tebalGaya = /font-weight:\s*(bold|[6-9]00)/i.test(st);
+    const tipis = /font-weight:\s*(normal|[1-4]00)/i.test(st); // pembungkus <b> Google Docs
+    const tebal = (tag === "b" || tag === "strong") ? !tipis : tebalGaya;
+    const miring = tag === "i" || tag === "em" || /font-style:\s*italic/i.test(st);
+    const bungkus = (t: string, m: string) => t.split("\n").map((l) => (l.trim() ? `${m}${l.trim()}${m}` : l)).join("\n");
+    if (/^h[12]$/.test(tag)) return `\n## ${inner.replace(/\*/g, "").trim()}\n`;
+    if (/^h[3-6]$/.test(tag)) return `\n### ${inner.replace(/\*/g, "").trim()}\n`;
+    if (["p", "div", "li", "tr", "blockquote", "section", "article"].includes(tag)) return `\n${inner}\n`;
+    if (tebal && miring) return bungkus(inner, "***").replace(/\*\*\*/g, "**");
+    if (tebal) return bungkus(inner, "**");
+    if (miring) return bungkus(inner, "*");
+    return inner;
+  };
+  return jalan(doc.body).split("\n").map((l) => l.trim()).join("\n").replace(/\n{2,}/g, "\n").replace(/\*\*\s*\*\*/g, "").trim();
+}
+
+/** Sisip blok (baris md "![..](..)" / "[[produk:..]]") TEPAT di posisi kursor: paragraf dipotong di situ.
+ *  Caranya: taruh penanda di kursor → serialize → ganti penanda jadi baris blok → render ulang dari md
+ *  (jalan untuk struktur DOM apa pun, termasuk hasil paste). Tanpa kursor → di akhir. Kembalikan elemen blok baru. */
+/** Tempel md di posisi kursor (seleksi dihapus dulu), kursor pindah ke akhir tempelan. */
+export function tempelMd(root: HTMLElement, range: Range | null, tempel: string) {
+  if (range && root.contains(range.startContainer)) {
+    range.deleteContents();
+    range.insertNode(document.createTextNode(PENANDA));
+  }
+  let md = serialize(root);
+  // subjudul tak boleh menempel ke teks di kiri/kanannya → selalu baris sendiri
+  const awal = /^#/.test(tempel) ? "\n" : "";
+  const akhir = /(^|\n)#[^\n]*$/.test(tempel) ? "\n" : "";
+  md = md.includes(PENANDA) ? md.replace(PENANDA, awal + tempel + akhir + PENANDA_AKHIR) : `${md}\n${tempel}${akhir}${PENANDA_AKHIR}`;
+  root.innerHTML = mdToHtml(md.replace(/\n{3,}/g, "\n\n"));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = w.nextNode())) {
+    const i = n.nodeValue?.indexOf(PENANDA_AKHIR) ?? -1;
+    if (i < 0) continue;
+    n.nodeValue = n.nodeValue!.replace(PENANDA_AKHIR, "");
+    const r = document.createRange();
+    r.setStart(n, i);
+    r.collapse(true);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(r);
+    break;
+  }
+}
+
+export function sisipBlok(root: HTMLElement, range: Range | null, blokMd: string): HTMLElement | null {
+  if (range && root.contains(range.startContainer)) {
+    const c = range.cloneRange();
+    c.collapse(true);
+    c.insertNode(document.createTextNode(PENANDA));
+  }
+  let md = serialize(root);
+  md = md.includes(PENANDA) ? md.replace(PENANDA, `\n${blokMd}\n`) : `${md}\n${blokMd}\n`;
+  md = md.split("\n").map((l) => l.trim() ? l.replace(/\s+$/, "") : "").join("\n").replace(/\n{3,}/g, "\n\n");
+  root.innerHTML = mdToHtml(md.trim() + "\n");
+  const semua = [...root.querySelectorAll<HTMLElement>(".rt-blok")];
+  const idx = md.split("\n").filter((l) => RE_FOTO.test(l.trim()) || RE_PRODUK.test(l.trim())).indexOf(blokMd);
+  return semua[idx] ?? null;
 }
 
 type Prod = Awaited<ReturnType<typeof cariProdukArtikel>>[number];
@@ -102,18 +182,27 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
     sync();
   }
 
-  // sisip blok setelah paragraf tempat kursor terakhir (atau di akhir), lalu baris kosong untuk lanjut mengetik
-  function sisip(html: string) {
+  function sisip(blokMd: string) {
     const root = edRef.current;
     if (!root) return;
-    const t = document.createElement("template");
-    t.innerHTML = html + "<div><br></div>";
-    let anchor: Node | null = rangeRef.current?.startContainer ?? null;
-    while (anchor && anchor.parentNode !== root) anchor = anchor.parentNode;
-    const nodes = [...t.content.childNodes];
-    if (anchor) (anchor as ChildNode).after(...nodes);
-    else root.append(...nodes);
+    const el = sisipBlok(root, rangeRef.current, blokMd);
     sync();
+    // kursor: foto → kotak keterangan, carousel → baris sesudahnya
+    let target: Node | null = el?.querySelector("figcaption") ?? null;
+    if (!target && el) {
+      if (!el.nextElementSibling) el.after(Object.assign(document.createElement("div"), { innerHTML: "<br>" }));
+      target = el.nextElementSibling;
+    }
+    if (target) {
+      const r = document.createRange();
+      r.selectNodeContents(target);
+      r.collapse(true);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(r);
+      rangeRef.current = r.cloneRange();
+      (target as HTMLElement).focus?.();
+    }
   }
 
   async function unggahFoto(f: File) {
@@ -122,7 +211,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
       const fd = new FormData();
       fd.set("file", await kompresGambar(f, 2000));
       const r = await uploadFotoArtikel(fd);
-      if (r.url) sisip(fotoHtml(r.url, ""));
+      if (r.url) sisip(`![](${r.url})`);
       else alert(r.error ?? "Upload gagal.");
     } finally {
       setUnggah(false);
@@ -170,7 +259,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
             <button
               type="button"
               disabled={!pilih.length}
-              onClick={() => { sisip(produkHtml(pilih.map((p) => p.id), pilih.map((p) => p.nama))); setPicker(false); setPilih([]); }}
+              onClick={() => { pilih.forEach((p) => namaProduk.set(p.id, p.nama)); sisip(`[[produk:${pilih.map((p) => p.id).join(",")}]]`); setPicker(false); setPilih([]); }}
               className="rounded-md bg-primary px-3 py-1 text-xs font-semibold text-white disabled:opacity-40"
             >
               Sisipkan carousel ({pilih.length})
@@ -196,6 +285,16 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
         onKeyUp={simpanKursor}
         onMouseUp={simpanKursor}
         onBlur={simpanKursor}
+        onPaste={(e) => {
+          // tempelan dari Docs/Word: format penting (tebal, miring, subjudul, paragraf) ikut, pembungkus HTML dibuang
+          e.preventDefault();
+          const html = e.clipboardData.getData("text/html");
+          const teks = html ? htmlKeMd(html) : e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").trim();
+          const sel = window.getSelection();
+          if (edRef.current) tempelMd(edRef.current, sel?.rangeCount ? sel.getRangeAt(0) : null, teks);
+          simpanKursor();
+          sync();
+        }}
         onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).closest?.("figcaption")) e.preventDefault(); }}
         onClick={(e) => {
           const h = (e.target as HTMLElement).closest("[data-hapus]");
