@@ -127,13 +127,13 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
   return (
     <footer className="relative z-10 mt-8 w-full overflow-hidden">
       {benefits && <Benefits />}
-      <div className="relative px-4 pb-28 pt-16 sm:pb-8">{/* pb-28 HP: ruang bar Quick Access */}
+      <div className="relative p-4 pb-28 sm:p-6">{/* jarak kartu sama di 4 sisi; HP pb-28 = ruang bar Quick Access */}
         {/* glow latar (referensi FooterGlow, warna Tirtonic) */}
         <div className="pointer-events-none absolute inset-0 select-none" aria-hidden>
-          <div className="absolute left-1/2 top-1/2 h-96 w-[48rem] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-200/40 blur-3xl" />
+          <div className="absolute -bottom-24 -right-16 h-80 w-[36rem] max-w-full rounded-full bg-lime-200/50 blur-3xl" />
         </div>
 
-        <div className="footer-glass relative mx-auto max-w-6xl rounded-2xl px-6 py-10 sm:px-10">
+        <div className="footer-glass relative rounded-2xl px-6 py-8 sm:px-10">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_2fr]">
             {/* brand + kontak */}
             <div className="flex flex-col items-start text-left">
@@ -187,11 +187,14 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
           </div>
 
           {/* bawah: logo pembayaran kiri, copyright kanan */}
-          <div className="mt-10 flex flex-col items-start gap-4 border-t border-gray-900/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-5" aria-label="Metode pembayaran">
-              <Image src="/bayar/qris.webp" alt="QRIS" width={72} height={26} className="h-5 w-auto" />
-              <Image src="/bayar/mastercard.svg" alt="Mastercard" width={42} height={26} className="h-6 w-auto" />
-              <Image src="/bayar/visa.webp" alt="Visa" width={60} height={20} className="h-4 w-auto" />
+          <div className="mt-8 flex flex-col items-start gap-3 border-t border-gray-900/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5 text-sm text-gray-600">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-gray-500" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" />
+                <rect x="9" y="11" width="6" height="5" rx="1" />
+                <path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11" />
+              </svg>
+              3D Secure Authentication
             </div>
             <p className="text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia</p>
           </div>
