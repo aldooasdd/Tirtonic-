@@ -8,6 +8,8 @@ import ProductCard, { type ProductCardData } from "@/components/ProductCard";
 import ViewBeacon from "@/components/ViewBeacon";
 import { MiniMarkdown } from "@/lib/mini-markdown";
 import { pecahKonten, teksPolos } from "@/lib/artikel-blok";
+import { produkArtikel } from "@/lib/artikel-produk";
+import { adaStok } from "@/lib/shop-kat-db";
 import { articleHref, articleIdFromParam } from "@/lib/article-slug";
 
 // Tata letak ala koran (Le Monde): kolom baca sempit, judul & isi serif, foto rasio tetap + keterangan kecil.
@@ -60,7 +62,7 @@ export default async function ArticleDetail({ params }: { params: { id: string }
 
   const segmen = pecahKonten(a.konten);
   const idProduk = [...new Set(segmen.flatMap((s) => (s.t === "produk" ? s.ids : [])))];
-  const [produk, populer] = await Promise.all([
+  const [produk, populer, katalog] = await Promise.all([
     idProduk.length
       ? safeQuery(() => prisma.product.findMany({ where: { id: { in: idProduk } }, include: { _count: { select: { variants: true } } } }), [])
       : Promise.resolve([]),
@@ -73,10 +75,14 @@ export default async function ArticleDetail({ params }: { params: { id: string }
       }),
       [],
     ),
+    // katalog ber-stok untuk carousel otomatis di bawah artikel
+    safeQuery(() => prisma.product.findMany({ where: adaStok, include: { _count: { select: { variants: true } } } }), []),
   ]);
-  const kartu = new Map<string, ProductCardData>(produk.map((p) => [p.id, {
+  const terkait = produkArtikel(`${a.judul}\n${a.excerpt ?? ""}\n${teksPolos(a.konten)}`, katalog.filter((p) => !idProduk.includes(p.id)));
+  const keKartu = (p: (typeof produk)[number]): ProductCardData => ({
     id: p.id, slug: p.slug, nama: p.nama, harga: p.harga, hargaDiskon: p.hargaDiskon, gambar: p.gambar, status: p.status, fromPrice: p._count.variants > 0, terjual: p.terjual,
-  }]));
+  });
+  const kartu = new Map<string, ProductCardData>(produk.map((p) => [p.id, keKartu(p)]));
 
   const rubrik = a.tag?.split(",")[0]?.trim();
   const menit = Math.max(1, Math.round(teksPolos(a.konten).split(/\s+/).filter(Boolean).length / 200));
@@ -115,6 +121,18 @@ export default async function ArticleDetail({ params }: { params: { id: string }
               ),
             )}
           </div>
+          {terkait.produk.length > 0 && (
+            <section className="mt-12 border-t border-gray-900/10 pt-6">
+              <h2 className="text-lg font-semibold text-gray-900">{terkait.judul}</h2>
+              <div className="snap-x-carousel mt-4 flex gap-4 overflow-x-auto pb-2">
+                {terkait.produk.map((p) => (
+                  <div key={p.id} className="snap-item w-[160px] shrink-0 sm:w-[190px]">
+                    <ProductCard p={keKartu(p)} thinPrice />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </article>
 
         {/* Artikel populer (views terbanyak) */}
