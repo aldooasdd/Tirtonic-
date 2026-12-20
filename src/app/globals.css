@@ -289,3 +289,11 @@ html:has(.ev-page) { scroll-behavior: smooth; }
   .tombol-proses { transition: none; }
   .tombol-proses[data-tahap="done"] .tp-cek path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Footer: kartu kaca di atas glow hijau (referensi FooterGlow, warna Tirtonic) */
+.footer-glass {
+  backdrop-filter: blur(3px) saturate(180%);
+  -webkit-backdrop-filter: blur(3px) saturate(180%);
+  background: radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(220, 240, 228, 0.45) 60%, #f2f7f4 100%);
+  border: 1px solid rgba(20, 107, 82, 0.1);
+}
