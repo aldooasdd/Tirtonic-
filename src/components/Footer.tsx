@@ -118,13 +118,7 @@ const SOSIAL = [
   { label: "WhatsApp", href: WA_CS, d: "M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.5.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zM12 .2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.4-1.7A11.8 11.8 0 1 0 12 .2z" },
 ];
 
-const MARKETPLACE = [
-  { t: "Shopee", h: "https://shopee.co.id/tirtonic" },
-  { t: "Tokopedia", h: "https://www.tokopedia.com/tirtonic" },
-  { t: "TikTok Shop", h: "https://www.tiktok.com/@tirtonic" },
-];
 
-const chip = "rounded-full border border-primary/15 bg-white/60 px-2.5 py-1 text-[11px] font-medium text-gray-600";
 const judulKolom = "mb-3 text-xs font-semibold uppercase tracking-widest text-primary";
 
 export default async function Footer({ benefits = false }: { benefits?: boolean }) {
@@ -192,36 +186,17 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
             </nav>
           </div>
 
-          {/* penanda kepercayaan */}
-          <div className="mt-10 grid gap-5 border-t border-primary/10 pt-6 text-center sm:grid-cols-3 sm:text-left">
-            <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">Pembayaran</div>
-              <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">{["QRIS", "Virtual Account", "E-Wallet"].map((t) => <span key={t} className={chip}>{t}</span>)}</div>
+          {/* bawah: logo pembayaran kiri, copyright kanan */}
+          <div className="mt-10 flex flex-col items-center gap-4 border-t border-primary/10 pt-6 sm:flex-row sm:justify-between">
+            <div className="flex items-center gap-5" aria-label="Metode pembayaran">
+              <Image src="/bayar/qris.webp" alt="QRIS" width={72} height={26} className="h-6 w-auto" />
+              <Image src="/bayar/mastercard.svg" alt="Mastercard" width={42} height={26} className="h-7 w-auto" />
+              <Image src="/bayar/visa.webp" alt="Visa" width={60} height={20} className="h-5 w-auto" />
             </div>
-            <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">Pengiriman</div>
-              <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">{["JNE", "J&T", "Lion Parcel", "Gratis ongkir min. Rp500rb"].map((t) => <span key={t} className={chip}>{t}</span>)}</div>
-            </div>
-            <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">Toko Resmi</div>
-              <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-                {MARKETPLACE.map((m) => <a key={m.t} href={m.h} target="_blank" rel="noreferrer" className={`${chip} transition hover:border-primary/40 hover:text-primary`}>{m.t}</a>)}
-                <span className={`${chip} border-primary/30 text-primary`}>100% Authentic</span>
-              </div>
-            </div>
+            <p className="text-center text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia. All rights reserved.</p>
           </div>
         </div>
 
-        {/* legal + pengaduan konsumen */}
-        <div className="relative mx-auto mt-6 max-w-6xl space-y-1 text-center text-xs text-gray-500">
-          <p>© 2026 PT Tirtonic Global Indonesia. All rights reserved.</p>
-          <p>
-            Layanan pengaduan konsumen: Customer Care Tirtonic{" "}
-            <a href={WA_CS} target="_blank" rel="noreferrer" className="text-primary hover:underline">0851-1145-5113</a>
-            {" · "}Direktorat Jenderal Perlindungan Konsumen dan Tertib Niaga, Kementerian Perdagangan RI, WhatsApp{" "}
-            <a href="https://wa.me/6285311111010" target="_blank" rel="noreferrer" className="text-primary hover:underline">0853-1111-1010</a>
-          </p>
-        </div>
       </div>
     </footer>
   );
