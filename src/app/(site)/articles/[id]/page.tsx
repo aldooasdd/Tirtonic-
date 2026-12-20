@@ -121,18 +121,6 @@ export default async function ArticleDetail({ params }: { params: { id: string }
               ),
             )}
           </div>
-          {terkait.produk.length > 0 && (
-            <section className="mt-12 border-t border-gray-900/10 pt-6">
-              <h2 className="text-lg font-semibold text-gray-900">{terkait.judul}</h2>
-              <div className="snap-x-carousel mt-4 flex gap-4 overflow-x-auto pb-2">
-                {terkait.produk.map((p) => (
-                  <div key={p.id} className="snap-item w-[160px] shrink-0 sm:w-[190px]">
-                    <ProductCard p={keKartu(p)} thinPrice />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </article>
 
         {/* Artikel populer (views terbanyak) */}
@@ -160,6 +148,19 @@ export default async function ArticleDetail({ params }: { params: { id: string }
               </ul>
             </div>
           </aside>
+        )}
+        {/* carousel otomatis: selebar artikel + sidebar */}
+        {terkait.produk.length > 0 && (
+          <section className="min-w-0 border-t border-gray-900/10 pt-6 lg:col-span-2">
+            <h2 className="text-lg font-semibold text-gray-900">{terkait.judul}</h2>
+            <div className="snap-x-carousel mt-4 flex gap-4 overflow-x-auto pb-2">
+              {terkait.produk.map((p) => (
+                <div key={p.id} className="snap-item w-[160px] shrink-0 sm:w-[190px]">
+                  <ProductCard p={keKartu(p)} thinPrice />
+                </div>
+              ))}
+            </div>
+          </section>
         )}
       </div>
       <Footer />
