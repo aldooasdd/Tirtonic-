@@ -1,14 +1,12 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { loginCommunity, FormState } from "@/app/komunitas/actions";
 
-function Btn() {
-  const { pending } = useFormStatus();
+function Btn({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="btn-green w-full py-3 disabled:opacity-60">
-      {pending ? "Masuk…" : "Masuk"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-green w-full py-3">Masuk</SubmitButton>
   );
 }
 
@@ -22,7 +20,7 @@ export default function CommunityLoginForm() {
         <p className="mt-1 text-xs text-gray-400">Password dikirim ke WhatsApp PIC saat daftar.</p>
       </div>
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Btn />
+      <Btn gagal={!!state.error} />
     </form>
   );
 }

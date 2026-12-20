@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import RichText from "@/components/RichText";
 import FileKompres from "@/components/FileKompres";
 
@@ -20,11 +20,8 @@ function toDateInput(d: Date) {
 }
 
 function SaveBtn({ edit }: { edit: boolean }) {
-  const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn-green disabled:opacity-60">
-      {pending ? "Menyimpan..." : edit ? "Simpan Perubahan" : "Tambah Artikel"}
-    </button>
+    <SubmitButton className="btn-green">{edit ? "Simpan Perubahan" : "Tambah Artikel"}</SubmitButton>
   );
 }
 

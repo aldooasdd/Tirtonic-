@@ -1,5 +1,6 @@
 "use client";
 
+import SubmitButton from "@/components/SubmitButton";
 import { useEffect, useRef, useState } from "react";
 import { saveRail } from "@/app/dashboard/rak/actions";
 import { BAG_W, BagHang } from "@/components/ui/bag-hang";
@@ -225,7 +226,7 @@ export default function RailForm({ items }: { items: Item[] }) {
         </div>
         {picked?.dipakai && <p className="mt-2 text-xs text-amber-700">Barang ini sudah di rak. Menyimpan akan mengganti fotonya.</p>}
         {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
-        <button disabled={busy || memutar} className="btn-green mt-4 disabled:cursor-wait disabled:opacity-60">{busy ? "Memproses…" : "Pasang di rak"}</button>
+        <SubmitButton loading={busy} gagal={msg?.ok === false} disabled={memutar} className="btn-green mt-4 disabled:opacity-60">Pasang di rak</SubmitButton>
       </div>
     </form>
   );

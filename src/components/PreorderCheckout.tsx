@@ -1,5 +1,6 @@
 "use client";
 
+import SubmitButton from "@/components/SubmitButton";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { rupiah } from "@/lib/format";
@@ -133,9 +134,7 @@ export default function PreorderCheckout({ productId, harga, variants = [], bonu
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
-      <button type="submit" disabled={busy} className="btn-pill w-full bg-primary hover:bg-primaryDark disabled:opacity-60">
-        {busy ? "Memproses…" : `${plan === "lunas" ? "Bayar Lunas" : "Bayar DP"} ${rupiah(Math.min(dp, total))}`}
-      </button>
+      <SubmitButton loading={busy} gagal={!!error} className="btn-pill w-full bg-primary hover:bg-primaryDark">{`${plan === "lunas" ? "Bayar Lunas" : "Bayar DP"} ${rupiah(Math.min(dp, total))}`}</SubmitButton>
       <p className="text-center text-xs text-gray-400">Pembayaran aman via Midtrans. Konfirmasi & info pelunasan dikirim lewat WhatsApp.</p>
     </form>
   );

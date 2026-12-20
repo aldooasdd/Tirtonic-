@@ -258,7 +258,7 @@ export default async function AdminEvent() {
               </div>
               <p className="sm:col-span-2 text-xs text-gray-400">Periode tanggal diisi nanti saat ACC Brand.</p>
               <div className="sm:col-span-2">
-                <button className="btn-green">Buat kampanye</button>
+                <SubmitButton className="btn-green">Buat kampanye</SubmitButton>
               </div>
             </form>
           </div>

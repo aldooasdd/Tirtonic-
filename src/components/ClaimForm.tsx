@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { claimDemo, FormState } from "@/app/komunitas/actions";
 
 // Lokasi lapangan: peta OpenStreetMap interaktif (Leaflet) — user klik buat naruh pin.
@@ -27,12 +28,9 @@ function loadLeaflet(): Promise<void> {
   return w.__leafletPromise;
 }
 
-function Btn({ disabled }: { disabled?: boolean }) {
-  const { pending } = useFormStatus();
+function Btn({ disabled, gagal }: { disabled?: boolean; gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending || disabled} className="btn-green w-full py-3 disabled:opacity-60">
-      {pending ? "Mengirim…" : "Ajukan demo ke Tirtonic"}
-    </button>
+    <SubmitButton gagal={gagal} disabled={disabled} className="btn-green w-full py-3">Ajukan demo ke Tirtonic</SubmitButton>
   );
 }
 
@@ -240,7 +238,7 @@ export default function ClaimForm({ campaignId, minDate, maxDate, bookings }: { 
       </div>
 
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Btn disabled={!contiguous} />
+      <Btn disabled={!contiguous} gagal={!!state.error} />
     </form>
   );
 }

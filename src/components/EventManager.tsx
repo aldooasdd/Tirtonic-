@@ -1,5 +1,6 @@
 "use client";
 
+import SubmitButton from "@/components/SubmitButton";
 import { useMemo, useState } from "react";
 import { applyEvent, clearEvent } from "@/app/dashboard/actions";
 import { rupiah } from "@/lib/format";
@@ -83,7 +84,7 @@ export default function EventManager({ products }: { products: P[] }) {
           <label className="flex items-center gap-2 pb-2.5 text-sm text-gray-700">
             <input type="checkbox" name="eventCarousel" /> Tampilkan di carousel landing
           </label>
-          <button className="btn-green ml-auto">Terapkan Event</button>
+          <SubmitButton className="btn-green ml-auto">Terapkan Event</SubmitButton>
         </div>
         <p className="text-xs text-gray-400">Produk tercentang di-set diskon segini. Centang yang sudah event tetap dipertahankan; uncheck TIDAK menghapus event — pakai tombol &quot;Hapus&quot; di atas.</p>
       </form>

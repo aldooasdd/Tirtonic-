@@ -1,4 +1,5 @@
 import { redirect, notFound } from "next/navigation";
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { isAuthed, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
@@ -55,7 +56,7 @@ export default async function EditStringingPage({ params }: { params: { code: st
         </div>
 
         <div className="flex gap-2 pt-1">
-          <button className="btn-green px-6 py-2.5">Simpan</button>
+          <SubmitButton className="btn-green px-6 py-2.5">Simpan</SubmitButton>
           <Link href="/dashboard/stringing" className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-600 hover:border-gray-400">Batal</Link>
         </div>
       </form>

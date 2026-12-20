@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import type { CouponState } from "@/app/dashboard/actions";
 
 type Prod = { id: string; nama: string; kategori: string };
 type Action = (prev: CouponState, fd: FormData) => Promise<CouponState>;
 
-function SubmitBtn() {
-  const { pending } = useFormStatus();
+function SubmitBtn({ gagal }: { gagal?: boolean }) {
   return (
-    <button disabled={pending} className="btn-green disabled:opacity-60">
-      {pending ? "Menyimpan..." : "Buat Kupon"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-green">Buat Kupon</SubmitButton>
   );
 }
 
@@ -139,7 +137,7 @@ export default function CouponManager({ action, products }: { action: Action; pr
       )}
 
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <SubmitBtn />
+      <SubmitBtn gagal={!!state.error} />
     </form>
   );
 }

@@ -4,7 +4,8 @@ import { AJUKAN_DEMO_ON } from "@/lib/demo-products";
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useFormState, useFormStatus } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
+import { useFormState } from "react-dom";
 import { registerCommunity, loginCommunity, type FormState } from "@/app/komunitas/actions";
 import { requestDemo } from "@/app/event/actions";
 
@@ -27,12 +28,9 @@ export function KomunitasTrigger({ loggedIn, context, className, children }: { l
   );
 }
 
-function Submit({ label, busy }: { label: string; busy: string }) {
-  const { pending } = useFormStatus();
+function Submit({ label, busy, gagal }: { label: string; busy: string; gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="ev-btn w-full rounded-2xl border border-white/10 bg-neutral-950 py-3.5 text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60">
-      {pending ? busy : label}
-    </button>
+    <SubmitButton gagal={gagal} className="ev-btn w-full rounded-2xl border border-white/10 bg-neutral-950 py-3.5 text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">{label}</SubmitButton>
   );
 }
 
@@ -70,7 +68,7 @@ function RegisterForm() {
         <input name="logo" type="file" accept="image/*" className="block w-full text-xs text-neutral-500 file:mr-3 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:text-xs file:font-[600] file:text-neutral-800 hover:file:bg-neutral-200" />
       </div>
       {state.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Submit label="Daftarkan Komunitas & Klaim Demo" busy="Mendaftar…" />
+      <Submit label="Daftarkan Komunitas & Klaim Demo" busy="Mendaftar…" gagal={!!state.error} />
       <p className="text-center text-[11px] text-neutral-400">Password login dibuat otomatis & dikirim ke WhatsApp setelah disetujui admin.</p>
     </form>
   );
@@ -86,7 +84,7 @@ function LoginForm() {
         <p className="mt-1.5 text-[11px] text-neutral-400">Password dikirim ke WhatsApp PIC saat akun disetujui.</p>
       </div>
       {state.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Submit label="Masuk ke Dashboard Komunitas" busy="Masuk…" />
+      <Submit label="Masuk ke Dashboard Komunitas" busy="Masuk…" gagal={!!state.error} />
     </form>
   );
 }
@@ -244,7 +242,7 @@ function RequestForm({ options, community }: { options: Record<string, string[]>
         <textarea name="note" rows={2} maxLength={500} className={`${field} resize-none`} placeholder="Cth: seri Ezone / Percept, ±20 pemain, mabar tiap Sabtu sore" />
       </div>
       {state.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Submit label="Kirim Pengajuan Demo" busy="Mengirim…" />
+      <Submit label="Kirim Pengajuan Demo" busy="Mengirim…" gagal={!!state.error} />
     </form>
   );
 }

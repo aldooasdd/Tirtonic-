@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { setCommunityLogo, type FormState } from "@/app/komunitas/actions";
 
-function Btn() {
-  const { pending } = useFormStatus();
+function Btn({ gagal }: { gagal?: boolean }) {
   return (
-    <button disabled={pending} className="ev-btn w-full rounded-xl bg-[#173f2f] py-3 text-sm font-[700] text-white hover:bg-[#0f2d21] disabled:opacity-60">
-      {pending ? "Mengunggah…" : "Upload logo & verifikasi"}
-    </button>
+    <SubmitButton gagal={gagal} className="ev-btn w-full rounded-xl bg-[#173f2f] py-3 text-sm font-[700] text-white hover:bg-[#0f2d21]">Upload logo & verifikasi</SubmitButton>
   );
 }
 
@@ -65,7 +63,7 @@ export default function CommunityVerify({ checklist }: { checklist: { label: str
                   <input type="file" name="logo" accept="image/*" required className="hidden" onChange={(e) => { const f = e.target.files?.[0]; setPreview(f ? URL.createObjectURL(f) : null); }} />
                 </label>
                 {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-                <Btn />
+                <Btn gagal={!!state.error} />
               </form>
             )}
           </div>

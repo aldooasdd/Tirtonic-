@@ -1,14 +1,12 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { registerCommunity, FormState } from "@/app/komunitas/actions";
 
-function Btn() {
-  const { pending } = useFormStatus();
+function Btn({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="btn-green w-full py-3 disabled:opacity-60">
-      {pending ? "Mendaftar…" : "Daftar komunitas"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-green w-full py-3">Daftar komunitas</SubmitButton>
   );
 }
 
@@ -44,7 +42,7 @@ export default function CommunityRegisterForm() {
         <input name="logo" type="file" accept="image/*" className="text-sm" />
       </div>
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Btn />
+      <Btn gagal={!!state.error} />
     </form>
   );
 }

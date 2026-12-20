@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitButton from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { isAuthed, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
@@ -311,7 +312,7 @@ export default async function MemberPage({ searchParams }: { searchParams: SP })
             <input type="checkbox" name="isCoach" className="h-4 w-4 rounded border-[#E6EAE8] accent-primary" /> Coach (Green)
           </label>
         </div>
-        <button type="submit" className={btnPrimary}>Simpan Member</button>
+        <SubmitButton className={btnPrimary}>Simpan Member</SubmitButton>
       </form>
     </div>
   );

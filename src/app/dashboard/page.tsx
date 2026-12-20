@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitButton from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { isAuthed, currentRole, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
@@ -159,7 +160,7 @@ export default async function AdminDashboard() {
                 <label className="label">Urutan</label>
                 <input name="urutan" type="number" defaultValue={0} className="field w-20" />
               </div>
-              <button className="btn-green">Tambah Slide</button>
+              <SubmitButton className="btn-green">Tambah Slide</SubmitButton>
             </form>
 
             {slides.filter((s) => !s.posisi.startsWith("tools")).length === 0 ? (
@@ -221,7 +222,7 @@ export default async function AdminDashboard() {
                     <form action={createHeroSlide} className="flex flex-wrap items-end gap-2">
                       <input type="hidden" name="posisi" value={pos} />
                       <input name="gambar" type="file" accept="image/*" required className="text-sm" />
-                      <button className="btn-green">{ada ? "Ganti" : "Upload"}</button>
+                      <SubmitButton className="btn-green">{ada ? "Ganti" : "Upload"}</SubmitButton>
                     </form>
                   </div>
                 );
@@ -266,7 +267,7 @@ export default async function AdminDashboard() {
                 <input name="urutan" type="number" defaultValue={0} className="field w-24" />
               </div>
               <div className="sm:col-span-2">
-                <button className="btn-green">Tambah Store</button>
+                <SubmitButton className="btn-green">Tambah Store</SubmitButton>
               </div>
             </form>
 
@@ -322,7 +323,7 @@ export default async function AdminDashboard() {
                 <label className="label">Urutan</label>
                 <input name="urutan" type="number" defaultValue={0} className="field w-24" />
               </div>
-              <button className="btn-green">Tambah Brand</button>
+              <SubmitButton className="btn-green">Tambah Brand</SubmitButton>
             </form>
 
             {brands.length === 0 ? (
@@ -454,7 +455,7 @@ export default async function AdminDashboard() {
                   <p className="mt-1 text-xs text-gray-400">Ukuran <b>bebas</b> — tinggi ikut rasio foto. Samakan rasio kalau beberapa. Idealnya lebih tegak untuk HP.</p>
                 </div>
               </div>
-              <button className="btn-green">Tambah Produk PO</button>
+              <SubmitButton className="btn-green">Tambah Produk PO</SubmitButton>
             </form>
 
             {poProducts.length === 0 ? (

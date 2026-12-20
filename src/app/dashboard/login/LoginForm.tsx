@@ -1,16 +1,14 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { login, LoginState } from "../actions";
 
 const initial: LoginState = { error: "" };
 
-function Btn() {
-  const { pending } = useFormStatus();
+function Btn({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="btn-green w-full disabled:opacity-60">
-      {pending ? "..." : "Masuk"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-green w-full">Masuk</SubmitButton>
   );
 }
 
@@ -20,7 +18,7 @@ export default function LoginForm() {
     <form action={action} className="space-y-4">
       {state.error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
       <input name="password" type="password" required autoFocus placeholder="Password" className="field" />
-      <Btn />
+      <Btn gagal={!!state.error} />
     </form>
   );
 }

@@ -266,3 +266,26 @@ html:has(.ev-page) { scroll-behavior: smooth; }
 .dual-range input[type="range"]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; height: 20px; width: 20px; border-radius: 9999px; background: #fff; border: 2px solid #0e5540; box-shadow: 0 1px 3px rgba(0,0,0,.2); cursor: grab; }
 .dual-range input[type="range"]::-moz-range-thumb { pointer-events: auto; height: 16px; width: 16px; border-radius: 9999px; background: #fff; border: 2px solid #0e5540; cursor: grab; }
 .dual-range input[type="range"]::-webkit-slider-runnable-track, .dual-range input[type="range"]::-moz-range-track { background: transparent; }
+
+/* SubmitButton: susut jadi kotak + spinner → centang → melebar lagi (tahap di data-tahap, diatur lewat DOM) */
+.tombol-proses {
+  transition: width 0.3s ease-out, padding 0.3s ease-out, background-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+.tombol-proses[data-tahap] { pointer-events: none; opacity: 1 !important; }
+.tombol-proses .tp-isi { transition: opacity 0.15s; }
+.tombol-proses[data-tahap="loading"] .tp-isi,
+.tombol-proses[data-tahap="done"] .tp-isi { opacity: 0; }
+.tombol-proses .tp-spin, .tombol-proses .tp-cek { display: none; }
+.tombol-proses[data-tahap="loading"] .tp-spin, .tombol-proses[data-tahap="done"] .tp-cek { display: flex; }
+.tombol-proses[data-tahap="done"] .tp-cek path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: tombol-centang 0.35s ease-out forwards;
+}
+@keyframes tombol-centang {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombol-proses { transition: none; }
+  .tombol-proses[data-tahap="done"] .tp-cek path { animation: none; stroke-dashoffset: 0; }
+}

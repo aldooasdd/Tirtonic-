@@ -1,15 +1,13 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { changePassword, type PasswordState } from "@/app/dashboard/actions";
 
-function SubmitBtn() {
-  const { pending } = useFormStatus();
+function SubmitBtn({ gagal }: { gagal?: boolean }) {
   return (
-    <button disabled={pending} className="btn-pill w-full bg-primary hover:bg-primaryDark disabled:opacity-60">
-      {pending ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-pill w-full bg-primary hover:bg-primaryDark">Simpan Kata Sandi Baru</SubmitButton>
   );
 }
 
@@ -35,7 +33,7 @@ export default function ChangePasswordForm() {
       </div>
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
       {state.ok && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">Kata sandi berhasil diganti. Pakai yang baru saat login berikutnya.</p>}
-      <SubmitBtn />
+      <SubmitBtn gagal={!!state.error} />
     </form>
   );
 }

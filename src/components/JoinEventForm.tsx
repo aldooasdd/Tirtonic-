@@ -1,18 +1,14 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { joinEvent, JoinState } from "@/app/event/actions";
 
-function Btn({ wait }: { wait: boolean }) {
-  const { pending } = useFormStatus();
+function Btn({ wait, gagal }: { wait: boolean; gagal?: boolean }) {
   return wait ? (
-    <button type="submit" disabled={pending} className="ev-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neutral-950 py-3.5 text-sm font-[700] text-lime-300 transition hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60">
-      {pending ? "Mengirim…" : <>Daftar Antrean Waiting List <span aria-hidden>→</span></>}
-    </button>
+    <SubmitButton gagal={gagal} className="ev-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neutral-950 py-3.5 text-sm font-[700] text-lime-300 transition hover:bg-neutral-800 active:scale-[0.98]">Daftar Antrean Waiting List <span aria-hidden>→</span></SubmitButton>
   ) : (
-    <button type="submit" disabled={pending} className="ev-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#173f2f] to-emerald-700 py-3.5 text-sm font-[700] text-white transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60">
-      {pending ? "Mengirim…" : <>Join Sesi Ini <span aria-hidden>→</span></>}
-    </button>
+    <SubmitButton gagal={gagal} className="ev-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#173f2f] to-emerald-700 py-3.5 text-sm font-[700] text-white transition hover:brightness-110 active:scale-[0.98]">Join Sesi Ini <span aria-hidden>→</span></SubmitButton>
   );
 }
 
@@ -56,7 +52,7 @@ export default function JoinEventForm({ claimId, waitlist }: { claimId: string; 
         <input name="phone" required inputMode="numeric" className="w-full rounded-xl border border-neutral-200/80 bg-white/70 px-3.5 py-3 text-sm placeholder-neutral-400 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" placeholder="0812xxxxxxxx" />
       </div>
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{state.error}</p>}
-      <Btn wait={wait} />
+      <Btn wait={wait} gagal={!!state.error} />
     </form>
   );
 }

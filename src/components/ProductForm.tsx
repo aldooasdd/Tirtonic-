@@ -5,7 +5,7 @@ import { ATRIBUT_FORM } from "@/lib/shop-kat";
 const headAngka = (x: string) => { const n = Number(x.match(/\d+/)?.[0]); return Number.isFinite(n) ? String(x.trim().startsWith("<") ? n - 1 : n) : x; };
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { KATEGORI } from "@/lib/constants";
 import { importFromTokopedia } from "@/app/dashboard/actions";
 
@@ -42,11 +42,8 @@ let vkey = 0;
 const newVariant = (): VariantRow => ({ key: `v${vkey++}`, warna: "", ukuran: "", harga: "", diskonPersen: "", stok: "", gambar: null });
 
 function SaveBtn({ edit }: { edit: boolean }) {
-  const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn-green disabled:opacity-60">
-      {pending ? "Menyimpan..." : edit ? "Simpan Perubahan" : "Tambah Produk"}
-    </button>
+    <SubmitButton className="btn-green">{edit ? "Simpan Perubahan" : "Tambah Produk"}</SubmitButton>
   );
 }
 

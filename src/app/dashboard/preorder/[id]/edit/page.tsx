@@ -1,4 +1,5 @@
 import { redirect, notFound } from "next/navigation";
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { isAuthed, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
@@ -107,7 +108,7 @@ export default async function EditPreorderPage({ params }: { params: { id: strin
         <p className="text-xs text-gray-400">Edit varian langsung di bawah (warna, ukuran, harga, stok, foto). Uncheck &quot;punya varian&quot; kalau mau biarkan varian apa adanya.</p>
         <PreorderVariantInput defaultLabel={p.varianLabel ?? ""} defaultVariants={p.variants} />
 
-        <button className="btn-green">Simpan Perubahan</button>
+        <SubmitButton className="btn-green">Simpan Perubahan</SubmitButton>
       </form>
     </div>
   );

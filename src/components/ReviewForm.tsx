@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { submitReview, type ReviewState } from "@/app/pesanan-saya/actions";
 
-function Submit() {
-  const { pending } = useFormStatus();
+function Submit({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primaryDark disabled:opacity-50">
-      {pending ? "Mengirim…" : "Kirim Penilaian"}
-    </button>
+    <SubmitButton gagal={gagal} className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primaryDark">Kirim Penilaian</SubmitButton>
   );
 }
 
@@ -45,7 +43,7 @@ export default function ReviewForm({ orderId, phone, productNama, children }: { 
         {state.error ? <p className="text-xs text-red-600">{state.error}</p> : <span />}
         <div className="flex flex-wrap justify-end gap-2">
           {children}
-          <Submit />
+          <Submit gagal={!!state.error} />
         </div>
       </div>
     </form>

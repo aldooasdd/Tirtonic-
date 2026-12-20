@@ -1,14 +1,12 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { joinReferral } from "./actions";
 
-function Submit() {
-  const { pending } = useFormStatus();
+function Submit({ gagal }: { gagal?: boolean }) {
   return (
-    <button disabled={pending} className="w-full rounded-2xl bg-emerald-800 py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-60">
-      {pending ? "Mendaftarkan…" : "Daftar sebagai Murid"}
-    </button>
+    <SubmitButton gagal={gagal} className="w-full rounded-2xl bg-emerald-800 py-3.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.98]">Daftar sebagai Murid</SubmitButton>
   );
 }
 
@@ -21,7 +19,7 @@ export default function JoinForm({ code }: { code: string }) {
       <input name="name" placeholder="Nama kamu" className={field} />
       <input name="phone" required inputMode="numeric" placeholder="No. WhatsApp (08…)" className={field} />
       {err && <p className="text-xs font-medium text-red-600">{err}</p>}
-      <Submit />
+      <Submit gagal={!!err} />
     </form>
   );
 }

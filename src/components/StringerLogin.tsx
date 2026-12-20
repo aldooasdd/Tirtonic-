@@ -1,16 +1,14 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { stringerLogin } from "@/app/stringer/actions";
 
 type StringerLoginState = { error?: string };
 
-function SubmitBtn() {
-  const { pending } = useFormStatus();
+function SubmitBtn({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="btn-green w-full py-3 disabled:opacity-50">
-      {pending ? "Masuk…" : "Masuk"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-green w-full py-3">Masuk</SubmitButton>
   );
 }
 
@@ -29,7 +27,7 @@ export default function StringerLogin() {
         <input name="code" type="password" autoFocus className="field" placeholder="••••••••" />
         {state.error && <p className="mt-2 text-sm text-red-600">{state.error}</p>}
         <div className="mt-5">
-          <SubmitBtn />
+          <SubmitBtn gagal={!!state.error} />
         </div>
       </form>
     </div>

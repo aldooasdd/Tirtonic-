@@ -1,17 +1,15 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState } from "react-dom";
+import SubmitButton from "@/components/SubmitButton";
 import { submitSponsorship, SponsorState } from "./actions";
 import { JENIS_EVENT, BENTUK_SPONSORSHIP } from "@/lib/constants";
 
 const initial: SponsorState = { ok: false, message: "" };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function Kirim({ gagal }: { gagal?: boolean }) {
   return (
-    <button type="submit" disabled={pending} className="btn-pill disabled:opacity-60">
-      {pending ? "MENGIRIM..." : "SUBMIT FORM"}
-    </button>
+    <SubmitButton gagal={gagal} className="btn-pill">SUBMIT FORM</SubmitButton>
   );
 }
 
@@ -129,7 +127,7 @@ export default function SponsorshipForm() {
       </div>
 
       <div className="mt-8">
-        <SubmitButton />
+        <Kirim gagal={!!state.message && !state.ok} />
       </div>
     </form>
   );

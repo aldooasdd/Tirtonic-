@@ -1,5 +1,6 @@
 "use client";
 
+import SubmitButton from "@/components/SubmitButton";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -254,9 +255,7 @@ export default function Navbar() {
                 className="w-full rounded-2xl border border-white/70 bg-white/60 px-4 py-3.5 text-base font-medium text-gray-900 outline-none backdrop-blur-md placeholder:text-gray-500 focus:border-primary"
               />
               {loginErr && <p className="text-sm font-medium text-red-600">{loginErr}</p>}
-              <button type="submit" disabled={loginBusy || loginPhone.replace(/\D/g, "").length < 9} className="w-full rounded-2xl border border-white/70 bg-white/60 px-4 py-3.5 text-base font-bold text-gray-900 backdrop-blur-md transition hover:bg-white/80 disabled:opacity-40">
-                {loginBusy ? "Mengecek..." : "Masuk"}
-              </button>
+              <SubmitButton loading={loginBusy} gagal={!!loginErr} disabled={loginPhone.replace(/\D/g, "").length < 9} className="w-full rounded-2xl border border-white/70 bg-white/60 px-4 py-3.5 text-base font-bold text-gray-900 backdrop-blur-md transition hover:bg-white/80">Masuk</SubmitButton>
             </form>
           </div>
         </div>
