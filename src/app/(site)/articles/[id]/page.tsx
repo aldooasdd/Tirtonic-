@@ -86,24 +86,24 @@ export default async function ArticleDetail({ params }: { params: { id: string }
     <>
       <ViewBeacon id={a.id} api="/api/article-view" />
       <div className="mx-auto grid max-w-[1040px] gap-12 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6">
-        <article className={`min-w-0 max-w-[680px] ${serif.className}`}>
-          {rubrik && <p className="[font-family:var(--font-poppins)] text-sm font-medium text-primary">{rubrik}</p>}
-          <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] text-gray-900 sm:text-[40px]">{a.judul}</h1>
-          {a.excerpt && <p className="mt-4 text-xl leading-normal text-gray-600 sm:text-[22px]">{a.excerpt}</p>}
-          <p className="mt-5 border-t border-gray-900/10 pt-3 [font-family:var(--font-poppins)] text-[13px] text-gray-500">
+        <article className="min-w-0 max-w-[680px]">
+          {rubrik && <p className="text-sm font-medium text-primary">{rubrik}</p>}
+          <h1 className={`mt-2 text-[28px] font-semibold leading-[1.15] text-gray-900 sm:text-[40px] ${serif.className}`}>{a.judul}</h1>
+          {a.excerpt && <p className="mt-4 text-lg leading-relaxed text-gray-600 sm:text-xl">{a.excerpt}</p>}
+          <p className="mt-5 border-t border-gray-900/10 pt-3 text-[13px] text-gray-500">
             Oleh <span className="font-medium text-gray-800">{a.penulis === "admin" ? "Tim Tirtonic" : a.penulis}</span> · {tgl} · {menit} menit baca
           </p>
 
           {a.gambar && <Foto src={a.gambar} ket={a.gambarKet} eager />}
 
-          <div className="text-[18px] leading-[1.7] text-gray-900 sm:text-[19px]">
+          <div className="text-base leading-[1.75] text-gray-800 sm:text-[17px]">
             {segmen.map((s, i) =>
               s.t === "teks" ? (
                 <MiniMarkdown key={i} text={s.md.replace(/\n+/g, "\n\n")} />
               ) : s.t === "foto" ? (
                 <Foto key={i} src={s.src} ket={s.ket} />
               ) : (
-                <div key={i} className="my-8 [font-family:var(--font-poppins)]">
+                <div key={i} className="my-8">
                   <div className="snap-x-carousel flex gap-4 overflow-x-auto pb-2">
                     {s.ids.map((id) => kartu.get(id)).filter((p): p is ProductCardData => !!p).map((p) => (
                       <div key={p.id} className="snap-item w-[160px] shrink-0 sm:w-[190px]">
