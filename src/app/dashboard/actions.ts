@@ -446,8 +446,36 @@ function parseArticle(formData: FormData) {
     tag: ((formData.get("tag") as string) || "").trim() || null,
     penulis: ((formData.get("penulis") as string) || "").trim() || "admin",
     excerpt: ((formData.get("excerpt") as string) || "").trim() || null,
+    gambarKet: ((formData.get("gambarKet") as string) || "").trim().slice(0, 200) || null,
     tanggal: tglRaw ? new Date(tglRaw) : new Date(),
   };
+}
+
+/** Editor artikel: upload 1 foto untuk disisipkan di tengah artikel (sudah dikompres di browser). */
+export async function uploadFotoArtikel(fd: FormData): Promise<{ url?: string; error?: string }> {
+  requireSection("artikel");
+  const f = fd.get("file");
+  if (!(f instanceof File) || !f.size) return { error: "Foto kosong." };
+  if (!f.type.startsWith("image/") || f.size > 4_300_000) return { error: "Foto tidak valid atau lebih dari 4 MB." };
+  if (!storageConfigured) return { error: "Storage belum dikonfigurasi." };
+  try {
+    return { url: await uploadFile(f, "articles") };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Upload gagal." };
+  }
+}
+
+/** Editor artikel: cari produk untuk carousel di tengah artikel. */
+export async function cariProdukArtikel(q: string): Promise<{ id: string; nama: string; gambar: string | null; harga: number }[]> {
+  requireSection("artikel");
+  const kata = q.trim().slice(0, 60);
+  const ps = await prisma.product.findMany({
+    where: kata ? { nama: { contains: kata, mode: "insensitive" } } : {},
+    orderBy: { updatedAt: "desc" },
+    take: 12,
+    select: { id: true, nama: true, gambar: true, harga: true },
+  });
+  return ps.map((p) => ({ id: p.id, nama: p.nama, gambar: p.gambar[0] ?? null, harga: p.harga }));
 }
 
 /** Upload a single optional image under `name="gambar"`; null if none picked. */

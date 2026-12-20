@@ -260,8 +260,10 @@ model Article {
   penulis   String   @default("admin")
   tanggal   DateTime @default(now())
   gambar    String?
+  gambarKet String? // keterangan/kredit foto cover
   excerpt   String?
-  konten    String
+  konten    String // mini-markdown + blok: "![ket](url)" foto, "[[produk:id,id]]" carousel produk
+  views     Int      @default(0) // sidebar "Paling banyak dibaca"
   createdAt DateTime @default(now())
 }
 

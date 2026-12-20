@@ -11,6 +11,7 @@ type ArticleInput = {
   penulis: string;
   tanggal: Date;
   gambar: string | null;
+  gambarKet?: string | null;
   excerpt: string | null;
   konten: string;
 };
@@ -69,7 +70,7 @@ export default function ArticleForm({
       <div>
         <label className="label">Konten *</label>
         <RichText name="konten" defaultValue={article?.konten || ""} />
-        <p className="mt-1 text-xs text-gray-400">Pilih teks lalu klik B (tebal) / I (miring). A+ / A / a = ukuran font. Enter = baris baru, ¶ = paragraf baru.</p>
+        <p className="mt-1 text-xs text-gray-400">Pilih teks lalu klik B (tebal) / I (miring). A+ / A / a = ukuran font. Klik di paragraf lalu <b>+ Foto</b> / <b>+ Produk</b> untuk menyisipkan foto atau carousel produk sesudah paragraf itu. Semua foto tampil dengan ukuran sama (3:2).</p>
       </div>
 
       <div>
@@ -83,6 +84,7 @@ export default function ArticleForm({
         )}
         <FileKompres name="gambar" className="text-sm" />
         {edit && <p className="mt-1 text-xs text-gray-400">Kosongkan kalau tidak ingin ganti gambar.</p>}
+        <input name="gambarKet" defaultValue={article?.gambarKet || ""} maxLength={200} placeholder="Keterangan / kredit foto cover (opsional)" className="field mt-2" />
       </div>
 
       <SaveBtn edit={edit} />
