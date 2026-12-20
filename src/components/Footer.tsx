@@ -136,7 +136,7 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
         <div className="footer-glass relative mx-auto max-w-6xl rounded-2xl px-6 py-10 sm:px-10">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_2fr]">
             {/* brand + kontak */}
-            <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <div className="flex flex-col items-start text-left">
               <Link href="/" aria-label="Tirtonic">
                 <Image src="/logo-wordmark.png" alt="Tirtonic" width={180} height={36} className="h-9 w-auto" />
               </Link>
@@ -172,9 +172,9 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
             </div>
 
             {/* menu + cabang */}
-            <nav className="grid grid-cols-2 gap-8 text-center sm:grid-cols-3 sm:text-left">
+            <nav className="grid grid-cols-1 gap-8 text-left sm:grid-cols-3">
               {KOLOM.map((k) => (
-                <div key={k.judul}>
+                <div key={k.judul} className={k.judul === "Tirtonic" ? "" : "hidden sm:block"} /* HP: cuma kolom Tirtonic */>
                   <div className={judulKolom}>{k.judul}</div>
                   <ul className="space-y-2 text-sm">
                     {k.link.map((l) => (
@@ -187,13 +187,13 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
           </div>
 
           {/* bawah: logo pembayaran kiri, copyright kanan */}
-          <div className="mt-10 flex flex-col items-center gap-4 border-t border-primary/10 pt-6 sm:flex-row sm:justify-between">
+          <div className="mt-10 flex flex-col items-start gap-4 border-t border-primary/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-5" aria-label="Metode pembayaran">
               <Image src="/bayar/qris.webp" alt="QRIS" width={72} height={26} className="h-6 w-auto" />
               <Image src="/bayar/mastercard.svg" alt="Mastercard" width={42} height={26} className="h-7 w-auto" />
               <Image src="/bayar/visa.webp" alt="Visa" width={60} height={20} className="h-5 w-auto" />
             </div>
-            <p className="text-center text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia. All rights reserved.</p>
+            <p className="text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia. All rights reserved.</p>
           </div>
         </div>
 
