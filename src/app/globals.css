@@ -295,10 +295,9 @@ html:has(.ev-page) { scroll-behavior: smooth; }
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.4) 100%);
   backdrop-filter: blur(28px) saturate(185%);
   -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(17, 24, 39, 0.07);
   box-shadow:
-    0 40px 80px -40px rgba(20, 107, 82, 0.35),
-    0 12px 30px -18px rgba(17, 24, 39, 0.12),
+    0 24px 48px -32px rgba(17, 24, 39, 0.18),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(255, 255, 255, 0.35),
     inset 0 0 40px rgba(255, 255, 255, 0.25);
@@ -309,5 +308,5 @@ html:has(.ev-page) { scroll-behavior: smooth; }
   backdrop-filter: blur(12px) saturate(170%);
   -webkit-backdrop-filter: blur(12px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 6px 16px -8px rgba(20, 107, 82, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px -8px rgba(17, 24, 39, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }

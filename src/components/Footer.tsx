@@ -112,14 +112,15 @@ const KOLOM: { judul: string; link: { t: string; h: string }[] }[] = [
   },
 ];
 
-const SOSIAL = [
-  { label: "Instagram", href: "https://www.instagram.com/tirtonic.id", d: "M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 8.1a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.1-9.4a1.2 1.2 0 1 0 0 2.3 1.2 1.2 0 0 0 0-2.3z" },
-  { label: "TikTok", href: "https://www.tiktok.com/@tirtonic", d: "M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.9l-1-.2z" },
-  { label: "WhatsApp", href: WA_CS, d: "M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.5.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zM12 .2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.4-1.7A11.8 11.8 0 1 0 12 .2z" },
+// satu set ikon garis (18px, stroke 1.5), warna ikut teks muted
+const SOSIAL: { label: string; href: string; ikon: React.ReactNode }[] = [
+  { label: "Instagram", href: "https://www.instagram.com/tirtonic.id", ikon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></> },
+  { label: "TikTok", href: "https://www.tiktok.com/@tirtonic", ikon: <path d="M9 12a4 4 0 1 0 4 4V3c.5 2.6 2.4 4.5 5 5" /> },
+  { label: "WhatsApp", href: WA_CS, ikon: <><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.4z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z" /></> },
 ];
 
 
-const judulKolom = "mb-3 text-xs font-semibold uppercase tracking-widest text-primary";
+const judulKolom = "mb-3 text-sm font-medium text-gray-900";
 
 export default async function Footer({ benefits = false }: { benefits?: boolean }) {
   const toko = await cabang();
@@ -129,9 +130,7 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
       <div className="relative px-4 pb-28 pt-16 sm:pb-8">{/* pb-28 HP: ruang bar Quick Access */}
         {/* glow latar (referensi FooterGlow, warna Tirtonic) */}
         <div className="pointer-events-none absolute inset-0 select-none" aria-hidden>
-          <div className="absolute -top-24 left-[15%] h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
-          <div className="absolute bottom-0 right-[15%] h-96 w-96 rounded-full bg-lime-300/45 blur-3xl" />
-          <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-emerald-200/40 blur-3xl" />
+          <div className="absolute left-1/2 top-1/2 h-96 w-[48rem] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-200/40 blur-3xl" />
         </div>
 
         <div className="footer-glass relative mx-auto max-w-6xl rounded-2xl px-6 py-10 sm:px-10">
@@ -145,7 +144,7 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
                 {toko.map((c) => (
                   <li key={c.nama}>
                     <a href={c.maps!} target="_blank" rel="noreferrer" className="group flex items-start gap-3">
-                      <span className="glass-tile grid h-10 w-10 shrink-0 place-items-center rounded-xl text-primary transition group-hover:scale-105">
+                      <span className="glass-tile grid h-10 w-10 shrink-0 place-items-center rounded-xl text-gray-500 transition-colors group-hover:text-primary">
                         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M3 9l1.6-4.5h14.8L21 9" />
                           <path d="M3 9a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0" />
@@ -154,18 +153,18 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
                         </svg>
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold uppercase tracking-wide text-gray-900 group-hover:text-primary">{c.nama}</span>
+                        <span className="block text-sm font-medium text-gray-900 transition-colors group-hover:text-primary">{c.nama.replace(/\s+-\s+/, " · ")}</span>
                         <span className="block text-xs text-gray-500">{alamatPendek(c.alamat)}</span>
                       </span>
                     </a>
                   </li>
                 ))}
               </ul>
-              <ul className="mt-5 flex gap-4">
+              <ul className="mt-6 flex gap-4">
                 {SOSIAL.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className="text-primary transition hover:text-primaryDark">
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d={s.d} /></svg>
+                    <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className="text-gray-500 transition-colors hover:text-gray-900">
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>{s.ikon}</svg>
                     </a>
                   </li>
                 ))}
@@ -179,7 +178,7 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
                   <div className={judulKolom}>{k.judul}</div>
                   <ul className="space-y-2 text-sm">
                     {k.link.map((l) => (
-                      <li key={l.h}><Link href={l.h} className="text-gray-600 transition hover:text-primary">{l.t}</Link></li>
+                      <li key={l.h}><Link href={l.h} className="text-gray-600 transition-colors hover:text-gray-900">{l.t}</Link></li>
                     ))}
                   </ul>
                 </div>
@@ -188,13 +187,13 @@ export default async function Footer({ benefits = false }: { benefits?: boolean 
           </div>
 
           {/* bawah: logo pembayaran kiri, copyright kanan */}
-          <div className="mt-10 flex flex-col items-start gap-4 border-t border-primary/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col items-start gap-4 border-t border-gray-900/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-5" aria-label="Metode pembayaran">
-              <Image src="/bayar/qris.webp" alt="QRIS" width={72} height={26} className="h-6 w-auto" />
-              <Image src="/bayar/mastercard.svg" alt="Mastercard" width={42} height={26} className="h-7 w-auto" />
-              <Image src="/bayar/visa.webp" alt="Visa" width={60} height={20} className="h-5 w-auto" />
+              <Image src="/bayar/qris.webp" alt="QRIS" width={72} height={26} className="h-5 w-auto" />
+              <Image src="/bayar/mastercard.svg" alt="Mastercard" width={42} height={26} className="h-6 w-auto" />
+              <Image src="/bayar/visa.webp" alt="Visa" width={60} height={20} className="h-4 w-auto" />
             </div>
-            <p className="text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia. All rights reserved.</p>
+            <p className="text-xs text-gray-500 sm:text-right">© 2026 PT Tirtonic Global Indonesia</p>
           </div>
         </div>
 
