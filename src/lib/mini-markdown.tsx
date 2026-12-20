@@ -19,14 +19,14 @@ export function MiniMarkdown({ text }: { text: string }) {
     if (para.length) blocks.push(<p key={blocks.length} className="mt-4 whitespace-pre-line leading-relaxed">{inline(para.join("\n"))}</p>);
     para = [];
   };
-  for (const line of text.split("\n")) {
+  for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
     const h = /^(#{2,3})\s+(.*)$/.exec(line);
     if (h) {
       flush();
       blocks.push(
         h[1] === "##"
-          ? <h2 key={blocks.length} className="mt-8 text-2xl font-extrabold leading-snug text-gray-900">{inline(h[2])}</h2>
-          : <h3 key={blocks.length} className="mt-6 text-xl font-extrabold leading-snug text-gray-900">{inline(h[2])}</h3>,
+          ? <h2 key={blocks.length} className="mt-10 text-2xl font-semibold leading-snug text-gray-900">{inline(h[2])}</h2>
+          : <h3 key={blocks.length} className="mt-8 text-xl font-semibold leading-snug text-gray-900">{inline(h[2])}</h3>,
       );
     } else if (!line.trim()) {
       flush();

@@ -15,7 +15,7 @@ export function pecahKonten(konten: string): Segmen[] {
   const out: Segmen[] = [];
   let teks: string[] = [];
   const flush = () => { if (teks.join("").trim()) out.push({ t: "teks", md: teks.join("\n") }); teks = []; };
-  for (const line of konten.split("\n")) {
+  for (const line of konten.replace(/\r\n?/g, "\n").split("\n")) {
     const l = line.trim();
     const f = RE_FOTO.exec(l), p = RE_PRODUK.exec(l);
     if (f) { flush(); out.push({ t: "foto", ket: f[1].trim(), src: f[2] }); }

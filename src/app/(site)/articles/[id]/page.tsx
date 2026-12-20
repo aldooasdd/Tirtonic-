@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 function Foto({ src, ket, eager }: { src: string; ket?: string | null; eager?: boolean }) {
   return (
     <figure className="my-8">
-      <div className="relative aspect-[3/2] overflow-hidden bg-gray-100">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-gray-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={ket || ""} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </div>
@@ -89,9 +89,9 @@ export default async function ArticleDetail({ params }: { params: { id: string }
         <article className={`min-w-0 max-w-[680px] ${serif.className}`}>
           {rubrik && <p className="[font-family:var(--font-poppins)] text-sm font-medium text-primary">{rubrik}</p>}
           <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] text-gray-900 sm:text-[40px]">{a.judul}</h1>
-          {a.excerpt && <p className="mt-4 text-lg leading-relaxed text-gray-700 sm:text-xl">{a.excerpt}</p>}
+          {a.excerpt && <p className="mt-4 text-xl leading-normal text-gray-600 sm:text-[22px]">{a.excerpt}</p>}
           <p className="mt-5 border-t border-gray-900/10 pt-3 [font-family:var(--font-poppins)] text-[13px] text-gray-500">
-            Oleh <span className="font-medium text-gray-800">{a.penulis}</span> · {tgl} · {menit} menit baca
+            Oleh <span className="font-medium text-gray-800">{a.penulis === "admin" ? "Tim Tirtonic" : a.penulis}</span> · {tgl} · {menit} menit baca
           </p>
 
           {a.gambar && <Foto src={a.gambar} ket={a.gambarKet} eager />}
@@ -99,7 +99,7 @@ export default async function ArticleDetail({ params }: { params: { id: string }
           <div className="text-[18px] leading-[1.7] text-gray-900 sm:text-[19px]">
             {segmen.map((s, i) =>
               s.t === "teks" ? (
-                <MiniMarkdown key={i} text={s.md} />
+                <MiniMarkdown key={i} text={s.md.replace(/\n+/g, "\n\n")} />
               ) : s.t === "foto" ? (
                 <Foto key={i} src={s.src} ket={s.ket} />
               ) : (
@@ -121,7 +121,7 @@ export default async function ArticleDetail({ params }: { params: { id: string }
         {populer.length > 0 && (
           <aside>
             <div className="sticky top-28">
-              <h2 className="text-xl font-extrabold text-gray-900">Artikel Populer</h2>
+              <h2 className="text-xl font-semibold text-gray-900">Artikel Populer</h2>
               <ul className="mt-4 space-y-5">
                 {populer.map((p) => (
                   <li key={p.id}>
@@ -133,8 +133,8 @@ export default async function ArticleDetail({ params }: { params: { id: string }
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="line-clamp-3 text-sm font-semibold leading-snug text-gray-900 group-hover:text-primary">{p.judul}</p>
-                        <p className="mt-1 text-xs text-gray-400">{p.tanggal.toLocaleDateString("id-ID", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</p>
+                        <p className="line-clamp-3 text-sm font-medium leading-snug text-gray-900 transition-colors group-hover:text-primary">{p.judul}</p>
+                        <p className="mt-1 text-xs text-gray-400">{p.tanggal.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}</p>
                       </div>
                     </Link>
                   </li>
