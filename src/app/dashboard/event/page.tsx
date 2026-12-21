@@ -5,7 +5,8 @@ import { prisma, safeQuery } from "@/lib/prisma";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import DemoPhotosAdmin from "@/components/DemoPhotosAdmin";
 import { hubDemoPhotos } from "@/lib/demo-photos";
-import { createCampaign, updateCampaign, toggleCampaign, approveCampaign, unapproveCampaign, deleteCampaign, decideClaim, deleteClaim, decideCommunity, deleteCommunity, loginAsCommunity, setDemoRequest } from "../actions";
+import { createCampaign, updateCampaign, toggleCampaign, approveCampaign, unapproveCampaign, deleteCampaign, decideClaim, deleteClaim, decideCommunity, deleteCommunity, loginAsCommunity, setDemoRequest, markPickedUp, markReturned } from "../actions";
+import { pickupToken, returnToken } from "@/lib/pickup-token";
 import { phaseOf, PHASE_META } from "@/lib/event-phase";
 import { displayPhone } from "@/lib/string-finder/phone";
 import SubmitButton from "@/components/SubmitButton";
@@ -47,6 +48,8 @@ export default async function AdminEvent() {
   const fmt = (d: Date) => new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
   const todayStr = new Date().toISOString().slice(0, 10);
 
+  const tombolScan = "inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 bg-white px-2 py-0.5 text-[11px] font-bold text-gray-500 hover:border-primary hover:text-primary";
+
   const ClaimRow = ({ c }: { c: (typeof claims)[number] }) => {
     const phase = phaseOf(c);
     const meta = PHASE_META[phase];
@@ -72,14 +75,20 @@ export default async function AdminEvent() {
         </div>
         {c.status === "accepted" && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${c.pickedUpAt ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-              📦 {c.pickedUpAt ? `Diambil ${fmt(c.pickedUpAt)}` : "Belum diambil"}
-            </span>
-            {c.pickedUpAt && (
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${c.returnedAt ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
-                ↩️ {c.returnedAt ? `Dikembalikan ${fmt(c.returnedAt)}` : "Belum dikembalikan"}
-              </span>
+            {c.pickedUpAt ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">📦 Diambil {fmt(c.pickedUpAt)}</span>
+            ) : (
+              <form action={markPickedUp.bind(null, pickupToken(c.id))}>
+                <ConfirmSubmit message={`Tandai produk demo ${c.community.name} sudah DIAMBIL (tanpa scan QR)?`} className={tombolScan}>📦 Belum diambil · Tandai diambil</ConfirmSubmit>
+              </form>
             )}
+            {c.pickedUpAt && (c.returnedAt ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">↩️ Dikembalikan {fmt(c.returnedAt)}</span>
+            ) : (
+              <form action={markReturned.bind(null, returnToken(c.id))}>
+                <ConfirmSubmit message={`Tandai produk demo ${c.community.name} sudah DIKEMBALIKAN (tanpa scan QR)? WA terima kasih + link upload foto langsung terkirim.`} className={tombolScan}>↩️ Belum dikembalikan · Tandai kembali</ConfirmSubmit>
+              </form>
+            ))}
           </div>
         )}
         {c.returnedAt && (
