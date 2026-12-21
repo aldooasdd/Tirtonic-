@@ -26,7 +26,7 @@ export default async function AdminEvent() {
         prisma.demoClaim.findMany({
           orderBy: [{ status: "asc" }, { createdAt: "desc" }],
           include: {
-            campaign: { select: { brand: true, title: true } },
+            campaign: { select: { brand: true, title: true, location: true } },
             community: { select: { name: true, instagram: true, waPhone: true } },
             participants: { select: { status: true } },
           },
@@ -50,6 +50,12 @@ export default async function AdminEvent() {
 
   const tombolScan = "inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 bg-white px-2 py-0.5 text-[11px] font-bold text-gray-500 hover:border-primary hover:text-primary";
 
+  // Daerah klub: lokasi kampanye; kalau kosong → kota terdekat dari koordinat lapangan.
+  const KOTA: [string, number, number][] = [["Jogja", -7.8, 110.37], ["Solo", -7.57, 110.82], ["Semarang", -6.99, 110.42]];
+  const daerah = (c: (typeof claims)[number]) =>
+    c.campaign.location ||
+    (c.lat != null && c.lng != null ? KOTA.reduce((a, b) => (Math.hypot(b[1] - c.lat!, b[2] - c.lng!) < Math.hypot(a[1] - c.lat!, a[2] - c.lng!) ? b : a))[0] : null);
+
   const ClaimRow = ({ c }: { c: (typeof claims)[number] }) => {
     const phase = phaseOf(c);
     const meta = PHASE_META[phase];
@@ -58,7 +64,10 @@ export default async function AdminEvent() {
       <div className="rounded-xl border p-4 text-sm">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">{c.campaign.brand}</span>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">{c.campaign.brand}</span>
+              {daerah(c) && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold uppercase text-sky-700">📍 {daerah(c)}</span>}
+            </div>
             <p className="mt-1 font-bold text-gray-900">{c.campaign.title}</p>
             <p className="text-xs text-gray-500">{c.community.name} · @{c.community.instagram}</p>
           </div>
