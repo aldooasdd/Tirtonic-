@@ -3,6 +3,7 @@ import { isB1G1 } from "@/lib/b1g1";
 import { b1g1ProductIds } from "@/lib/b1g1-db";
 import Link from "next/link";
 import PreorderHeroSlides from "@/components/PreorderHeroSlides";
+import SlideHero from "@/components/SlideHero";
 import LaunchCountdown from "@/components/LaunchCountdown";
 import { prisma, safeQuery } from "@/lib/prisma";
 import Footer, { Benefits } from "@/components/Footer";
@@ -319,7 +320,9 @@ type PreorderBanner = { id: string; nama: string; tagline: string | null; slogan
 function PreorderBanners({ products }: { products: PreorderBanner[] }) {
   if (products.length === 0) return null;
   return (
-    <section className="mx-auto max-w-site space-y-4 px-4 py-2 lg:px-6">
+    <section className="mx-auto max-w-site px-4 py-2 lg:px-6">
+      {/* beberapa produk PO → slide (bukan ditumpuk) */}
+      <SlideHero label="Produk pre-order">
       {products.map((p) => (
         <div key={p.id} className="relative w-full overflow-hidden rounded-2xl">
           {/* Slide banner (crossfade). Fallback: banner tunggal lama → foto produk. */}
@@ -358,6 +361,7 @@ function PreorderBanners({ products }: { products: PreorderBanner[] }) {
           </div>
         </div>
       ))}
+      </SlideHero>
       <GlassFilter />
     </section>
   );
