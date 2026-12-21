@@ -3,7 +3,7 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 
 // Slider horizontal untuk beberapa hero (mis. beberapa produk pre-order di landing): geser/swipe (scroll-snap),
-// titik di bawah, pindah otomatis tiap 6 dtk — berhenti saat disentuh/di-hover. 1 item → tampil biasa.
+// titik di bawah, pindah otomatis tiap 6 dtk (jeda hanya selama layar disentuh). 1 item → tampil biasa.
 export default function SlideHero({ children, label }: { children: ReactNode; label: string }) {
   const items = Children.toArray(children);
   const ref = useRef<HTMLDivElement>(null);
@@ -26,8 +26,6 @@ export default function SlideHero({ children, label }: { children: ReactNode; la
     <div
       aria-roledescription="carousel"
       aria-label={label}
-      onMouseEnter={() => { jeda.current = true; }}
-      onMouseLeave={() => { jeda.current = false; }}
       onTouchStart={() => { jeda.current = true; }}
       onTouchEnd={() => { jeda.current = false; }}
     >
