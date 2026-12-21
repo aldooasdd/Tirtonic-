@@ -62,7 +62,8 @@ model PreorderVariant {
   ukuran    String? // opsional
   harga     Int
   stok      Int             @default(0)
-  gambar    String? // foto warna
+  gambar    String? // foto warna (= fotos[0], dipakai kode lama)
+  fotos     String[]        @default([]) // semua foto varian → slide galeri saat varian dipilih
   urutan    Int             @default(0)
 
   @@index([productId])

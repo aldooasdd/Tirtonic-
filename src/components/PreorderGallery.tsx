@@ -3,8 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 
 // Galeri foto detail PO: auto-slide + geser (drag/swipe) di HP & desktop, titik di bawah.
-export default function PreorderGallery({ images, alt }: { images: string[]; alt: string }) {
+export default function PreorderGallery({ images: awal, alt }: { images: string[]; alt: string }) {
   const [i, setI] = useState(0);
+  // varian dipilih di ReserveModal → slide foto varian (kosong = kembali ke foto produk)
+  const [images, setImages] = useState(awal);
+  useEffect(() => {
+    const f = (e: Event) => { const fotos = (e as CustomEvent<string[]>).detail; setImages(fotos.length ? fotos : awal); setI(0); };
+    window.addEventListener("po-varian-foto", f);
+    return () => window.removeEventListener("po-varian-foto", f);
+  }, [awal]);
   const startX = useRef<number | null>(null);
   const paused = useRef(false);
   const multi = images.length > 1;

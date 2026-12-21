@@ -593,22 +593,31 @@ async function parsePreorderVariants(formData: FormData) {
   const ukuran = formData.getAll("v_ukuran").map(String);
   const harga = formData.getAll("v_harga").map(String);
   const stok = formData.getAll("v_stok").map(String);
-  const existing = formData.getAll("v_existingGambar").map(String);
-  const files = formData.getAll("v_gambar");
-  const out: { warna: string; ukuran: string | null; harga: number; stok: number; gambar: string | null; urutan: number }[] = [];
+  const fotosRaw = formData.getAll("v_fotos").map(String); // JSON url[] per baris (sudah di-upload dari browser)
+  const out: { warna: string; ukuran: string | null; harga: number; stok: number; gambar: string | null; fotos: string[]; urutan: number }[] = [];
   for (let i = 0; i < warna.length; i++) {
     const w = (warna[i] || "").trim();
     const h = parseInt((harga[i] || "0").replace(/\D/g, ""), 10) || 0;
     if (!w || h <= 0) continue; // lewati baris belum lengkap
-    const f = files[i];
-    let gambar: string | null = (existing[i] || "") || null; // pertahankan foto lama kalau tak diganti
-    if (f instanceof File && f.size > 0) {
-      if (!storageConfigured) throw new Error("Supabase Storage belum dikonfigurasi (cek .env).");
-      gambar = await uploadFile(f, "products");
-    }
-    out.push({ warna: w, ukuran: (ukuran[i] || "").trim() || null, harga: h, stok: parseInt((stok[i] || "0").replace(/\D/g, ""), 10) || 0, gambar, urutan: i });
+    let fotos: string[] = [];
+    try { fotos = (JSON.parse(fotosRaw[i] || "[]") as unknown[]).filter((u): u is string => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 20); } catch { /* abaikan */ }
+    out.push({ warna: w, ukuran: (ukuran[i] || "").trim() || null, harga: h, stok: parseInt((stok[i] || "0").replace(/\D/g, ""), 10) || 0, gambar: fotos[0] ?? null, fotos, urutan: i });
   }
   return out;
+}
+
+/** Dashboard PO: upload 1 foto varian (sudah dikompres di browser) → URL. Satu-satu supaya tak kena batas 4,5 MB. */
+export async function uploadFotoPreorder(fd: FormData): Promise<{ url?: string; error?: string }> {
+  requireSection("pesanan");
+  const f = fd.get("file");
+  if (!(f instanceof File) || !f.size) return { error: "Foto kosong." };
+  if (!f.type.startsWith("image/") || f.size > 4_300_000) return { error: "Foto tidak valid atau lebih dari 4 MB." };
+  if (!storageConfigured) return { error: "Storage belum dikonfigurasi." };
+  try {
+    return { url: await uploadFile(f, "products") };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Upload gagal." };
+  }
 }
 
 

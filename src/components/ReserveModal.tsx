@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { rupiah } from "@/lib/format";
 
-type Variant = { id: string; warna: string; ukuran: string | null; harga: number; stok: number };
+type Variant = { id: string; warna: string; ukuran: string | null; harga: number; stok: number; fotos?: string[] };
 const uniq = (xs: string[]) => [...new Set(xs)];
 
 // Tombol Reserve Now di detail PO → buka modal pilih varian + plan (DP / Lunas),
@@ -22,6 +22,12 @@ export default function ReserveModal({ productId, harga, dpBenefits, lunasBenefi
   const [err, setErr] = useState("");
   const [chartOpen, setChartOpen] = useState(false);
   const warnaList = uniq(variants.map((v) => v.warna));
+  // pilih warna → galeri (PreorderGallery) ganti ke slide foto varian itu; kosong = foto produk
+  useEffect(() => {
+    if (!warna) return;
+    const fotos = variants.find((v) => v.warna === warna && v.fotos?.length)?.fotos ?? [];
+    window.dispatchEvent(new CustomEvent("po-varian-foto", { detail: fotos }));
+  }, [warna, variants]);
   const hasUkuran = variants.some((v) => v.ukuran);
   // Ukuran yang tersedia utk warna terpilih (sebelum warna dipilih: semua).
   const ukuranList = uniq(variants.filter((v) => !warna || v.warna === warna).map((v) => v.ukuran ?? "")).filter(Boolean);

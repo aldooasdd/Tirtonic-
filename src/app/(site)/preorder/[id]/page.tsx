@@ -9,19 +9,21 @@ import { rupiah } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function PreorderDetail({ params }: { params: { id: string } }) {
-  const p = await safeQuery(() => prisma.preorderProduct.findUnique({ where: { id: params.id }, select: { id: true, nama: true, harga: true, gambar: true, deskripsi: true, estimasi: true, isiBox: true, lunasBenefits: true, dpMin: true, varianLabel: true, sizeChart: true, isActive: true, variants: { orderBy: { urutan: "asc" }, select: { id: true, warna: true, ukuran: true, harga: true, stok: true } } } }), null);
+  const p = await safeQuery(() => prisma.preorderProduct.findUnique({ where: { id: params.id }, select: { id: true, nama: true, harga: true, gambar: true, deskripsi: true, estimasi: true, isiBox: true, lunasBenefits: true, dpMin: true, varianLabel: true, sizeChart: true, isActive: true, variants: { orderBy: { urutan: "asc" }, select: { id: true, warna: true, ukuran: true, harga: true, stok: true, gambar: true, fotos: true } } } }), null);
   if (!p || !p.isActive) notFound();
 
   const dpBenefits = ["Slot reservasi aman", "Sisa dibayar setelah produk tiba"];
   const lunasBenefits = p.lunasBenefits.length ? p.lunasBenefits : ["Slot reservasi aman", "Tanpa sisa tagihan", "Prioritas pengiriman", "Gratis pasang senar", "Gratis overgrip & dampener"];
-  const variantData = p.variants.map((v) => ({ id: v.id, warna: v.warna, ukuran: v.ukuran ?? null, harga: v.harga, stok: v.stok }));
+  const variantData = p.variants.map((v) => ({ id: v.id, warna: v.warna, ukuran: v.ukuran ?? null, harga: v.harga, stok: v.stok, fotos: v.fotos.length ? v.fotos : v.gambar ? [v.gambar] : [] }));
+  // tanpa foto produk → galeri pakai foto varian pertama yang punya foto
+  const galeri = p.gambar.length ? p.gambar : variantData.find((v) => v.fotos.length)?.fotos ?? [];
 
   return (
     <div className="mx-auto max-w-site px-4 py-8 lg:px-6">
       <Link href="/preorder" className="text-sm text-gray-500 hover:text-primary">← Semua pre-order</Link>
       <div className="mt-4 grid gap-8 lg:grid-cols-2">
         {/* Galeri (slide) */}
-        <PreorderGallery images={p.gambar} alt={p.nama} />
+        <PreorderGallery images={galeri} alt={p.nama} />
 
         {/* Info + checkout */}
         <div>
