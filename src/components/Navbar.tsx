@@ -14,6 +14,7 @@ const MENU = [
   { href: "/shop", label: "Shop" },
   { href: "/preorder", label: "Exclusive Launch" },
   { href: "/event", label: "Event" },
+  { href: "/articles", label: "Article" },
   { href: "/career", label: "Career" },
   { href: "/contact", label: "Contact" },
 ];
