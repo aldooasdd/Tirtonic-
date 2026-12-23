@@ -8,6 +8,20 @@ import { b1g1Options } from "@/lib/b1g1-db";
 import { compareItems } from "@/lib/compare";
 import ProductLab from "@/components/compare/ProductLab";
 import { mirip } from "@/lib/compare-shared";
+import Link from "next/link";
+import { unstable_cache } from "next/cache";
+import { norm, skor } from "@/lib/artikel-produk";
+import { teksPolos } from "@/lib/artikel-blok";
+import { articleHref } from "@/lib/article-slug";
+
+// Teks semua artikel (ternormalisasi) untuk "Artikel terkait" — cache 1 jam.
+const teksArtikel = unstable_cache(
+  async () =>
+    (await prisma.article.findMany({ orderBy: { tanggal: "desc" }, select: { id: true, slug: true, judul: true, gambar: true, excerpt: true, konten: true } }))
+      .map(({ konten, excerpt, ...a }) => ({ ...a, teks: norm(`${a.judul}\n${excerpt ?? ""}\n${teksPolos(konten)}`) })),
+  ["teks-artikel"],
+  { revalidate: 3600 },
+);
 
 // ISR: halaman produk di-cache 5 menit → DB cuma dibaca sekali per 5 menit (hemat egress),
 // bukan tiap kunjungan/crawler. Stok/harga telat maks 5 menit — oke buat toko.
@@ -35,6 +49,9 @@ export default async function ProductPage({ params }: { params: { id: string } }
       }),
     []
   );
+
+  // artikel yang membahas produk ini (merek + model disebut) → link "Baca review"
+  const artikel = (await safeQuery(teksArtikel, [])).filter((a) => skor(a.teks, p) > 0).slice(0, 3);
 
   const b1g1Others = await b1g1Options(); // pilihan pasangan Buy 1 Get 1
   const lab = (await compareItems({ productId: p.id })).sort((a, b) => a.varian.localeCompare(b.varian, "id", { numeric: true }));
@@ -76,6 +93,30 @@ export default async function ProductPage({ params }: { params: { id: string } }
       />
 
       {lab.length > 0 && <ProductLab items={lab} serupa={serupa} />}
+
+      {artikel.length > 0 && (
+        <section className="mx-auto max-w-[1200px] border-t px-4 py-10">
+          <h2 className="text-xl font-semibold text-gray-900">Artikel terkait</h2>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-3">
+            {artikel.map((a) => (
+              <li key={a.id}>
+                <Link href={articleHref(a)} className="group flex gap-3">
+                  <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                    {a.gambar && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img loading="lazy" decoding="async" src={a.gambar} alt={a.judul} className="h-full w-full object-cover" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="line-clamp-3 text-sm font-medium leading-snug text-gray-900 transition-colors group-hover:text-primary">{a.judul}</p>
+                    <p className="mt-1 text-xs text-primary">Baca review →</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mx-auto max-w-[1200px] border-t px-4 py-12">

@@ -434,6 +434,8 @@ function revalidateArticles(id?: string) {
   revalidatePath("/articles");
   revalidatePath("/dashboard");
   if (id) revalidatePath(`/articles/${id}`);
+  revalidatePath("/articles/[id]", "page"); // URL artikel pakai slug → segarkan semua halaman artikel
+  revalidatePath("/product/[id]", "page"); // "Artikel terkait" di halaman produk
 }
 
 function parseArticle(formData: FormData) {
@@ -447,6 +449,9 @@ function parseArticle(formData: FormData) {
     penulis: ((formData.get("penulis") as string) || "").trim() || "admin",
     excerpt: ((formData.get("excerpt") as string) || "").trim() || null,
     gambarKet: ((formData.get("gambarKet") as string) || "").trim().slice(0, 200) || null,
+    seoJudul: ((formData.get("seoJudul") as string) || "").replace(/\s+/g, " ").trim().slice(0, 120) || null,
+    seoDesk: ((formData.get("seoDesk") as string) || "").replace(/\s+/g, " ").trim().slice(0, 300) || null,
+    faq: ((formData.get("faq") as string) || "").trim().slice(0, 10000) || null,
     tanggal: tglRaw ? new Date(tglRaw) : new Date(),
   };
 }
@@ -503,10 +508,17 @@ export async function updateArticle(id: string, formData: FormData) {
   if (!data.judul || !data.konten) throw new Error("Judul dan konten wajib diisi.");
   const uploaded = await uploadOneImage(formData, "articles");
   const existing = ((formData.get("existingGambar") as string) || "") || null;
-  // Slug tetap stabil (jaga SEO/link lama); hanya diisi kalau artikel belum punya.
-  const cur = await prisma.article.findUnique({ where: { id }, select: { slug: true } });
-  const slug = cur?.slug ?? (await uniqueArticleSlug(data.judul, id));
-  await prisma.article.update({ where: { id }, data: { ...data, slug, gambar: uploaded ?? existing } });
+  // Slug stabil (jaga SEO/link lama) kecuali diganti manual di panel SEO → slug lama disimpan untuk redirect 301.
+  const cur = await prisma.article.findUnique({ where: { id }, select: { slug: true, slugLama: true } });
+  const minta = slugify(((formData.get("slug") as string) || "").trim());
+  let slug = cur?.slug ?? (await uniqueArticleSlug(data.judul, id));
+  let slugLama = cur?.slugLama ?? [];
+  if (minta && minta !== slug) {
+    const baru = await uniqueArticleSlug(minta, id);
+    slugLama = [...new Set([...slugLama, slug])].filter((x) => x !== baru);
+    slug = baru;
+  }
+  await prisma.article.update({ where: { id }, data: { ...data, slug, slugLama, diubah: new Date(), gambar: uploaded ?? existing } });
   revalidateArticles(id);
   redirect("/dashboard");
 }

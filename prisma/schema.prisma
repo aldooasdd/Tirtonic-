@@ -265,6 +265,11 @@ model Article {
   excerpt   String?
   konten    String // mini-markdown + blok: "![ket](url)" foto, "[[produk:id,id]]" carousel produk
   views     Int      @default(0) // sidebar "Paling banyak dibaca"
+  seoJudul  String? // judul di Google (≤60 huruf); kosong → judul artikel
+  seoDesk   String? // meta description (≤155 huruf); kosong → ringkasan/awal artikel
+  faq       String? // "Pertanyaan?\nJawaban" dipisah baris kosong → seksi FAQ + schema FAQPage
+  slugLama  String[] @default([]) // slug sebelum diganti → 301 ke slug baru
+  diubah    DateTime? // terakhir disimpan (dateModified, sitemap)
   createdAt DateTime @default(now())
 }
 

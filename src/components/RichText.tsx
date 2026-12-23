@@ -1,19 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RE_FOTO, RE_PRODUK, ketAman } from "@/lib/artikel-blok";
+import { RE_FOTO, RE_PRODUK, ketAman, altAman } from "@/lib/artikel-blok";
 import { kompresGambar } from "@/components/FileKompres";
 import { uploadFotoArtikel, cariProdukArtikel } from "@/app/dashboard/actions";
 
 // Editor WYSIWYG artikel: tebal/miring/paragraf/ukuran font + sisip FOTO dan CAROUSEL PRODUK di tengah artikel.
 // Disimpan ke hidden input (name) dalam format mini-markdown (**tebal**, *miring*, ## / ###,
-// baris "![ket](url)" = foto, baris "[[produk:id,id]]" = carousel) → dirender halaman artikel.
+// baris "![ket](url "alt")" = foto, baris "[[produk:id,id]]" = carousel, [teks](url) = link) → dirender halaman artikel.
 // ponytail: execCommand deprecated tapi zero-dep & jalan di semua browser.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const fotoHtml = (src: string, ket: string) =>
-  `<figure data-blok="foto" data-src="${esc(src)}" contenteditable="false" class="rt-blok"><img src="${esc(src)}" alt=""><figcaption contenteditable="true" data-ph="Tulis keterangan foto…">${esc(ket)}</figcaption><button type="button" data-hapus title="Hapus foto">×</button></figure>`;
+const fotoHtml = (src: string, ket: string, alt = "") =>
+  `<figure data-blok="foto" data-src="${esc(src)}" contenteditable="false" class="rt-blok"><img src="${esc(src)}" alt=""><figcaption contenteditable="true" data-ph="Tulis keterangan foto…">${esc(ket)}</figcaption><small data-alt contenteditable="true" data-ph="Alt teks untuk Google, mis. Yonex Backpack hitam tampak depan">${esc(alt)}</small><button type="button" data-hapus title="Hapus foto">×</button></figure>`;
+
+/** URL link yang boleh: http(s) atau path internal; link redirect Google Docs dibuka ke tujuan aslinya. */
+function urlAman(href: string | null): string | null {
+  if (!href) return null;
+  try {
+    const u = new URL(href, "https://tirtonic.com");
+    if (/(^|\.)google\.com$/.test(u.hostname) && u.pathname === "/url" && u.searchParams.get("q")) return urlAman(u.searchParams.get("q"));
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if (/^(www\.)?tirtonic\.com$/.test(u.hostname)) return u.pathname + u.search + u.hash; // internal → path
+    return u.href.replace(/[()\s]/g, encodeURIComponent);
+  } catch {
+    return null;
+  }
+}
 
 const namaProduk = new Map<string, string>(); // id → nama, hanya untuk label di editor
 const produkHtml = (ids: string[], nama: string[] = ids.map((id) => namaProduk.get(id)).filter((n): n is string => !!n)) =>
@@ -22,10 +36,12 @@ const produkHtml = (ids: string[], nama: string[] = ids.map((id) => namaProduk.g
 // mini-markdown → HTML (isi awal editor saat edit artikel).
 function mdToHtml(md: string) {
   const inlineHtml = (s: string) =>
-    esc(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\n]+)\*/g, "<i>$1</i>");
+    esc(s)
+      .replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, '<a href="$2">$1</a>')
+      .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\n]+)\*/g, "<i>$1</i>");
   return md.split("\n").map((line) => {
     const f = RE_FOTO.exec(line.trim()), p = RE_PRODUK.exec(line.trim());
-    if (f) return fotoHtml(f[2], f[1]);
+    if (f) return fotoHtml(f[2], f[1], f[3] ?? "");
     if (p) return produkHtml(p[1].split(",").map((x) => x.trim()).filter(Boolean));
     const h = /^(#{2,3})\s+(.*)$/.exec(line);
     if (h) return `<${h[1] === "##" ? "h2" : "h3"}>${inlineHtml(h[2])}</${h[1] === "##" ? "h2" : "h3"}>`;
@@ -37,12 +53,16 @@ function mdToHtml(md: string) {
 function nodeToMd(n: Node): string {
   if (n.nodeType === Node.TEXT_NODE) return n.nodeValue ?? "";
   const el = n as HTMLElement;
-  if (el.dataset?.blok === "foto") return `\n![${ketAman(el.querySelector("figcaption")?.textContent ?? "")}](${el.dataset.src})\n`;
+  if (el.dataset?.blok === "foto") {
+    const alt = altAman(el.querySelector("[data-alt]")?.textContent ?? "");
+    return `\n![${ketAman(el.querySelector("figcaption")?.textContent ?? "")}](${el.dataset.src}${alt ? ` "${alt}"` : ""})\n`;
+  }
   if (el.dataset?.blok === "produk") return `\n[[produk:${el.dataset.ids}]]\n`;
   const tag = el.tagName.toLowerCase();
   if (tag === "br") return "\n";
   let inner = "";
   el.childNodes.forEach((c) => { inner += nodeToMd(c); });
+  if (tag === "a") { const u = urlAman(el.getAttribute("href")); return u && inner.trim() ? `[${inner.replace(/[[\]*]/g, "")}](${u})` : inner; }
   if (tag === "b" || tag === "strong") return `**${inner}**`;
   if (tag === "i" || tag === "em") return `*${inner}*`;
   if (tag === "h1" || tag === "h2") return `\n## ${inner}`; // ukuran besar
@@ -79,6 +99,7 @@ export function htmlKeMd(html: string): string {
     const tebal = (tag === "b" || tag === "strong") ? !tipis : tebalGaya;
     const miring = tag === "i" || tag === "em" || /font-style:\s*italic/i.test(st);
     const bungkus = (t: string, m: string) => t.split("\n").map((l) => (l.trim() ? `${m}${l.trim()}${m}` : l)).join("\n");
+    if (tag === "a") { const u = urlAman(el.getAttribute("href")); return u && inner.trim() ? `[${inner.replace(/[[\]*]/g, "").trim()}](${u})` : inner; }
     if (/^h[12]$/.test(tag)) return `\n## ${inner.replace(/\*/g, "").trim()}\n`;
     if (/^h[3-6]$/.test(tag)) return `\n### ${inner.replace(/\*/g, "").trim()}\n`;
     if (["p", "div", "li", "tr", "blockquote", "section", "article"].includes(tag)) return `\n${inner}\n`;
@@ -176,6 +197,20 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
     document.execCommand(c);
     sync();
   }
+  function link() {
+    const sel = window.getSelection();
+    const di = (sel?.anchorNode instanceof HTMLElement ? sel.anchorNode : sel?.anchorNode?.parentElement)?.closest("a");
+    if (!sel || (sel.isCollapsed && !di)) { alert("Pilih (blok) teks yang mau dijadikan link dulu."); return; }
+    const u = prompt("URL link (mis. /product/yonex-backpack atau https://…). Kosongkan untuk hapus link:", di?.getAttribute("href") ?? "");
+    if (u === null) return;
+    edRef.current?.focus();
+    if (di && sel.isCollapsed) { const r = document.createRange(); r.selectNodeContents(di); sel.removeAllRanges(); sel.addRange(r); }
+    const aman = urlAman(u.trim());
+    if (!u.trim()) document.execCommand("unlink");
+    else if (aman) document.execCommand("createLink", false, aman);
+    else alert("URL tidak valid. Pakai https://… atau /halaman.");
+    sync();
+  }
   function block(tag: string) {
     edRef.current?.focus();
     document.execCommand("formatBlock", false, tag); // <h2>=besar, <h3>=sedang, <div>=normal
@@ -226,6 +261,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
         <button type="button" onClick={() => cmd("bold")} className={`${btn} font-extrabold`} title="Tebal">B</button>
         <button type="button" onClick={() => cmd("italic")} className={`${btn} italic`} title="Miring">I</button>
         <button type="button" onClick={() => cmd("insertParagraph")} className={btn} title="Paragraf baru">¶</button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={link} className={`${btn} underline`} title="Jadikan link (pilih teks dulu)">Link</button>
         <span className="mx-1 w-px self-stretch bg-gray-200" />
         <button type="button" onClick={() => block("<h2>")} className={`${btn} font-extrabold`} title="Font besar">A+</button>
         <button type="button" onClick={() => block("<h3>")} className={`${btn} font-bold`} title="Font sedang">A</button>
@@ -268,15 +304,18 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
         </div>
       )}
 
-      <style>{`.rt-editor h2{font-size:1.5rem;font-weight:800;line-height:1.3;margin:.5rem 0}.rt-editor h3{font-size:1.2rem;font-weight:700;line-height:1.3;margin:.4rem 0}
+      <style dangerouslySetInnerHTML={{ __html: `.rt-editor h2{font-size:1.5rem;font-weight:800;line-height:1.3;margin:.5rem 0}.rt-editor h3{font-size:1.2rem;font-weight:700;line-height:1.3;margin:.4rem 0}
 .rt-blok{position:relative;margin:.75rem 0;white-space:normal}
 .rt-blok img{display:block;width:100%;max-width:420px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:#f3f4f6}
 .rt-blok figcaption{margin-top:4px;max-width:420px;font-size:12px;color:#6b7280;outline:none;border-bottom:1px dashed #d1d5db}
-.rt-blok figcaption:empty:before{content:attr(data-ph);color:#9ca3af}
+.rt-blok figcaption:empty:before,.rt-blok [data-alt]:empty:before{content:attr(data-ph);color:#9ca3af}
+.rt-blok [data-alt]{display:block;margin-top:4px;max-width:420px;font-size:11px;color:#6b7280;outline:none;border-bottom:1px dashed #e5e7eb}
+.rt-blok [data-alt]:before{content:"Alt: ";color:#9ca3af}
+.rt-editor a{color:#146b52;text-decoration:underline}
 .rt-produk{display:flex;flex-direction:column;gap:2px;max-width:420px;border:1px dashed #146b52;border-radius:10px;padding:10px 32px 10px 12px;background:#f0f7f4;font-size:12px;color:#146b52}
 .rt-produk span{color:#4b5563}
 .rt-blok [data-hapus]{position:absolute;top:6px;left:388px;width:24px;height:24px;border-radius:999px;background:#fff;border:1px solid #e5e7eb;font-size:14px;line-height:1;color:#374151}
-.rt-produk [data-hapus]{left:auto;right:6px}`}</style>
+.rt-produk [data-hapus]{left:auto;right:6px}` }} />
       <div
         ref={edRef}
         contentEditable
@@ -295,7 +334,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
           simpanKursor();
           sync();
         }}
-        onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).closest?.("figcaption")) e.preventDefault(); }}
+        onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).closest?.("figcaption,[data-alt]")) e.preventDefault(); }}
         onClick={(e) => {
           const h = (e.target as HTMLElement).closest("[data-hapus]");
           if (h) { h.closest(".rt-blok")?.remove(); sync(); }
