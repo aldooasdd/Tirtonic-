@@ -55,7 +55,8 @@ export function readGa() {
   }
 }
 
-// Cookie Meta Pixel (_fbp, _fbc) + IP & user agent pembeli → dicocokkan Meta saat event Purchase server (CAPI).
+// Cookie Meta Pixel (_fbp, _fbc) + OpenAI Ads Pixel (__oppref klik iklan ChatGPT, __obref browser) + IP & user agent pembeli
+// → dicocokkan Meta (CAPI web) dan OpenAI (Conversions API dari Tirtonichub) saat Purchase.
 export function readMeta() {
   try {
     const c = cookies();
@@ -63,6 +64,8 @@ export function readMeta() {
     return {
       fbp: c.get("_fbp")?.value ?? null,
       fbc: c.get("_fbc")?.value ?? null,
+      oppref: c.get("__oppref")?.value ?? null,
+      obref: c.get("__obref")?.value ?? null,
       ip: h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || null,
       ua: h.get("user-agent"),
     };
