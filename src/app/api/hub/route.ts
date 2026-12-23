@@ -8,6 +8,12 @@ import { normalizePhone } from "@/lib/string-finder/phone";
 import { tarikan } from "@/lib/string-finder/tarikan";
 import { detectKategori } from "@/lib/tokopedia";
 import { formProduk, simpanProduk, uploadFoto, type SimpanProduk } from "@/lib/hub-produk";
+
+// metaAtribusi (diset saat checkout) → data atribusi OpenAI Ads untuk Conversions API di Tirtonichub.
+const oai = (m: unknown) => {
+  const a = (m ?? {}) as { oppref?: string | null; obref?: string | null; ip?: string | null; ua?: string | null };
+  return { oppref: a.oppref ?? null, obref: a.obref ?? null, ip: a.ip ?? null, ua: a.ua ?? null };
+};
 import { fotoBeda, grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
 import { uploadFromUrl } from "@/lib/storage";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
@@ -69,7 +75,7 @@ export async function GET(req: NextRequest) {
           total: o.total,
           ongkir: o.ongkir,
           paidAt: o.paidAt,
-          ga: { clientId: o.gaClientId, sessionId: o.gaSessionId, gclid: o.gclid, email: o.email || null }, // Tirtonichub: GA4 MP + upload konversi Google Ads
+          ga: { clientId: o.gaClientId, sessionId: o.gaSessionId, gclid: o.gclid, email: o.email || null, ...oai(o.metaAtribusi) }, // Tirtonichub: GA4 MP + upload konversi Google Ads + OpenAI Ads
           items: o.items.map((i) => ({ id: i.productId, name: i.varian ? `${i.nama} - ${i.varian}` : i.nama, qty: i.qty, price: i.harga, image: i.gambar })),
           createdAt: o.createdAt,
           updatedAt: o.updatedAt,
