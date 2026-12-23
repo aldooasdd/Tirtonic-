@@ -7,6 +7,7 @@ type Fbq = ((...a: unknown[]) => void) & { queue?: unknown[]; callMethod?: (...a
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void; fbq?: Fbq; _fbq?: Fbq };
 
 export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1144864875001698"; // Meta Pixel "Tirtonic Web"
+export const OAI_PIXEL_ID = process.env.NEXT_PUBLIC_OAI_PIXEL_ID || "Jumn32ndUPxTg7fyQ8MDpT"; // OpenAI Ads "Tirtonic Web – OpenAI Pixel"
 
 /** Meta Pixel (script di src/components/GoogleTag.tsx). Stub antrean seperti kode dasar Meta: event sebelum fbevents.js termuat ikut terkirim. */
 export function fbq(...a: unknown[]) {
@@ -25,6 +26,30 @@ export function fbq(...a: unknown[]) {
   w.fbq(...a);
 }
 
+type Oaiq = ((...a: unknown[]) => void) & { q?: unknown[] };
+
+/** OpenAI Ads Measurement Pixel (script di src/components/GoogleTag.tsx). Stub antrean `q.q` sesuai snippet resmi; init paling depan. */
+export function oaiq(...a: unknown[]) {
+  if (typeof window === "undefined") return;
+  const w = window as Window & { oaiq?: Oaiq };
+  if (!w.oaiq) {
+    const q: Oaiq = function () {
+      // eslint-disable-next-line prefer-rest-params
+      q.q!.push(arguments);
+    };
+    q.q = [];
+    w.oaiq = q;
+    q("init", { pixelId: OAI_PIXEL_ID });
+  }
+  w.oaiq(...a);
+}
+
+// ponytail: amount = minor unit ISO 4217 (IDR = 2 desimal → ×100). Docs OpenAI belum tegas soal IDR; cek nilai di Event Stream, kalau 100× kebesaran hapus ×100.
+const oaiAmount = (rp: number) => Math.round(rp * 100);
+
+// GA4 → event standar OpenAI Ads. order_created pakai event_id = invoice (dedup dengan Conversions API server).
+const OAI: Record<string, string> = { view_item: "contents_viewed", add_to_cart: "items_added", begin_checkout: "checkout_started", purchase: "order_created" };
+
 // GA4 → event standar Meta. Purchase pakai eventID = invoice (dedup dengan Conversions API server).
 const META: Record<string, string> = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", purchase: "Purchase", generate_lead: "Contact" };
 
@@ -38,9 +63,20 @@ export function track(event: string, params: Record<string, unknown> = {}) {
   w.gtag("event", event, params);
 
   const m = META[event];
-  if (!m || /^\/(dashboard|stringer)/.test(location.pathname)) return;
+  const o = OAI[event];
+  if ((!m && !o) || /^\/(dashboard|stringer)/.test(location.pathname)) return;
   const items = (params.items as GaItem[] | undefined) ?? [];
   const value = typeof params.value === "number" ? params.value - (Number(params.shipping) || 0) : undefined; // tanpa ongkir, sama dengan server
+  if (o) {
+    const data = {
+      type: "contents",
+      ...(value !== undefined ? { amount: oaiAmount(value), currency: "IDR" } : {}),
+      contents: items.map((i) => ({ id: i.meta_id ?? i.item_id, name: i.item_name, content_type: "product", quantity: i.quantity, amount: oaiAmount(i.price), currency: "IDR" })),
+    };
+    if (params.transaction_id) oaiq("measure", o, data, { event_id: String(params.transaction_id) });
+    else oaiq("measure", o, data);
+  }
+  if (!m) return;
   const data = items.length
     ? { currency: "IDR", value, content_type: params.meta_type === "product_group" ? "product_group" : "product", content_ids: items.map((i) => i.meta_id ?? i.item_id), contents: items.map((i) => ({ id: i.meta_id ?? i.item_id, quantity: i.quantity, item_price: i.price })), num_items: items.reduce((n, i) => n + i.quantity, 0) }
     : {};
