@@ -25,13 +25,22 @@ const LABEL: Record<string, string> = {
   antri: "Antri", dikerjakan: "Dikerjakan", selesai: "Selesai", batal: "Batal",
 };
 
-// Daftar stringer. Tambah/hapus nama = edit baris ini.
-const STRINGERS = [
-  "Yopi", "Indy", "Edo", "Delfia", "Aldi",
-  "Mutia", "Mawa", "Gifari", "Afi", "Lala",
-  "Irvan", "Rahma", "N Taufiq", "Taufiq", "Jose",
-  "Arista",
-];
+// Daftar stringer dari Tirtonichub: karyawan aktif role SALES kecuali Order Specialist (cache 10 mnt).
+// Hub tidak bisa dihubungi → daftar cadangan di bawah.
+type Stringer = { nama: string; cabang: string | null };
+const CADANGAN: Stringer[] = ["Aldi", "Arista", "Dila", "Edo", "Irvan", "Jose", "Kiki", "Lala", "Mutia", "Rahma", "Salmaa", "Tamao", "Taufiq", "Yopi"].map((nama) => ({ nama, cabang: null }));
+async function getStringers(): Promise<Stringer[]> {
+  const raw = process.env.TIRTONICHUB_POINTS_URL, key = process.env.POINTS_API_SECRET;
+  if (!raw || !key) return CADANGAN;
+  try {
+    const r = await fetch(`${new URL(raw).origin}/api/web/stringer`, { headers: { "x-points-secret": key }, next: { revalidate: 600 }, signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return CADANGAN;
+    const { stringer } = (await r.json()) as { stringer: Stringer[] };
+    return stringer?.length ? stringer : CADANGAN;
+  } catch {
+    return CADANGAN;
+  }
+}
 
 // Metode pemilihan senar (3 sumber): String Finder (kuesioner) / Hybrid / Full Bed.
 // condition "manual" = jalur non-rekomendasi; hybrid dikenali dari chosenString "(main)/(cross)".
@@ -59,7 +68,7 @@ function getOrders(branchId: string | null) {
 }
 
 // Satu baris pesanan (dipakai di card cabang & card selesai).
-function OrderCard({ o }: { o: OrderRow }) {
+function OrderCard({ o, stringers }: { o: OrderRow; stringers: Stringer[] }) {
   const wa = displayPhone(o.phone);
   return (
     <div className={`rounded-2xl border bg-white p-4 shadow-sm ${o.status === "antri" ? "border-amber-200" : "border-gray-200"}`}>
@@ -91,7 +100,11 @@ function OrderCard({ o }: { o: OrderRow }) {
             <form action={startStringing.bind(null, o.id)} className="flex items-center gap-1.5">
               <select name="stringer" required defaultValue="" className="w-32 rounded-full border border-gray-300 px-3 py-1.5 text-xs focus:border-primary focus:outline-none">
                 <option value="" disabled>Pilih stringer</option>
-                {STRINGERS.map((s) => <option key={s} value={s}>{s}</option>)}
+                {Array.from(new Set(stringers.map((x) => x.cabang ?? "Lainnya"))).map((cab) => (
+                  <optgroup key={cab} label={cab}>
+                    {stringers.filter((x) => (x.cabang ?? "Lainnya") === cab).map((x) => <option key={x.nama} value={x.nama}>{x.nama}</option>)}
+                  </optgroup>
+                ))}
               </select>
               <SubmitButton className="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">Mulai kerjakan</SubmitButton>
             </form>
@@ -117,9 +130,10 @@ export default async function StringingQueuePage() {
 
   // Stringer per cabang → cuma lihat cabangnya. Bos/admin (branchId null) → semua.
   const branchId = sessionBranchId();
-  const [branches, orders] = await Promise.all([
+  const [branches, orders, stringers] = await Promise.all([
     safeQuery(() => prisma.sfBranch.findMany({ where: { isActive: true, slug: { not: "tirtonic" }, ...(branchId ? { id: branchId } : {}) }, orderBy: { name: "asc" }, select: { id: true, name: true } }), []),
     safeQuery(() => getOrders(branchId), [] as OrderRow[]),
+    getStringers(),
   ]);
 
   const isGeneric = (o: OrderRow) => !o.branchId || !branches.some((b) => b.id === o.branchId);
@@ -161,7 +175,7 @@ export default async function StringingQueuePage() {
           <div className="mt-3 space-y-3">
             {unassigned.map((o) => (
               <div key={o.id} className="space-y-2">
-                <OrderCard o={o} />
+                <OrderCard o={o} stringers={stringers} />
                 <form action={assignStringingBranch.bind(null, o.id)} className="flex flex-wrap items-center gap-2">
                   {branchId ? (
                     <SubmitButton className="rounded-full bg-amber-600 px-4 py-1.5 text-xs font-bold text-white hover:opacity-90">Masukkan ke {branches[0]?.name ?? "cabang ini"}</SubmitButton>
@@ -197,7 +211,7 @@ export default async function StringingQueuePage() {
                 </div>
               </div>
               <div className="mt-3 space-y-3">
-                {list.length ? list.map((o) => <OrderCard key={o.id} o={o} />) : (
+                {list.length ? list.map((o) => <OrderCard key={o.id} o={o} stringers={stringers} />) : (
                   <p className="py-6 text-center text-sm text-gray-400">Tidak ada antrian aktif.</p>
                 )}
               </div>
