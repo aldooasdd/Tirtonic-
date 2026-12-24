@@ -53,7 +53,7 @@ const Info = ({ icon, label, value }: { icon: string; label: string; value: stri
 );
 
 
-export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan }: { p: P; b1g1Others?: B1G1Option[]; lab?: { id: string; kategori: string; varian: string }[]; lawan?: string }) {
+export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan, preorder }: { p: P; b1g1Others?: B1G1Option[]; lab?: { id: string; kategori: string; varian: string }[]; lawan?: string; preorder?: { id: string; estimasi: string | null } }) {
   const variants = p.variants || [];
   const hasVar = variants.length > 0;
   const hasSizeAxis = variants.some((v) => v.ukuran !== "");
@@ -260,8 +260,8 @@ export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan }: {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/shop?type=${encodeURIComponent(p.kategori)}`} className="rounded-full border border-gray-200 px-3.5 py-1 text-xs text-gray-700 hover:border-gray-400">{p.kategori}</Link>
-            <span className={`rounded-full px-3 py-1 text-xs font-[600] ${badgeSold ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"}`}>
-              {badgeSold ? "Sold Out" : "Ready Stock"}
+            <span className={`rounded-full px-3 py-1 text-xs font-[600] ${preorder ? "bg-amber-50 text-amber-700" : badgeSold ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"}`}>
+              {preorder ? "Pre-Order" : badgeSold ? "Sold Out" : "Ready Stock"}
             </span>
           </div>
           <h1 className="mt-3 text-2xl font-[600] leading-tight tracking-tight text-gray-900 sm:text-3xl">{p.nama}</h1>
@@ -365,8 +365,17 @@ export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan }: {
               onClose={() => setB1Open(false)} // tutup = tetap di halaman (barang sudah masuk keranjang)
             />
           )}
+          {preorder && (
+            <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Produk ini sedang <b>Pre-Order</b>{preorder.estimasi ? ` · ${preorder.estimasi}` : ""}. Pesan dengan DP di halaman pre-order; setelah kuota PO habis, produk dijual seperti biasa.
+            </p>
+          )}
           <div className="mt-6 flex gap-3">
-            {ready ? (
+            {preorder ? (
+              <Link href={`/preorder/${preorder.id}`} className="flex-1 rounded-full bg-neutral-950 py-3.5 text-center text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">
+                Pesan Pre-Order
+              </Link>
+            ) : ready ? (
               <>
                 <button onClick={buyNow} className="flex-1 rounded-full bg-neutral-950 py-3.5 text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">
                   Beli Sekarang

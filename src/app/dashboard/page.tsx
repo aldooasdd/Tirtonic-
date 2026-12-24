@@ -80,7 +80,7 @@ export default async function AdminDashboard() {
             <span className="text-xs font-normal text-gray-400 group-open:hidden">klik untuk buka</span>
           </summary>
           <div className="border-t p-5">
-            <ProductForm action={createProduct} />
+            <ProductForm action={createProduct} poList={poProducts.map((x) => ({ id: x.id, nama: x.nama, isActive: x.isActive }))} />
           </div>
         </details>
         )}

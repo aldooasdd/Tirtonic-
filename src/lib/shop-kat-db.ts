@@ -11,6 +11,7 @@ export const adaStok = {
     { variants: { some: { stok: { gt: 0 } } } },
     { variants: { none: {} }, stok: { gt: 0 } },
     { variants: { none: {} }, stok: null },
+    { preorder: { is: { isActive: true } } }, // status Pre-Order: tetap tampil walau stok toko 0
   ],
 };
 

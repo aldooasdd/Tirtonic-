@@ -85,7 +85,8 @@ function parseData(formData: FormData) {
     brand: ((formData.get("brand") as string) || "").trim() || null,
     deskripsi: ((formData.get("deskripsi") as string) || "").trim() || null,
     ukuran: formData.getAll("ukuran").map(String),
-    status: (formData.get("status") as string) === "SOLD" ? ("SOLD" as const) : ("READY" as const),
+    status: (formData.get("status") as string) === "SOLD" ? ("SOLD" as const) : ("READY" as const), // "PREORDER" → READY + preorderId
+    preorderId: (formData.get("status") as string) === "PREORDER" ? ((formData.get("preorderId") as string) || null) : null,
     stok: parseStok(formData.get("stok")), // non-varian: null = tak terbatas, angka = jumlah stok
     atribut: parseAtribut(formData),
   };

@@ -1,3 +1,4 @@
+import { poAktif } from "@/lib/po-produk";
 import "server-only";
 import { isB1G1, b1g1Free, b1g1OngkirQty } from "@/lib/b1g1";
 import { prisma } from "@/lib/prisma";
@@ -74,14 +75,15 @@ export async function resolveLines(items: CartLine[]): Promise<{ ok: true; lines
 
   const products = (await prisma.product.findMany({
     where: { id: { in: items.map((i) => i.productId) } },
-    include: { variants: true },
-  })) as unknown as ProductWithVariants[];
+    include: { variants: true, preorder: { select: { isActive: true, variants: { select: { stok: true } } } } },
+  })) as unknown as (ProductWithVariants & { preorder: { isActive: boolean; variants: { stok: number }[] } | null })[];
 
   const lines: ResolvedLine[] = [];
   for (const it of items) {
     const qty = Math.max(1, Math.floor(it.qty || 1));
     const p = products.find((x) => x.id === it.productId);
     if (!p) return { ok: false, error: "Ada produk yang sudah tidak tersedia." };
+    if (poAktif(p.preorder)) return { ok: false, error: `${p.nama} sedang Pre-Order — pesan lewat halaman pre-order.` };
 
     if (p.variants.length > 0) {
       if (!it.variantId) return { ok: false, error: `Pilih varian untuk ${p.nama}.` };

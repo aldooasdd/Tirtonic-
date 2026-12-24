@@ -13,6 +13,7 @@ import { unstable_cache } from "next/cache";
 import { norm, skor } from "@/lib/artikel-produk";
 import { teksPolos } from "@/lib/artikel-blok";
 import { articleHref } from "@/lib/article-slug";
+import { poAktifPerProduk } from "@/lib/po-produk";
 
 // Teks semua artikel (ternormalisasi) untuk "Artikel terkait" — cache 1 jam.
 const teksArtikel = unstable_cache(
@@ -53,6 +54,7 @@ export default async function ProductPage({ params }: { params: { id: string } }
   // artikel yang membahas produk ini (merek + model disebut) → link "Baca review"
   const artikel = (await safeQuery(teksArtikel, [])).filter((a) => skor(a.teks, p) > 0).slice(0, 3);
 
+  const po = await poAktifPerProduk(); // produk berstatus Pre-Order yang PO-nya masih jalan
   const b1g1Others = await b1g1Options(); // pilihan pasangan Buy 1 Get 1
   const lab = (await compareItems({ productId: p.id })).sort((a, b) => a.varian.localeCompare(b.varian, "id", { numeric: true }));
   // Produk serupa ala Extreme X-Compare: jarak skor per kriteria paling dekat, 1 item per produk.
@@ -89,6 +91,7 @@ export default async function ProductPage({ params }: { params: { id: string } }
         }}
         b1g1Others={b1g1Others}
         lab={lab.map((x) => ({ id: x.id, kategori: x.kategori, varian: x.varian }))}
+        preorder={po[p.id]}
         lawan={serupa[0]?.id} // produk serupa teratas ikut, jadi hasil compare langsung muncul
       />
 
@@ -128,7 +131,7 @@ export default async function ProductPage({ params }: { params: { id: string } }
             {related.map((r) => (
               <div key={r.id} className="snap-item w-[160px] shrink-0 sm:w-[220px]">
                 <ProductCard
-                  p={{ id: r.id, slug: r.slug, nama: r.nama, harga: r.harga, hargaDiskon: r.hargaDiskon, gambar: r.gambar, status: r.status, fromPrice: r._count.variants > 0, terjual: r.terjual }}
+                  p={{ id: r.id, slug: r.slug, nama: r.nama, harga: r.harga, hargaDiskon: r.hargaDiskon, gambar: r.gambar, status: r.status, fromPrice: r._count.variants > 0, terjual: r.terjual, po: !!po[r.id] }}
                 />
               </div>
             ))}

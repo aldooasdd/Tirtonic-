@@ -13,6 +13,7 @@ export type ProductCardData = {
   gambar: string[];
   status: "READY" | "SOLD";
   terjual?: number; // gabungan Shopee+Tokopedia+offline+web
+  po?: boolean; // produk sedang Pre-Order (PO tertaut masih aktif) → badge
   fromPrice?: boolean; // true → show "mulai Rp ..." (product has variants)
   varian?: { label: string; sold: boolean }[]; // chip varian di panel hover (grid shop)
   spek?: { berat?: string; balance?: string; head?: string; headIn?: string; pola?: string }; // spek singkat raket
@@ -31,6 +32,7 @@ const SPEK_IKON = {
 
 export default function ProductCard({ p, thinPrice = false, hoverExpand = false, badge }: { p: ProductCardData; thinPrice?: boolean; hoverExpand?: boolean; badge?: string }) {
   const href = productHref(p);
+  badge ??= p.po ? "Pre-Order" : undefined;
 
   return (
     <div

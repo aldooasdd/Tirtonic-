@@ -12,6 +12,7 @@ import { produkArtikel, tautkanProduk } from "@/lib/artikel-produk";
 import { productHref } from "@/lib/product-slug";
 import { KATS } from "@/lib/shop-kat";
 import { adaStok } from "@/lib/shop-kat-db";
+import { poAktifPerProduk } from "@/lib/po-produk";
 import { articleHref, articleIdFromParam } from "@/lib/article-slug";
 
 // Tata letak ala koran (Le Monde): kolom baca sempit, judul & isi serif, foto rasio tetap + keterangan kecil.
@@ -92,8 +93,9 @@ export default async function ArticleDetail({ params }: { params: { id: string }
     safeQuery(() => prisma.article.findMany({ where: { id: { not: a.id } }, orderBy: { tanggal: "desc" }, take: 60, select: { id: true, slug: true, judul: true, gambar: true, tanggal: true, tag: true } }), []),
   ]);
   const terkait = produkArtikel(`${a.judul}\n${a.excerpt ?? ""}\n${teksPolos(a.konten)}`, katalog.filter((p) => !idProduk.includes(p.id)));
+  const po = await poAktifPerProduk();
   const keKartu = (p: (typeof produk)[number]): ProductCardData => ({
-    id: p.id, slug: p.slug, nama: p.nama, harga: p.harga, hargaDiskon: p.hargaDiskon, gambar: p.gambar, status: p.status, fromPrice: p._count.variants > 0, terjual: p.terjual,
+    id: p.id, slug: p.slug, nama: p.nama, harga: p.harga, hargaDiskon: p.hargaDiskon, gambar: p.gambar, status: p.status, fromPrice: p._count.variants > 0, terjual: p.terjual, po: !!po[p.id],
   });
   const kartu = new Map<string, ProductCardData>(produk.map((p) => [p.id, keKartu(p)]));
 

@@ -33,6 +33,7 @@ type ProductInput = {
   gambar: string[];
   sizeChart?: string | null;
   status: "READY" | "SOLD";
+  preorderId?: string | null;
   stok?: number | null;
   atribut?: unknown; // koreksi filter shop {kunci: string[]}
   variants?: { warna: string; ukuran: string; harga: number; hargaDiskon?: number | null; stok: number; gambar: string | null }[];
@@ -50,11 +51,14 @@ function SaveBtn({ edit }: { edit: boolean }) {
 export default function ProductForm({
   action,
   product,
+  poList = [],
 }: {
   action: (fd: FormData) => void | Promise<void>;
   product?: ProductInput;
+  poList?: { id: string; nama: string; isActive: boolean }[];
 }) {
   const edit = Boolean(product);
+  const [statusPilih, setStatusPilih] = useState(product?.preorderId ? "PREORDER" : product?.status || "READY");
 
   // Controlled fields so the Tokopedia importer can fill them in.
   const [nama, setNama] = useState(product?.nama || "");
@@ -267,11 +271,22 @@ export default function ProductForm({
         <div className="flex flex-wrap gap-4">
           <div>
             <label className="label">Status Stok</label>
-            <select name="status" defaultValue={product?.status || "READY"} className="field w-40">
+            <select name="status" value={statusPilih} onChange={(e) => setStatusPilih(e.target.value)} className="field w-40">
               <option value="READY">Ready</option>
               <option value="SOLD">Sold</option>
+              <option value="PREORDER">Pre-Order</option>
             </select>
           </div>
+          {statusPilih === "PREORDER" && (
+            <div className="min-w-[240px] flex-1">
+              <label className="label">Produk pre-order</label>
+              <select name="preorderId" required defaultValue={product?.preorderId ?? ""} className="field">
+                <option value="" disabled>Pilih produk PO…</option>
+                {poList.map((po) => <option key={po.id} value={po.id}>{po.nama}{po.isActive ? "" : " (nonaktif)"}</option>)}
+              </select>
+              <p className="mt-1 text-xs text-gray-400">Selama PO ini aktif & stok PO masih ada, produk tampil sebagai Pre-Order dan dipesan lewat halaman PO. PO habis / dinonaktifkan → otomatis jadi produk biasa (Ready, stok sendiri).</p>
+            </div>
+          )}
           {!hasVariants && (
             <div>
               <label className="label">Stok (pcs)</label>

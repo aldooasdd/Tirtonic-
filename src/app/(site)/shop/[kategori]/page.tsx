@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { katBySlug, saring } from "@/lib/shop-kat";
 import { rowsKategori, jumlahKategori, kartu } from "@/lib/shop-kat-db";
+import { poAktifPerProduk } from "@/lib/po-produk";
 import { safeQuery } from "@/lib/prisma";
 import ShopTabs from "@/components/ShopTabs";
 import ShopKategori from "@/components/ShopKategori";
@@ -26,7 +27,7 @@ const TOP: Record<string, string[]> = {
 export default async function KategoriPage({ params, searchParams }: { params: { kategori: string }; searchParams: SP }) {
   const kat = katBySlug(params.kategori);
   if (!kat) notFound();
-  const [rows, jumlah] = await Promise.all([safeQuery(() => rowsKategori(kat.db), []), safeQuery(() => jumlahKategori(), {})]);
+  const [rows, jumlah, po] = await Promise.all([safeQuery(() => rowsKategori(kat.db), []), safeQuery(() => jumlahKategori(), {}), poAktifPerProduk()]);
   const { hasil, opsi } = saring(kat, rows, searchParams);
   const sort = searchParams.sort || "";
 
@@ -69,7 +70,7 @@ export default async function KategoriPage({ params, searchParams }: { params: {
       <div className="mx-auto max-w-[1600px] px-4 pb-10">
         <div className="mt-2">
           <Suspense fallback={null}>
-            <ShopKategori slug={kat.slug} grup={opsi} produk={hasil.map(kartu)} total={hasil.length} lab={!!kat.lab} />
+            <ShopKategori slug={kat.slug} grup={opsi} produk={hasil.map((r) => ({ ...kartu(r), po: !!po[r.id] }))} total={hasil.length} lab={!!kat.lab} />
           </Suspense>
         </div>
       </div>

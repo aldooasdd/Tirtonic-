@@ -1,5 +1,6 @@
 import { spekKartuRaket, type Row } from "@/lib/shop-kat";
 import { adaStok } from "@/lib/shop-kat-db";
+import { poAktifPerProduk } from "@/lib/po-produk";
 import { isB1G1 } from "@/lib/b1g1";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
@@ -92,6 +93,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
   const shown = (dr ? products.filter((p) => { const d = pct(p); return d >= dr.min && d <= dr.max; }) : products)
     .filter((p) => (searchParams.b1g1 ? isB1G1(p.harga, p.hargaDiskon) : searchParams.deal ? !isB1G1(p.harga, p.hargaDiskon) : true));
 
+  const po = await poAktifPerProduk();
   const cards = shown.map((p) => ({
     id: p.id,
     slug: p.slug,
@@ -102,6 +104,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
     status: p.status,
     fromPrice: p._count.variants > 0,
     terjual: p.terjual,
+    po: !!po[p.id],
     varian: variantChips(p.variants),
     spek: p.kategori === "Raket Tenis" ? spekKartuRaket({ nama: p.nama, variants: p.variants as Row["variants"], lab: p.compareItems.map((c) => ({ skor: null, nilai: {}, spek: c.spek as Record<string, string> })) }) : undefined,
   }));

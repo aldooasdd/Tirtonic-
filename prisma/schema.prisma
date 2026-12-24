@@ -51,6 +51,7 @@ model PreorderProduct {
   createdAt      DateTime          @default(now())
   orders         PreorderOrder[]
   variants       PreorderVariant[]
+  produk         Product[] // produk toko yang di-set "Pre-Order" ke PO ini
 }
 
 // Varian produk PO (opsional). Kalau ada, customer wajib pilih; harga & stok per varian.
@@ -226,6 +227,8 @@ model Product {
   stok          Int? // stok produk non-varian (null = tak terbatas; 0 = habis). Produk bervarian pakai stok per-varian.
   views         Int              @default(0) // product-page view counter
   terjual       Int              @default(0) // Shopee+Tokopedia+offline (hub) + web; cron harian /api/cron/terjual
+  preorderId    String? // status "Pre-Order": selama PO ini aktif & stoknya ada → produk tampil + dipesan lewat PO; PO habis → produk biasa
+  preorder      PreorderProduct? @relation(fields: [preorderId], references: [id], onDelete: SetNull)
   sourceRef     String?          @unique // asal impor dari Tirtonichub, mis. "TOKOPEDIA:<productId>" (upsert, tak dobel)
   variants      ProductVariant[]
   racketRail    RacketRail?
