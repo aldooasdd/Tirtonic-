@@ -3,6 +3,12 @@ import { trackEcom } from "@/lib/gtag";
 import { tanpaGrip } from "@/lib/compare-shared";
 
 import Link from "next/link";
+import ReserveModal from "@/components/ReserveModal";
+
+type PoPopup = {
+  id: string; nama: string; harga: number; estimasi: string | null; dpMin: number; varianLabel: string | null; sizeChart: string | null; lunasBenefits: string[];
+  variants: { id: string; warna: string; ukuran: string | null; harga: number; stok: number }[];
+};
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,7 +59,8 @@ const Info = ({ icon, label, value }: { icon: string; label: string; value: stri
 );
 
 
-export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan, preorder }: { p: P; b1g1Others?: B1G1Option[]; lab?: { id: string; kategori: string; varian: string }[]; lawan?: string; preorder?: { id: string; estimasi: string | null } }) {
+export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan, preorder }: { p: P; b1g1Others?: B1G1Option[]; lab?: { id: string; kategori: string; varian: string }[]; lawan?: string; preorder?: PoPopup }) {
+  const [poOpen, setPoOpen] = useState(false);
   const variants = p.variants || [];
   const hasVar = variants.length > 0;
   const hasSizeAxis = variants.some((v) => v.ukuran !== "");
@@ -367,14 +374,35 @@ export default function ProductDetail({ p, b1g1Others = [], lab = [], lawan, pre
           )}
           {preorder && (
             <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Produk ini sedang <b>Pre-Order</b>{preorder.estimasi ? ` · ${preorder.estimasi}` : ""}. Pesan dengan DP di halaman pre-order; setelah kuota PO habis, produk dijual seperti biasa.
+              Produk ini sedang <b>Pre-Order</b>{preorder.estimasi ? ` · ${preorder.estimasi}` : ""}. Pesan dengan DP atau bayar lunas lewat tombol di bawah; setelah kuota PO habis, produk dijual seperti biasa.
             </p>
+          )}
+          {preorder && poOpen && (
+            <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+              <div className="absolute inset-0 bg-black/30" onClick={() => setPoOpen(false)} />
+              <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl">
+                <button type="button" onClick={() => setPoOpen(false)} aria-label="Tutup" className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full text-gray-500 hover:bg-gray-100">✕</button>
+                <p className="text-xs font-[600] text-amber-700">Pre-Order</p>
+                <h3 className="mt-1 pr-8 text-lg font-[600] text-gray-900">{preorder.nama}</h3>
+                <p className="mt-0.5 text-sm text-gray-500">{rupiah(preorder.harga)}{preorder.estimasi ? ` · ${preorder.estimasi}` : ""}</p>
+                <ReserveModal
+                  productId={preorder.id}
+                  harga={preorder.harga}
+                  minDp={preorder.dpMin}
+                  variants={preorder.variants}
+                  varianLabel={preorder.varianLabel}
+                  sizeChart={preorder.sizeChart}
+                  dpBenefits={["Slot reservasi aman", "Sisa dibayar setelah produk tiba"]}
+                  lunasBenefits={preorder.lunasBenefits.length ? preorder.lunasBenefits : ["Slot reservasi aman", "Tanpa sisa tagihan", "Prioritas pengiriman", "Gratis pasang senar", "Gratis overgrip & dampener"]} // sama dengan halaman PO
+                />
+              </div>
+            </div>
           )}
           <div className="mt-6 flex gap-3">
             {preorder ? (
-              <Link href={`/preorder/${preorder.id}`} className="flex-1 rounded-full bg-neutral-950 py-3.5 text-center text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">
+              <button type="button" onClick={() => setPoOpen(true)} className="flex-1 rounded-full bg-neutral-950 py-3.5 text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">
                 Pesan Pre-Order
-              </Link>
+              </button>
             ) : ready ? (
               <>
                 <button onClick={buyNow} className="flex-1 rounded-full bg-neutral-950 py-3.5 text-sm font-[600] text-white transition hover:bg-neutral-800 active:scale-[0.99]">

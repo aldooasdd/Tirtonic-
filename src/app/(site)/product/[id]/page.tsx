@@ -55,6 +55,13 @@ export default async function ProductPage({ params }: { params: { id: string } }
   const artikel = (await safeQuery(teksArtikel, [])).filter((a) => skor(a.teks, p) > 0).slice(0, 3);
 
   const po = await poAktifPerProduk(); // produk berstatus Pre-Order yang PO-nya masih jalan
+  // data PO lengkap untuk popup pesan (tanpa pindah ke halaman PO)
+  const poFull = po[p.id]
+    ? await safeQuery(() => prisma.preorderProduct.findUnique({
+        where: { id: po[p.id].id },
+        select: { id: true, nama: true, harga: true, estimasi: true, dpMin: true, varianLabel: true, sizeChart: true, lunasBenefits: true, variants: { orderBy: { urutan: "asc" }, select: { id: true, warna: true, ukuran: true, harga: true, stok: true } } },
+      }), null)
+    : null;
   const b1g1Others = await b1g1Options(); // pilihan pasangan Buy 1 Get 1
   const lab = (await compareItems({ productId: p.id })).sort((a, b) => a.varian.localeCompare(b.varian, "id", { numeric: true }));
   // Produk serupa ala Extreme X-Compare: jarak skor per kriteria paling dekat, 1 item per produk.
@@ -91,7 +98,7 @@ export default async function ProductPage({ params }: { params: { id: string } }
         }}
         b1g1Others={b1g1Others}
         lab={lab.map((x) => ({ id: x.id, kategori: x.kategori, varian: x.varian }))}
-        preorder={po[p.id]}
+        preorder={poFull ?? undefined}
         lawan={serupa[0]?.id} // produk serupa teratas ikut, jadi hasil compare langsung muncul
       />
 
