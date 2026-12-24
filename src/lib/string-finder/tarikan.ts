@@ -1,6 +1,6 @@
 // Tarikan mesin senar per raket = main + cross + jumlah knot (tiap knot dikencangkan mesin = 1 tarikan; pre-stretch tidak dihitung).
 // Dipakai sinkron counter mesin senar ↔ transaksi stringing (rekap harian di Tirtonichub).
-export const PATTERN = ["16x19", "16x20", "18x19", "18x20", "14x18", "18x16"] as const;
+export const PATTERN = ["16x19", "16x20", "16x18", "18x19", "18x20", "14x18", "18x16"] as const;
 
 /** "16x19" / "16 x 19" → { main, cross }; tidak valid → null. */
 export function parsePattern(s: string | null | undefined) {
