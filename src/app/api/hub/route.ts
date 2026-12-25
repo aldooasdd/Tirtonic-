@@ -1,6 +1,7 @@
 import { hubAuthed } from "@/lib/hub-auth";
 import { uniqueProductSlug } from "@/lib/product-slug";
 import { type NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { markOrderShipped, markOrderDelivered } from "@/lib/orders";
 import { markPreorderShipped } from "@/lib/preorder";
@@ -190,6 +191,11 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json({ tanggal: tgl, cabang: [...per.values()] });
   }
+  // PO hasil impor (ref "SHOPEE:<id>") → disinkron ulang tiap jam oleh Tirtonichub.
+  if (type === "po-refs") {
+    const rows = await prisma.preorderProduct.findMany({ where: { sourceRef: { not: null } }, select: { sourceRef: true } });
+    return NextResponse.json({ refs: rows.map((r) => r.sourceRef) });
+  }
   if (type === "chat-orders") return NextResponse.json({ orders: await tickChat() });
 
   if (type === "form") return NextResponse.json({ kategori: await formProduk() });
@@ -219,7 +225,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!authed(req)) return bad("unauthorized", 401);
-  let body: { action?: string; kode?: string; alasan?: string; metode?: string; chat?: Parameters<typeof buatChatOrder>[0]; sn?: string; resi?: string; kurir?: string; productId?: string; variantId?: string; stock?: number; price?: number; name?: string; product?: ImportProduct; weights?: WeightRow[]; produk?: SimpanProduk; foto?: { nama: string; tipe: string; data: string } };
+  let body: { action?: string; kode?: string; alasan?: string; metode?: string; chat?: Parameters<typeof buatChatOrder>[0]; sn?: string; resi?: string; kurir?: string; productId?: string; variantId?: string; stock?: number; price?: number; name?: string; product?: ImportProduct & { po?: boolean; daysToShip?: number | null }; weights?: WeightRow[]; produk?: SimpanProduk; foto?: { nama: string; tipe: string; data: string } };
   try {
     body = await req.json();
   } catch {
@@ -281,6 +287,11 @@ export async function POST(req: NextRequest) {
   if (body.action === "import") {
     if (!body.product) return bad("product wajib");
     const r = await importProduct(body.product);
+    return "error" in r ? bad(r.error) : NextResponse.json(r);
+  }
+  if (body.action === "importPo") {
+    if (!body.product) return bad("product wajib");
+    const r = await importPo(body.product);
     return "error" in r ? bad(r.error) : NextResponse.json(r);
   }
   if (body.action === "upload") {
@@ -462,6 +473,70 @@ async function importProduct(p: ImportProduct): Promise<{ ok: true; id: string; 
   const stale = existing.variants.filter((v) => !keep.has(v.id)).map((v) => v.id);
   if (stale.length) await prisma.productVariant.deleteMany({ where: { id: { in: stale } } });
   await pisahOtomatis(existing.id);
+  return { ok: true, id: existing.id, created: false };
+}
+
+// --- Impor produk Pre-Order dari Tirtonichub (listing Shopee berstatus PO) ---
+// Data utama (nama, harga, foto, deskripsi, varian+stok) ikut hub; isian landing (banner, DP, bonus, kuota…) tetap diatur di web.
+async function importPo(p: ImportProduct & { po?: boolean; daysToShip?: number | null }): Promise<{ ok: true; id: string; created: boolean } | { error: string }> {
+  const ref = p.ref?.trim();
+  const nama = p.name?.trim();
+  if (!ref || !nama) return { error: "ref & name wajib" };
+  const variants = (p.variants ?? [])
+    .filter((v) => v.warna?.trim() && v.price > 0)
+    .map((v, i) => ({ warna: v.warna.trim(), ukuran: v.ukuran?.trim() || null, harga: Math.round(v.price), stok: Math.max(0, Math.round(v.stock)), gambar: v.image ?? null, urutan: i }));
+  const harga = variants.length ? Math.min(...variants.map((v) => v.harga)) : Math.round(p.price ?? 0);
+  if (harga <= 0) return { error: `Harga ${nama} kosong` };
+  const estimasi = p.daysToShip && p.daysToShip > 0 ? `Dikirim ±${p.daysToShip} hari setelah pesan` : null;
+
+  const existing = await prisma.preorderProduct.findUnique({ where: { sourceRef: ref }, include: { variants: true } });
+  const sudah = (u?: string | null) => !!u && !CDN.test(u);
+  const key = (w: string, u: string | null) => `${w}|${u ?? ""}`.toLowerCase();
+  const old = new Map(existing?.variants.map((v) => [key(v.warna, v.ukuran), v]));
+  for (const v of variants) {
+    const o = old.get(key(v.warna, v.ukuran));
+    if (v.gambar) v.gambar = sudah(o?.gambar) ? o!.gambar : await salinFoto(v.gambar);
+  }
+  const gambar = existing?.gambar.length && existing.gambar.every(sudah) ? existing.gambar : await Promise.all((p.images ?? []).filter(Boolean).slice(0, 10).map(salinFoto));
+  const data = { nama, harga, gambar, deskripsi: p.description ? htmlToText(p.description) || null : null };
+  const segar = () => {
+    revalidateTag("preorder");
+    revalidateTag("products");
+    revalidatePath("/preorder");
+  };
+
+  if (!existing) {
+    const po = await prisma.preorderProduct.create({
+      data: { ...data, sourceRef: ref, estimasi, isActive: p.po !== false, variants: { create: variants.map((v) => ({ ...v, fotos: v.gambar ? [v.gambar] : [] })) } },
+    });
+    // Produk toko yang sama (ref sama / nama sama) langsung ditautkan → tampil & dipesan sebagai PO.
+    const nk = nameKey(nama);
+    const toko = await prisma.product.findMany({ where: { preorderId: null }, select: { id: true, nama: true, sourceRef: true } });
+    const ids = toko.filter((t) => t.sourceRef === ref || nameKey(t.nama) === nk).map((t) => t.id);
+    if (ids.length) await prisma.product.updateMany({ where: { id: { in: ids } }, data: { preorderId: po.id } });
+    segar();
+    return { ok: true, id: po.id, created: true };
+  }
+
+  // Update: varian dicocokkan per warna+ukuran (id tetap). Foto varian yang diunggah di web dipertahankan.
+  const keep = new Set<string>();
+  await prisma.$transaction([
+    prisma.preorderProduct.update({
+      where: { id: existing.id },
+      data: { ...data, ...(existing.estimasi ? {} : { estimasi }), ...(p.po === false ? { isActive: false } : {}) }, // PO di Shopee selesai → PO web nonaktif
+    }),
+    ...variants.map((v) => {
+      const o = old.get(key(v.warna, v.ukuran));
+      if (o) {
+        keep.add(o.id);
+        return prisma.preorderVariant.update({ where: { id: o.id }, data: { harga: v.harga, stok: v.stok, urutan: v.urutan, ...(o.fotos.length > 1 ? {} : { gambar: v.gambar ?? o.gambar, fotos: v.gambar ? [v.gambar] : o.fotos }) } });
+      }
+      return prisma.preorderVariant.create({ data: { ...v, fotos: v.gambar ? [v.gambar] : [], productId: existing.id } });
+    }),
+  ]);
+  const stale = existing.variants.filter((v) => !keep.has(v.id)).map((v) => v.id);
+  if (stale.length) await prisma.preorderVariant.deleteMany({ where: { id: { in: stale } } });
+  segar();
   return { ok: true, id: existing.id, created: false };
 }
 

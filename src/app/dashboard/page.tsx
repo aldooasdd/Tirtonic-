@@ -4,11 +4,10 @@ import { redirect } from "next/navigation";
 import { isAuthed, currentRole, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
-import { createProduct, createHeroSlide, deleteHeroSlide, createStore, deleteStore, createPopularBrand, deletePopularBrand, createArticle, createCoupon, deleteCoupon, toggleCoupon, createPreorderProduct, deletePreorderProduct, togglePreorderProduct } from "./actions";
+import { createProduct, createHeroSlide, deleteHeroSlide, createStore, deleteStore, createPopularBrand, deletePopularBrand, createArticle, createCoupon, deleteCoupon, toggleCoupon, deletePreorderProduct, togglePreorderProduct } from "./actions";
 import ProductForm from "@/components/ProductForm";
 import ProductList from "@/components/ProductList";
 import CouponManager from "@/components/CouponManager";
-import PreorderVariantInput from "@/components/PreorderVariantInput";
 import ArticleForm from "@/components/ArticleForm";
 import ArticleRowActions from "@/components/ArticleRowActions";
 import SponsorshipDeleteButton from "@/components/SponsorshipDeleteButton";
@@ -407,56 +406,10 @@ export default async function AdminDashboard() {
             <span className="text-xs font-normal text-gray-400">{poProducts.length} produk</span>
           </summary>
           <div className="space-y-5 border-t p-5">
-            <form action={createPreorderProduct} className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input name="nama" required placeholder="Nama produk *" className="field" />
-                <input name="harga" type="number" min={1} required placeholder="Harga (Rp) *" className="field" />
-              </div>
-              <input name="tagline" placeholder="Subjudul landing (mis. Hello, hello.)" className="field" />
-              <input name="slogan" placeholder="Slogan di bawah nama produk (hero)" className="field" />
-              <input name="kuota" type="number" min={1} placeholder="Total slot PO (mis. 100) — kosong = tanpa batas" className="field" />
-              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="dpMinOn" defaultChecked /> Pakai DP minimal Rp100.000 (hilangkan centang = DP bebas / tanpa minimum)</label>
-              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="showOnLanding" defaultChecked /> Tampilkan di landing page (hilangkan centang = cuma muncul di halaman Pre-Order)</label>
-              <div>
-                <label className="label">Estimasi tiba</label>
-                <input name="estimasi" type="date" className="field" />
-              </div>
-              <textarea name="deskripsi" rows={3} placeholder="Deskripsi (opsional)" className="field" />
-              <div>
-                <label className="label">What&apos;s in the Box (satu item per baris)</label>
-                <textarea name="isiBox" rows={3} placeholder={"Contoh:\nRaket Tenis\nCover Raket\nKartu Garansi"} className="field" />
-              </div>
-              <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4">
-                <p className="mb-2 text-sm font-semibold text-gray-900">Benefit kalau bayar LUNAS (satu per baris)</p>
-                <textarea name="lunasBenefits" rows={4} placeholder={"Contoh:\nPrioritas pengiriman\nGratis pasang senar\nGratis overgrip & dampener"} className="field" />
-                <p className="mt-1.5 text-xs text-gray-400">Tampil di kartu &quot;Bayar Lunas&quot; halaman detail. Kosongkan = pakai benefit default.</p>
-              </div>
-
-              <PreorderVariantInput />
-              <div>
-                <label className="label">Panduan ukuran / size chart (opsional)</label>
-                <input name="sizeChart" type="file" accept="image/*" className="text-sm" />
-                <p className="mt-1 text-xs text-gray-400">Foto tabel ukuran. Muncul sebagai tombol &quot;Panduan Ukuran&quot; samping pilih ukuran.</p>
-              </div>
-              <div>
-                <label className="label">Foto produk (galeri halaman detail, bisa beberapa)</label>
-                <input name="gambar" type="file" accept="image/*" multiple className="text-sm" />
-                <p className="mt-1 text-xs text-gray-400">Foto produk biasa (persegi). Tampil di katalog & halaman detail.</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="label">Foto banner landing — Desktop (bisa beberapa, auto-slide)</label>
-                  <input name="bannersDesktop" type="file" accept="image/*" multiple className="text-sm" />
-                  <p className="mt-1 text-xs text-gray-400">Ukuran <b>bebas</b> — tinggi banner ikut rasio foto. Kalau beberapa foto, samakan rasionya. Teks & tombol menimpa kiri-bawah & kanan-bawah.</p>
-                </div>
-                <div>
-                  <label className="label">Foto banner landing — HP (bisa beberapa, auto-slide)</label>
-                  <input name="bannersMobile" type="file" accept="image/*" multiple className="text-sm" />
-                  <p className="mt-1 text-xs text-gray-400">Ukuran <b>bebas</b> — tinggi ikut rasio foto. Samakan rasio kalau beberapa. Idealnya lebih tegak untuk HP.</p>
-                </div>
-              </div>
-              <SubmitButton className="btn-green">Tambah Produk PO</SubmitButton>
-            </form>
+            <p className="rounded-lg border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm text-gray-700">
+              Produk PO diimpor dari Tirtonichub: <b>Produk Master → Export sebagai PO</b> pada listing Shopee yang berstatus Pre-Order.
+              Nama, harga, foto, deskripsi, varian &amp; stok ikut Shopee (sinkron tiap jam). Banner, DP, kuota &amp; bonus diatur lewat tombol Edit.
+            </p>
 
             {poProducts.length === 0 ? (
               <p className="text-sm text-gray-400">Belum ada produk pre-order.</p>
@@ -472,7 +425,7 @@ export default async function AdminDashboard() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className={`truncate font-medium ${p.isActive ? "text-gray-900" : "text-gray-400 line-through"}`}>{p.nama}</p>
-                      <p className="text-xs text-gray-400">{rupiah(p.harga)}{p.estimasi ? ` · ${p.estimasi}` : ""}</p>
+                      <p className="text-xs text-gray-400">{rupiah(p.harga)}{p.estimasi ? ` · ${p.estimasi}` : ""}{p.sourceRef ? " · dari Tirtonichub" : ""}</p>
                     </div>
                     <Link href={`/dashboard/preorder/${p.id}/edit`} className="rounded-full border px-3 py-1 text-xs font-semibold text-gray-600 transition hover:border-primary hover:text-primary">Edit</Link>
                     <form action={togglePreorderProduct.bind(null, p.id)}>

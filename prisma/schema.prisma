@@ -48,6 +48,7 @@ model PreorderProduct {
   isiBox         String[]          @default([]) // "What's in the Box" — daftar isi kotak
   estimasi       String? // mis. "Tiba akhir November"
   isActive       Boolean           @default(true)
+  sourceRef      String?           @unique // "SHOPEE:<itemId>" — PO impor dari Tirtonichub (nama/harga/foto/varian/stok disinkron dari sana)
   createdAt      DateTime          @default(now())
   orders         PreorderOrder[]
   variants       PreorderVariant[]

@@ -640,45 +640,6 @@ function revalidatePreorder() {
   revalidatePath("/preorder");
 }
 
-/** Tambah produk pre-order (foto via Supabase Storage, sama seperti produk biasa). */
-export async function createPreorderProduct(formData: FormData) {
-  requireSection("pesanan");
-  const nama = ((formData.get("nama") as string) || "").trim();
-  const harga = toInt(formData.get("harga"));
-  if (!nama || harga <= 0) throw new Error("Nama dan harga wajib diisi.");
-  const deskripsi = ((formData.get("deskripsi") as string) || "").trim() || null;
-  const tagline = ((formData.get("tagline") as string) || "").trim() || null;
-  const slogan = ((formData.get("slogan") as string) || "").trim() || null;
-  // Estimasi dari <input type="date"> (YYYY-MM-DD) → "Available starting 30 November 2026".
-  const estRaw = ((formData.get("estimasi") as string) || "").trim();
-  let estimasi: string | null = null;
-  let launchAt: Date | null = null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(estRaw)) {
-    const [y, m, d] = estRaw.split("-").map(Number);
-    launchAt = new Date(y, m - 1, d);
-    estimasi = "Available starting " + launchAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  }
-  const isiBox = ((formData.get("isiBox") as string) || "").split("\n").map((s) => s.trim()).filter(Boolean);
-  const lunasBenefits = ((formData.get("lunasBenefits") as string) || "").split("\n").map((s) => s.trim()).filter(Boolean);
-  const kuota = toInt(formData.get("kuota")) || null;
-  const dpMin = formData.get("dpMinOn") ? 100_000 : 0; // checkbox dashboard: pakai DP minimal 100rb atau tidak
-  const showOnLanding = formData.get("showOnLanding") != null; // tampil di hero landing atau cuma di /preorder
-  const bonusNama = ((formData.get("bonusNama") as string) || "").trim() || null;
-  const bonusDeskripsi = ((formData.get("bonusDeskripsi") as string) || "").trim() || null;
-  const variants = formData.get("hasVariants") ? await parsePreorderVariants(formData) : [];
-  const varianLabel = ((formData.get("varianLabel") as string) || "").trim() || null;
-  const gambar = await uploadImages(formData);
-  const bannersDesktop = await uploadNamedImages(formData, "bannersDesktop");
-  const bannersMobile = await uploadNamedImages(formData, "bannersMobile");
-  const bonusFoto = await uploadNamedImage(formData, "bonusFoto");
-  const sizeChart = await uploadNamedImage(formData, "sizeChart");
-  await prisma.preorderProduct.create({
-    data: { nama, tagline, slogan, harga, deskripsi, estimasi, launchAt, isiBox, lunasBenefits, kuota, dpMin, showOnLanding, varianLabel, sizeChart, gambar, bannersDesktop, bannersMobile, bonusNama, bonusDeskripsi, bonusFoto, ...(variants.length ? { variants: { create: variants } } : {}) },
-  });
-  revalidatePreorder();
-  redirect("/dashboard");
-}
-
 /** Edit produk pre-order. Foto kosong = pertahankan yang lama. Varian tidak diubah di sini. */
 export async function updatePreorderProduct(id: string, formData: FormData) {
   requireSection("pesanan");

@@ -33,6 +33,11 @@ export default async function EditPreorderPage({ params }: { params: { id: strin
     <div className="mx-auto max-w-3xl px-4 py-8">
       <Link href="/dashboard" className="text-sm text-gray-500 hover:text-primary">← Kembali ke dashboard</Link>
       <h1 className="mb-6 mt-2 text-2xl font-extrabold text-primary">Edit Produk Pre-Order</h1>
+      {p.sourceRef && (
+        <p className="mb-4 rounded-lg border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm text-gray-700">
+          PO ini diimpor dari Tirtonichub ({p.sourceRef}). Nama, harga, foto, deskripsi, varian &amp; stok ikut Shopee dan diperbarui tiap jam — ubah di Shopee, bukan di sini. Isian lain (banner, DP, kuota, bonus, estimasi) aman diubah.
+        </p>
+      )}
 
       <form action={action} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
