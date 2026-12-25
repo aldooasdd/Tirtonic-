@@ -34,7 +34,7 @@ export default async function DashboardPreorder() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Pre-Order" desc="Pesanan PO masuk: DP, pelunasan, dan konfirmasi WA.">
-        <Link href="/dashboard#po-produk" className={btn}><Icon name="box" /> Produk PO</Link>
+        <Link href="/dashboard#produk" className={btn}><Icon name="box" /> Produk PO</Link>
       </PageHeader>
 
       {/* Pesanan PO masuk */}

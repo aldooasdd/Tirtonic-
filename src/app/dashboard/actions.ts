@@ -5,7 +5,8 @@ import { headLabel } from "@/lib/shop-kat";
 import { claimsOwingPhoto } from "@/lib/demo-photos";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { samakanPo } from "@/lib/po-produk";
 import { prisma } from "@/lib/prisma";
 import { createSession, destroySession, isAuthed, requireSection, currentRole, can } from "@/lib/auth";
 import { findRoleByPassword, findBranchByAccessCode, roleMatches, setRolePassword, hashPassword } from "@/lib/role-password";
@@ -85,8 +86,7 @@ function parseData(formData: FormData) {
     brand: ((formData.get("brand") as string) || "").trim() || null,
     deskripsi: ((formData.get("deskripsi") as string) || "").trim() || null,
     ukuran: formData.getAll("ukuran").map(String),
-    status: (formData.get("status") as string) === "SOLD" ? ("SOLD" as const) : ("READY" as const), // "PREORDER" → READY + preorderId
-    preorderId: (formData.get("status") as string) === "PREORDER" ? ((formData.get("preorderId") as string) || null) : null,
+    status: (formData.get("status") as string) === "SOLD" ? ("SOLD" as const) : ("READY" as const), // "PREORDER" → READY + data PO (simpanPo)
     stok: parseStok(formData.get("stok")), // non-varian: null = tak terbatas, angka = jumlah stok
     atribut: parseAtribut(formData),
   };
@@ -180,9 +180,10 @@ export async function createProduct(formData: FormData) {
   const variants = await parseVariants(formData, data.diskonPersen);
   const headline = headlinePrice(variants, data);
   const slug = await uniqueProductSlug(data.nama, async (x) => !!(await prisma.product.findUnique({ where: { slug: x }, select: { id: true } })));
-  await prisma.product.create({
+  const created = await prisma.product.create({
     data: { ...data, ...headline, slug, stok: variants.length ? null : data.stok, gambar: [...existing, ...uploaded], sizeChart, variants: { create: variants } },
   });
+  await simpanPo(created.id, formData);
   revalidatePublic();
   redirect("/dashboard");
 }
@@ -292,6 +293,7 @@ export async function updateProduct(id: string, formData: FormData) {
       variants: { deleteMany: {}, create: variants }, // replace the whole set
     },
   });
+  await simpanPo(id, formData);
   revalidatePublic(id);
   redirect("/dashboard");
 }
@@ -600,105 +602,62 @@ async function uploadNamedImages(formData: FormData, field: string): Promise<str
   return urls;
 }
 
-// Parse varian PO dari field array v_* (warna/ukuran/harga/stok/foto). Tanpa diskon.
-async function parsePreorderVariants(formData: FormData) {
-  const warna = formData.getAll("v_warna").map(String);
-  const ukuran = formData.getAll("v_ukuran").map(String);
-  const harga = formData.getAll("v_harga").map(String);
-  const stok = formData.getAll("v_stok").map(String);
-  const fotosRaw = formData.getAll("v_fotos").map(String); // JSON url[] per baris (sudah di-upload dari browser)
-  const out: { warna: string; ukuran: string | null; harga: number; stok: number; gambar: string | null; fotos: string[]; urutan: number }[] = [];
-  for (let i = 0; i < warna.length; i++) {
-    const w = (warna[i] || "").trim();
-    const h = parseInt((harga[i] || "0").replace(/\D/g, ""), 10) || 0;
-    if (!w || h <= 0) continue; // lewati baris belum lengkap
-    let fotos: string[] = [];
-    try { fotos = (JSON.parse(fotosRaw[i] || "[]") as unknown[]).filter((u): u is string => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 20); } catch { /* abaikan */ }
-    out.push({ warna: w, ukuran: (ukuran[i] || "").trim() || null, harga: h, stok: parseInt((stok[i] || "0").replace(/\D/g, ""), 10) || 0, gambar: fotos[0] ?? null, fotos, urutan: i });
-  }
-  return out;
-}
-
-/** Dashboard PO: upload 1 foto varian (sudah dikompres di browser) → URL. Satu-satu supaya tak kena batas 4,5 MB. */
-export async function uploadFotoPreorder(fd: FormData): Promise<{ url?: string; error?: string }> {
-  requireSection("pesanan");
-  const f = fd.get("file");
-  if (!(f instanceof File) || !f.size) return { error: "Foto kosong." };
-  if (!f.type.startsWith("image/") || f.size > 4_300_000) return { error: "Foto tidak valid atau lebih dari 4 MB." };
-  if (!storageConfigured) return { error: "Storage belum dikonfigurasi." };
-  try {
-    return { url: await uploadFile(f, "products") };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Upload gagal." };
-  }
-}
-
 
 function revalidatePreorder() {
+  revalidateTag("preorder");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/preorder");
   revalidatePath("/preorder");
 }
 
-/** Edit produk pre-order. Foto kosong = pertahankan yang lama. Varian tidak diubah di sini. */
-export async function updatePreorderProduct(id: string, formData: FormData) {
-  requireSection("pesanan");
-  const cur = await prisma.preorderProduct.findUnique({ where: { id } });
-  if (!cur) throw new Error("Produk PO tidak ditemukan.");
-  const nama = ((formData.get("nama") as string) || "").trim();
-  const harga = toInt(formData.get("harga"));
-  if (!nama || harga <= 0) throw new Error("Nama dan harga wajib diisi.");
-  const deskripsi = ((formData.get("deskripsi") as string) || "").trim() || null;
-  const tagline = ((formData.get("tagline") as string) || "").trim() || null;
-  const slogan = ((formData.get("slogan") as string) || "").trim() || null;
-  // Estimasi: hanya diganti kalau admin pilih tanggal baru; kalau kosong, pakai lama.
-  const estRaw = ((formData.get("estimasi") as string) || "").trim();
-  let estimasi = cur.estimasi;
-  let launchAt = cur.launchAt;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(estRaw)) {
-    const [y, m, d] = estRaw.split("-").map(Number);
-    launchAt = new Date(y, m - 1, d);
-    estimasi = "Available starting " + launchAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+/** Status "Pre-Order" di form produk → buat / perbarui data PO produk itu (isian po_*), lalu samakan
+ *  nama/harga/foto/varian/stok dari produk. Status lain → PO dinonaktifkan (tautan tetap, isian PO tersimpan). */
+async function simpanPo(productId: string, formData: FormData) {
+  const p = await prisma.product.findUnique({ where: { id: productId }, select: { nama: true, harga: true, preorderId: true } });
+  if (!p) return;
+  if (formData.get("status") !== "PREORDER") {
+    if (p.preorderId) await prisma.preorderProduct.update({ where: { id: p.preorderId }, data: { isActive: false } });
+    revalidatePreorder();
+    return;
   }
-  const isiBox = ((formData.get("isiBox") as string) || "").split("\n").map((s) => s.trim()).filter(Boolean);
-  const lunasBenefits = ((formData.get("lunasBenefits") as string) || "").split("\n").map((s) => s.trim()).filter(Boolean);
-  const kuota = toInt(formData.get("kuota")) || null;
-  const dpMin = formData.get("dpMinOn") ? 100_000 : 0;
-  const showOnLanding = formData.get("showOnLanding") != null;
-  const bonusNama = ((formData.get("bonusNama") as string) || "").trim() || null;
-  const bonusDeskripsi = ((formData.get("bonusDeskripsi") as string) || "").trim() || null;
-  const newGambar = await uploadImages(formData);
-  const newBannersDesktop = await uploadNamedImages(formData, "bannersDesktop");
-  const newBannersMobile = await uploadNamedImages(formData, "bannersMobile");
-  const bonusFoto = (await uploadNamedImage(formData, "bonusFoto")) ?? cur.bonusFoto;
-  const sizeChart = (await uploadNamedImage(formData, "sizeChart")) ?? cur.sizeChart;
-  // Varian: kalau admin centang "punya varian" → ganti seluruh set. Kalau tidak → biarkan.
-  const newVariants = formData.get("hasVariants") ? await parsePreorderVariants(formData) : null;
-  const varianLabel = ((formData.get("varianLabel") as string) || "").trim() || null;
-  await prisma.preorderProduct.update({
-    where: { id },
-    data: {
-      nama, tagline, slogan, harga, deskripsi, estimasi, launchAt, isiBox, lunasBenefits, kuota, dpMin, showOnLanding, bonusNama, bonusDeskripsi, bonusFoto, sizeChart,
-      ...(newGambar.length ? { gambar: newGambar } : {}),
-      ...(newBannersDesktop.length ? { bannersDesktop: newBannersDesktop } : {}),
-      ...(newBannersMobile.length ? { bannersMobile: newBannersMobile } : {}),
-      ...(newVariants ? { variants: { deleteMany: {}, create: newVariants }, varianLabel } : {}),
-    },
-  });
-  revalidatePreorder();
-  redirect("/dashboard");
-}
-
-export async function deletePreorderProduct(id: string) {
-  requireSection("pesanan");
-  await prisma.preorderProduct.delete({ where: { id } });
-  revalidatePreorder();
-}
-
-export async function togglePreorderProduct(id: string) {
-  requireSection("pesanan");
-  const p = await prisma.preorderProduct.findUnique({ where: { id }, select: { isActive: true } });
-  if (p) await prisma.preorderProduct.update({ where: { id }, data: { isActive: !p.isActive } });
+  const cur = p.preorderId ? await prisma.preorderProduct.findUnique({ where: { id: p.preorderId } }) : null;
+  const teks = (k: string) => ((formData.get(k) as string) || "").trim() || null;
+  const baris = (k: string) => ((formData.get(k) as string) || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  // Tanggal launching (<input type="date">) → countdown + "Available starting 8 Januari 2027". Kosong = pakai lama.
+  const tgl = ((formData.get("po_launch") as string) || "").trim();
+  let launchAt = cur?.launchAt ?? null;
+  let estimasi = cur?.estimasi ?? null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
+    const [y, m, d] = tgl.split("-").map(Number);
+    launchAt = new Date(Date.UTC(y, m - 1, d));
+    estimasi = "Available starting " + launchAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  const bannersDesktop = await uploadNamedImages(formData, "po_bannersDesktop");
+  const bannersMobile = await uploadNamedImages(formData, "po_bannersMobile");
+  const bonusFoto = (await uploadNamedImage(formData, "po_bonusFoto")) ?? cur?.bonusFoto ?? null;
+  const data = {
+    isActive: true,
+    tagline: teks("po_tagline"),
+    slogan: teks("po_slogan"),
+    launchAt,
+    estimasi,
+    kuota: toInt(formData.get("po_kuota")) || null,
+    dpMin: formData.get("po_dpMinOn") ? 100_000 : 0,
+    showOnLanding: formData.get("po_showOnLanding") != null,
+    isiBox: baris("po_isiBox"),
+    lunasBenefits: baris("po_lunasBenefits"),
+    bonusNama: teks("po_bonusNama"),
+    bonusDeskripsi: teks("po_bonusDeskripsi"),
+    bonusFoto,
+    ...(bannersDesktop.length ? { bannersDesktop } : {}),
+    ...(bannersMobile.length ? { bannersMobile } : {}),
+  };
+  if (cur) await prisma.preorderProduct.update({ where: { id: cur.id }, data });
+  else {
+    const po = await prisma.preorderProduct.create({ data: { ...data, nama: p.nama, harga: p.harga } });
+    await prisma.product.update({ where: { id: productId }, data: { preorderId: po.id } });
+  }
+  await samakanPo(productId);
   revalidatePreorder();
 }
 

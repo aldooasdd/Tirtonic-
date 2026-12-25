@@ -34,10 +34,70 @@ type ProductInput = {
   sizeChart?: string | null;
   status: "READY" | "SOLD";
   preorderId?: string | null;
+  preorder?: PoData | null; // isian PO (status Pre-Order)
   stok?: number | null;
   atribut?: unknown; // koreksi filter shop {kunci: string[]}
   variants?: { warna: string; ukuran: string; harga: number; hargaDiskon?: number | null; stok: number; gambar: string | null }[];
 };
+
+type PoData = {
+  isActive: boolean; tagline: string | null; slogan: string | null; launchAt: Date | null; kuota: number | null; dpMin: number; showOnLanding: boolean;
+  isiBox: string[]; lunasBenefits: string[]; bonusNama: string | null; bonusDeskripsi: string | null; bonusFoto: string | null; bannersDesktop: string[]; bannersMobile: string[];
+};
+
+/** Isian PO yang muncul saat status = Pre-Order. Varian, harga, foto & stok PO ikut produk ini. */
+function PoFields({ po }: { po?: PoData | null }) {
+  const tgl = po?.launchAt ? new Date(po.launchAt).toISOString().slice(0, 10) : "";
+  return (
+    <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+      <p className="text-sm font-semibold text-gray-900">Data Pre-Order</p>
+      <p className="text-xs text-gray-500">Nama, harga, foto, varian &amp; stok PO ikut produk ini (stok = slot PO). Kembalikan status ke Ready kalau PO selesai.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label">Tanggal launching (countdown)</label>
+          <input name="po_launch" type="date" defaultValue={tgl} className="field" />
+        </div>
+        <div>
+          <label className="label">Total slot (produk tanpa varian)</label>
+          <input name="po_kuota" type="number" min={1} defaultValue={po?.kuota ?? ""} placeholder="kosong = tanpa batas" className="field" />
+        </div>
+        <input name="po_slogan" defaultValue={po?.slogan ?? "Exclusive Launch"} placeholder="Slogan hero (mis. Exclusive Launch)" className="field" />
+        <input name="po_tagline" defaultValue={po?.tagline ?? ""} placeholder="Subjudul landing (mis. Countdown is on!)" className="field" />
+      </div>
+      <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="po_dpMinOn" defaultChecked={po ? po.dpMin > 0 : true} /> Pakai DP minimal Rp100.000 (tanpa centang = DP bebas)</label>
+      <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="po_showOnLanding" defaultChecked={po ? po.showOnLanding : true} /> Tampilkan di hero landing page</label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label">What&apos;s in the Box (satu per baris)</label>
+          <textarea name="po_isiBox" rows={3} defaultValue={po?.isiBox.join("\n") ?? ""} className="field" />
+        </div>
+        <div>
+          <label className="label">Benefit bayar LUNAS (satu per baris)</label>
+          <textarea name="po_lunasBenefits" rows={3} defaultValue={po?.lunasBenefits.join("\n") ?? ""} placeholder="Kosong = benefit default" className="field" />
+        </div>
+        <input name="po_bonusNama" defaultValue={po?.bonusNama ?? ""} placeholder="Bonus lunas: nama (opsional)" className="field" />
+        <input name="po_bonusDeskripsi" defaultValue={po?.bonusDeskripsi ?? ""} placeholder="Bonus lunas: deskripsi" className="field" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label className="label">Foto bonus</label>
+          <input name="po_bonusFoto" type="file" accept="image/*" className="text-sm" />
+          {po?.bonusFoto && <p className="mt-1 text-xs text-gray-400">Sudah ada — kosongkan kalau tidak ganti</p>}
+        </div>
+        <div>
+          <label className="label">Banner landing — Desktop</label>
+          <input name="po_bannersDesktop" type="file" accept="image/*" multiple className="text-sm" />
+          <p className="mt-1 text-xs text-gray-400">{po?.bannersDesktop.length ? `${po.bannersDesktop.length} banner — upload baru = ganti semua` : "Kosong = pakai foto produk"}</p>
+        </div>
+        <div>
+          <label className="label">Banner landing — HP</label>
+          <input name="po_bannersMobile" type="file" accept="image/*" multiple className="text-sm" />
+          <p className="mt-1 text-xs text-gray-400">{po?.bannersMobile.length ? `${po.bannersMobile.length} banner — upload baru = ganti semua` : "Kosong = pakai banner desktop / foto produk"}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 let vkey = 0;
 const newVariant = (): VariantRow => ({ key: `v${vkey++}`, warna: "", ukuran: "", harga: "", diskonPersen: "", stok: "", gambar: null });
@@ -51,14 +111,12 @@ function SaveBtn({ edit }: { edit: boolean }) {
 export default function ProductForm({
   action,
   product,
-  poList = [],
 }: {
   action: (fd: FormData) => void | Promise<void>;
   product?: ProductInput;
-  poList?: { id: string; nama: string; isActive: boolean }[];
 }) {
   const edit = Boolean(product);
-  const [statusPilih, setStatusPilih] = useState(product?.preorderId ? "PREORDER" : product?.status || "READY");
+  const [statusPilih, setStatusPilih] = useState(product?.preorder?.isActive ? "PREORDER" : product?.status || "READY");
 
   // Controlled fields so the Tokopedia importer can fill them in.
   const [nama, setNama] = useState(product?.nama || "");
@@ -277,16 +335,6 @@ export default function ProductForm({
               <option value="PREORDER">Pre-Order</option>
             </select>
           </div>
-          {statusPilih === "PREORDER" && (
-            <div className="min-w-[240px] flex-1">
-              <label className="label">Produk pre-order</label>
-              <select name="preorderId" required defaultValue={product?.preorderId ?? ""} className="field">
-                <option value="" disabled>Pilih produk PO…</option>
-                {poList.map((po) => <option key={po.id} value={po.id}>{po.nama}{po.isActive ? "" : " (nonaktif)"}</option>)}
-              </select>
-              <p className="mt-1 text-xs text-gray-400">Selama PO ini aktif & stok PO masih ada, produk tampil sebagai Pre-Order dan dipesan lewat halaman PO. PO habis / dinonaktifkan → otomatis jadi produk biasa (Ready, stok sendiri).</p>
-            </div>
-          )}
           {!hasVariants && (
             <div>
               <label className="label">Stok (pcs)</label>
@@ -301,6 +349,7 @@ export default function ProductForm({
             </div>
           )}
         </div>
+        {statusPilih === "PREORDER" && <PoFields po={product?.preorder} />}
 
         {/* Varian: warna + ukuran, masing-masing harga/stok/foto sendiri */}
         <div className="rounded-lg border border-gray-200 p-4">

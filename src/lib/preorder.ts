@@ -187,7 +187,14 @@ export async function markPreorderDpPaid(id: string, ref?: string): Promise<bool
   if (o.status !== "PENDING_DP") return true; // sudah diproses
   // ponytail: stok dipotong saat pembayaran pertama diterima (reserve on pay).
   if (o.variantId) {
-    try { await prisma.preorderVariant.update({ where: { id: o.variantId }, data: { stok: { decrement: o.qty } } }); } catch { /* varian terhapus */ }
+    try {
+      const v = await prisma.preorderVariant.update({ where: { id: o.variantId }, data: { stok: { decrement: o.qty } } });
+      // Produk toko berstatus Pre-Order: stok PO = stok produk → potong juga varian produknya (warna+ukuran sama).
+      await prisma.productVariant.updateMany({
+        where: { product: { preorderId: v.productId }, warna: v.warna, ukuran: v.ukuran ?? "", stok: { gte: o.qty } },
+        data: { stok: { decrement: o.qty } },
+      });
+    } catch { /* varian terhapus */ }
   }
   const lunasPenuh = o.dp >= o.total;
   const updated = await prisma.preorderOrder.update({

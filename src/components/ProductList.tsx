@@ -4,11 +4,12 @@ import { useState } from "react";
 import { rupiah } from "@/lib/format";
 import ProductRowActions from "./ProductRowActions";
 
-type P = { id: string; nama: string; kategori: string; harga: number; status: "READY" | "SOLD"; gambar: string[]; habis?: boolean; stok: number | null; varian: { nama: string; stok: number }[] };
+type P = { id: string; nama: string; kategori: string; harga: number; status: "READY" | "SOLD"; gambar: string[]; habis?: boolean; po?: boolean; stok: number | null; varian: { nama: string; stok: number }[] };
 
 const FILTERS = [
   { key: "all", label: "Semua" },
   { key: "ready", label: "Ready" },
+  { key: "po", label: "Pre-Order" },
   { key: "habis", label: "Habis" },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
@@ -19,11 +20,13 @@ export default function ProductList({ products }: { products: P[] }) {
   const query = q.trim().toLowerCase();
   const filtered = products.filter((p) => {
     if (filter === "habis" && !p.habis) return false;
-    if (filter === "ready" && p.habis) return false;
+    if (filter === "ready" && (p.habis || p.po)) return false;
+    if (filter === "po" && !p.po) return false;
     if (query && !(p.nama.toLowerCase().includes(query) || p.kategori.toLowerCase().includes(query))) return false;
     return true;
   });
   const habisCount = products.filter((p) => p.habis).length;
+  const poCount = products.filter((p) => p.po).length;
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
@@ -38,6 +41,7 @@ export default function ProductList({ products }: { products: P[] }) {
               >
                 {f.label}
                 {f.key === "habis" && habisCount > 0 ? ` (${habisCount})` : ""}
+                {f.key === "po" && poCount > 0 ? ` (${poCount})` : ""}
               </button>
             ))}
           </div>
@@ -67,7 +71,7 @@ export default function ProductList({ products }: { products: P[] }) {
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-5 py-12 text-center text-gray-400">
-                  {products.length === 0 ? "Belum ada produk. Tambahkan lewat panel di atas." : query ? `Tidak ada produk cocok "${q}".` : filter === "habis" ? "Tidak ada produk yang habis." : "Tidak ada produk."}
+                  {products.length === 0 ? "Belum ada produk. Tambahkan lewat panel di atas." : query ? `Tidak ada produk cocok "${q}".` : filter === "habis" ? "Tidak ada produk yang habis." : filter === "po" ? "Belum ada produk Pre-Order." : "Tidak ada produk."}
                 </td>
               </tr>
             ) : (
@@ -84,6 +88,7 @@ export default function ProductList({ products }: { products: P[] }) {
                         </div>
                       )}
                       <span className="font-medium text-gray-900">{p.nama}</span>
+                      {p.po && <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">PRE-ORDER</span>}
                       {p.habis && <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-600">HABIS</span>}
                     </div>
                   </td>

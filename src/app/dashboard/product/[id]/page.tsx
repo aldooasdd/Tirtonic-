@@ -18,18 +18,17 @@ export default async function EditProductPage({ params }: { params: { id: string
     () =>
       prisma.product.findUnique({
         where: { id: params.id },
-        include: { variants: { orderBy: { urutan: "asc" } } },
+        include: { variants: { orderBy: { urutan: "asc" } }, preorder: true },
       }),
     null
   );
   if (!product) notFound();
-  const poList = await safeQuery(() => prisma.preorderProduct.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, nama: true, isActive: true } }), []);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <Link href="/dashboard" className="text-sm text-gray-500 hover:text-primary">← Kembali ke dashboard</Link>
       <h1 className="mb-6 mt-2 text-2xl font-extrabold text-primary">Edit Produk</h1>
-      <ProductForm action={updateProduct.bind(null, product.id)} product={product} poList={poList} />
+      <ProductForm action={updateProduct.bind(null, product.id)} product={product} />
     </div>
   );
 }

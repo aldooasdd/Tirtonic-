@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isAuthed, currentRole, can } from "@/lib/auth";
 import { prisma, safeQuery } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
-import { createProduct, createHeroSlide, deleteHeroSlide, createStore, deleteStore, createPopularBrand, deletePopularBrand, createArticle, createCoupon, deleteCoupon, toggleCoupon, deletePreorderProduct, togglePreorderProduct } from "./actions";
+import { createProduct, createHeroSlide, deleteHeroSlide, createStore, deleteStore, createPopularBrand, deletePopularBrand, createArticle, createCoupon, deleteCoupon, toggleCoupon } from "./actions";
 import ProductForm from "@/components/ProductForm";
 import ProductList from "@/components/ProductList";
 import CouponManager from "@/components/CouponManager";
@@ -33,7 +33,7 @@ export default async function AdminDashboard() {
   }
 
   const [products, slides, stores, brands, articles, sponsorships, coupons] = await Promise.all([
-    safeQuery(() => prisma.product.findMany({ orderBy: { createdAt: "desc" }, include: { variants: { select: { stok: true, warna: true, ukuran: true }, orderBy: { urutan: "asc" } } } }), []),
+    safeQuery(() => prisma.product.findMany({ orderBy: { createdAt: "desc" }, include: { variants: { select: { stok: true, warna: true, ukuran: true }, orderBy: { urutan: "asc" } }, preorder: { select: { isActive: true } } } }), []),
     safeQuery(() => prisma.heroSlide.findMany({ orderBy: [{ urutan: "asc" }, { createdAt: "asc" }] }), []),
     safeQuery(() => prisma.store.findMany({ orderBy: [{ urutan: "asc" }, { nama: "asc" }] }), []),
     safeQuery(() => prisma.popularBrand.findMany({ orderBy: [{ urutan: "asc" }, { nama: "asc" }] }), []),
@@ -41,7 +41,6 @@ export default async function AdminDashboard() {
     safeQuery(() => prisma.sponsorshipSubmission.findMany({ orderBy: { createdAt: "desc" } }), []),
     safeQuery(() => prisma.coupon.findMany({ orderBy: { createdAt: "desc" } }), []),
   ]);
-  const poProducts = await safeQuery(() => prisma.preorderProduct.findMany({ orderBy: { createdAt: "desc" } }), []);
 
   const ready = products.filter((p) => p.status === "READY").length;
   const isHabis = (p: (typeof products)[number]) => p.status === "SOLD" || (p.variants.length ? p.variants.every((v) => v.stok <= 0) : p.stok != null && p.stok <= 0);
@@ -79,7 +78,7 @@ export default async function AdminDashboard() {
             <span className="text-xs font-normal text-gray-400 group-open:hidden">klik untuk buka</span>
           </summary>
           <div className="border-t p-5">
-            <ProductForm action={createProduct} poList={poProducts.map((x) => ({ id: x.id, nama: x.nama, isActive: x.isActive }))} />
+            <ProductForm action={createProduct} />
           </div>
         </details>
         )}
@@ -397,52 +396,6 @@ export default async function AdminDashboard() {
         </details>
         )}
 
-        {/* produk pre-order */}
-        {can("pesanan") && (
-
-        <details id="po-produk" className={`group scroll-mt-20 overflow-hidden ${card}`}>
-          <summary className="flex cursor-pointer items-center justify-between px-5 py-4 text-[15px] font-semibold text-[#0F1F1A]">
-            <span className="flex items-center gap-2">Produk Pre-Order</span>
-            <span className="text-xs font-normal text-gray-400">{poProducts.length} produk</span>
-          </summary>
-          <div className="space-y-5 border-t p-5">
-            <p className="rounded-lg border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm text-gray-700">
-              Produk PO diimpor dari Tirtonichub: <b>Produk Master → Export sebagai PO</b> pada listing Shopee yang berstatus Pre-Order.
-              Nama, harga, foto, deskripsi, varian &amp; stok ikut Shopee (sinkron tiap jam). Banner, DP, kuota &amp; bonus diatur lewat tombol Edit.
-            </p>
-
-            {poProducts.length === 0 ? (
-              <p className="text-sm text-gray-400">Belum ada produk pre-order.</p>
-            ) : (
-              <div className="divide-y rounded-xl border">
-                {poProducts.map((p) => (
-                  <div key={p.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded border bg-gray-100">
-                      {p.gambar[0] && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img loading="lazy" decoding="async" src={p.gambar[0]} alt="" className="h-full w-full object-cover" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate font-medium ${p.isActive ? "text-gray-900" : "text-gray-400 line-through"}`}>{p.nama}</p>
-                      <p className="text-xs text-gray-400">{rupiah(p.harga)}{p.estimasi ? ` · ${p.estimasi}` : ""}{p.sourceRef ? " · dari Tirtonichub" : ""}</p>
-                    </div>
-                    <Link href={`/dashboard/preorder/${p.id}/edit`} className="rounded-full border px-3 py-1 text-xs font-semibold text-gray-600 transition hover:border-primary hover:text-primary">Edit</Link>
-                    <form action={togglePreorderProduct.bind(null, p.id)}>
-                      <button className="rounded-full border px-3 py-1 text-xs font-semibold text-gray-600 transition hover:border-primary hover:text-primary">{p.isActive ? "Nonaktifkan" : "Aktifkan"}</button>
-                    </form>
-                    <form action={deletePreorderProduct.bind(null, p.id)}>
-                      <button className="rounded-full border px-3 py-1 text-xs font-semibold text-gray-500 transition hover:border-red-400 hover:text-red-600">Hapus</button>
-                    </form>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </details>
-
-        )}
-
         {/* kupon diskon */}
         {can("kupon") && (
 
@@ -505,6 +458,7 @@ export default async function AdminDashboard() {
                 status: p.status,
                 gambar: p.gambar,
                 habis: isHabis(p),
+                po: !!p.preorder?.isActive,
                 stok: p.variants.length ? p.variants.reduce((a, v) => a + Math.max(0, v.stok), 0) : p.stok,
                 varian: p.variants.map((v) => ({ nama: [v.warna, v.ukuran].filter(Boolean).join(" "), stok: v.stok })),
               }))}
