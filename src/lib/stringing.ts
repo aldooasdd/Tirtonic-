@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendWa, salam } from "@/lib/wa";
+import { sendWaHub, salam } from "@/lib/wa";
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://tirtonic.com").replace(/\/$/, "");
 
@@ -33,7 +33,7 @@ Terima kasih telah mempercayakan raket Anda kepada Tirtonic. Selamat bermain!
 
 Salam hangat,
 ${order.branch.name} 🎾`;
-  const sent = await sendWa(order.phone, msg);
+  const sent = await sendWaHub(order.phone, msg);
   if (!sent) return { ok: false, reason: "wa_failed", resultCode: order.resultCode };
 
   const now = new Date();

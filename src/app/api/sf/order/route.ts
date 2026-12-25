@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { normPattern, validKnot } from "@/lib/string-finder/tarikan";
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/string-finder/phone";
-import { sendWa, salam, stringingRoomLink } from "@/lib/wa";
+import { sendWaHub, salam, stringingRoomLink } from "@/lib/wa";
 import type { PickDTO } from "@/lib/string-finder/dto";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
   const tarikan = tensionLbs
     ? `Main ${tensionLbs} lbs / Cross ${tensionCrossLbs ?? tensionLbs} lbs`
     : "-";
-  const ok = await sendWa(
+  const ok = await sendWaHub(
     phone,
     `Selamat ${salam()}, kak ${customerName ?? ""}`.trimEnd() + `
 

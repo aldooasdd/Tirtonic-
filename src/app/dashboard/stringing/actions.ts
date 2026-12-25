@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireSection, sessionBranchId, currentRole } from "@/lib/auth";
-import { sendWa, salam } from "@/lib/wa";
+import { sendWaHub, salam } from "@/lib/wa";
 import { normalizePhone } from "@/lib/string-finder/phone";
 import { verifyRewardToken } from "@/lib/pickup-token";
 import { completeStringing } from "@/lib/stringing";
@@ -32,7 +32,7 @@ export async function startStringing(id: string, formData: FormData) {
   if (!count) return;
   const order = await prisma.sfOrder.findUniqueOrThrow({ where: { id }, include: { branch: true } });
   // WA "senar mulai dikerjakan" + nama stringer.
-  await sendWa(
+  await sendWaHub(
     order.phone,
     `Selamat ${salam()}, kak ${order.customerName ?? ""}`.trimEnd() + `
 
