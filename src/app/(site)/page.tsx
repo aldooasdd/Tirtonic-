@@ -330,7 +330,7 @@ function PreorderBanners({ products }: { products: PreorderBanner[] }) {
           {(() => {
             const dt = p.bannersDesktop.length ? p.bannersDesktop : (p.bannerDesktop ? [p.bannerDesktop] : p.gambar.slice(0, 1));
             const mb = p.bannersMobile.length ? p.bannersMobile : (p.bannerMobile ? [p.bannerMobile] : dt);
-            return <PreorderHeroSlides desktop={dt} mobile={mb} alt={p.nama} />;
+            return <PreorderHeroSlides desktop={dt} mobile={mb} alt={p.nama} fit={!p.bannersDesktop.length && !p.bannerDesktop} />;
           })()}
           {/* scrim bawah (mobile) biar teks kebaca di atas foto cover */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-white/80 via-white/40 to-transparent sm:hidden" />
