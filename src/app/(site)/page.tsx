@@ -325,7 +325,10 @@ function PreorderBanners({ products }: { products: PreorderBanner[] }) {
       {/* beberapa produk PO → slide (bukan ditumpuk) */}
       <SlideHero label="Produk pre-order">
       {products.map((p) => { const fit = !p.bannersDesktop.length && !p.bannerDesktop; /* belum ada banner → foto produk */ return (
-        <div key={p.id} className={`relative w-full overflow-hidden rounded-2xl ${fit ? "bg-gray-50" : ""}`}>
+        <div key={p.id} className="relative w-full overflow-hidden rounded-2xl">
+          {/* foto produk diburamkan memenuhi seluruh kartu (di belakang foto & teks) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {fit && p.gambar[0] && <img aria-hidden src={p.gambar[0]} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />}
           {/* Slide banner (crossfade). Fallback: banner tunggal lama → foto produk. */}
           {(() => {
             const dt = p.bannersDesktop.length ? p.bannersDesktop : (p.bannerDesktop ? [p.bannerDesktop] : p.gambar.slice(0, 1));
