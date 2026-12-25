@@ -20,8 +20,10 @@ function Slides({ imgs, alt, className, cover, fit }: { imgs: string[]; alt: str
         <div key={src + idx} className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${idx === i ? "opacity-100" : "opacity-0"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img aria-hidden src={src} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading={idx === 0 ? "eager" : "lazy"} decoding="async" src={src} alt={alt} className="relative h-full w-full object-contain object-right p-6 lg:pr-24" />
+          <div className="relative flex h-full items-center justify-center p-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img loading={idx === 0 ? "eager" : "lazy"} decoding="async" src={src} alt={alt} className="max-h-full max-w-full rounded-2xl object-contain shadow-lg" />
+          </div>
         </div>
       ))}
       {!fit && imgs.map((src, idx) => (
