@@ -51,7 +51,7 @@ function Slides({ imgs, alt, className, cover, fit }: { imgs: string[]; alt: str
 export default function PreorderHeroSlides({ desktop, mobile, alt, fit }: { desktop: string[]; mobile: string[]; alt: string; fit?: boolean }) {
   return (
     <>
-      <Slides imgs={mobile} alt={alt} className="aspect-[4/5] sm:hidden" cover />
+      <Slides imgs={mobile} alt={alt} className={fit ? "aspect-square sm:hidden" : "aspect-[4/5] sm:hidden"} cover={!fit} fit={fit} />
       <Slides imgs={desktop} alt={alt} className={fit ? "hidden aspect-[21/9] sm:block" : "hidden sm:block"} fit={fit} />
     </>
   );

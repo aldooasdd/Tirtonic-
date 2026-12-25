@@ -324,18 +324,19 @@ function PreorderBanners({ products }: { products: PreorderBanner[] }) {
     <section className="mx-auto max-w-site px-4 py-2 lg:px-6">
       {/* beberapa produk PO → slide (bukan ditumpuk) */}
       <SlideHero label="Produk pre-order">
-      {products.map((p) => (
-        <div key={p.id} className="relative w-full overflow-hidden rounded-2xl">
+      {products.map((p) => { const fit = !p.bannersDesktop.length && !p.bannerDesktop; /* belum ada banner → foto produk */ return (
+        <div key={p.id} className={`relative w-full overflow-hidden rounded-2xl ${fit ? "bg-gray-50" : ""}`}>
           {/* Slide banner (crossfade). Fallback: banner tunggal lama → foto produk. */}
           {(() => {
             const dt = p.bannersDesktop.length ? p.bannersDesktop : (p.bannerDesktop ? [p.bannerDesktop] : p.gambar.slice(0, 1));
             const mb = p.bannersMobile.length ? p.bannersMobile : (p.bannerMobile ? [p.bannerMobile] : dt);
-            return <PreorderHeroSlides desktop={dt} mobile={mb} alt={p.nama} fit={!p.bannersDesktop.length && !p.bannerDesktop} />;
+            return <PreorderHeroSlides desktop={dt} mobile={mb} alt={p.nama} fit={fit} />;
           })()}
           {/* scrim bawah (mobile) biar teks kebaca di atas foto cover */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-white/80 via-white/40 to-transparent sm:hidden" />
+          {!fit && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-white/80 via-white/40 to-transparent sm:hidden" />}
           {/* Layout ala Apple: teks kiri-bawah, kapsul kanan-bawah. Mobile: ditumpuk. */}
-          <div className="absolute inset-0 flex flex-col items-start justify-end gap-3 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+          {/* fit (foto produk) di HP: teks di bawah foto, tidak menimpa */}
+          <div className={`${fit ? "relative sm:absolute" : "absolute"} inset-0 flex flex-col items-start justify-end gap-3 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-10`}>
             <div className="min-w-0 text-left">
               <LaunchCountdown date={p.launchAt ? p.launchAt.toISOString() : null} />
               {(() => {
@@ -361,7 +362,7 @@ function PreorderBanners({ products }: { products: PreorderBanner[] }) {
             </Link>
           </div>
         </div>
-      ))}
+      ); })}
       </SlideHero>
       <GlassFilter />
     </section>
