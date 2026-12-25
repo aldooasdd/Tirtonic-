@@ -487,8 +487,7 @@ async function importPo(p: ImportProduct & { po?: boolean; daysToShip?: number |
     .map((v, i) => ({ warna: v.warna.trim(), ukuran: v.ukuran?.trim() || null, harga: Math.round(v.price), stok: Math.max(0, Math.round(v.stock)), gambar: v.image ?? null, urutan: i }));
   const harga = variants.length ? Math.min(...variants.map((v) => v.harga)) : Math.round(p.price ?? 0);
   if (harga <= 0) return { error: `Harga ${nama} kosong` };
-  const estimasi = p.daysToShip && p.daysToShip > 0 ? `Dikirim ±${p.daysToShip} hari setelah pesan` : null;
-  const launchAt = p.daysToShip && p.daysToShip > 0 ? new Date(Date.now() + p.daysToShip * 86_400_000) : null; // countdown di hero landing
+  // ponytail: estimasi, tanggal launching (countdown) & slogan diisi manual di Edit PO web — Shopee tak punya tanggal launch.
 
   const existing = await prisma.preorderProduct.findUnique({ where: { sourceRef: ref }, include: { variants: true } });
   const sudah = (u?: string | null) => !!u && !CDN.test(u);
@@ -508,7 +507,7 @@ async function importPo(p: ImportProduct & { po?: boolean; daysToShip?: number |
 
   if (!existing) {
     const po = await prisma.preorderProduct.create({
-      data: { ...data, sourceRef: ref, estimasi, launchAt, isActive: p.po !== false, variants: { create: variants.map((v) => ({ ...v, fotos: v.gambar ? [v.gambar] : [] })) } },
+      data: { ...data, sourceRef: ref, isActive: p.po !== false, variants: { create: variants.map((v) => ({ ...v, fotos: v.gambar ? [v.gambar] : [] })) } },
     });
     // Produk toko yang sama (ref sama / nama sama) langsung ditautkan → tampil & dipesan sebagai PO.
     const nk = nameKey(nama);
@@ -524,7 +523,7 @@ async function importPo(p: ImportProduct & { po?: boolean; daysToShip?: number |
   await prisma.$transaction([
     prisma.preorderProduct.update({
       where: { id: existing.id },
-      data: { ...data, ...(existing.estimasi ? {} : { estimasi }), ...(existing.launchAt ? {} : { launchAt }), ...(p.po === false ? { isActive: false } : {}) }, // PO di Shopee selesai → PO web nonaktif
+      data: { ...data, ...(p.po === false ? { isActive: false } : {}) }, // PO di Shopee selesai → PO web nonaktif
     }),
     ...variants.map((v) => {
       const o = old.get(key(v.warna, v.ukuran));
