@@ -300,7 +300,16 @@ export async function updateProduct(id: string, formData: FormData) {
 
 export async function deleteProduct(id: string) {
   requireSection("produk");
-  await prisma.product.delete({ where: { id } });
+  const p = await prisma.product.delete({ where: { id }, select: { preorderId: true } });
+  // PO yang tertaut ikut dibersihkan bila tak dipakai produk lain: belum ada pesanan → hapus, sudah ada → nonaktif (riwayat pesanan aman).
+  if (p.preorderId) {
+    const po = await prisma.preorderProduct.findUnique({ where: { id: p.preorderId }, select: { _count: { select: { produk: true, orders: true } } } });
+    if (po && !po._count.produk) {
+      if (po._count.orders) await prisma.preorderProduct.update({ where: { id: p.preorderId }, data: { isActive: false } });
+      else await prisma.preorderProduct.delete({ where: { id: p.preorderId } });
+    }
+    revalidatePreorder();
+  }
   revalidatePublic(id);
 }
 
