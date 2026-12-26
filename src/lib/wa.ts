@@ -18,23 +18,6 @@ export async function sendWa(phone: string, message: string): Promise<boolean> {
   }
 }
 
-/** WA pelayanan senar: kirim lewat nomor Tirtonichub (GOWA, POST hub /api/web/wa). Hub gagal / env kosong → fallback n8n. */
-export async function sendWaHub(phone: string, message: string): Promise<boolean> {
-  const raw = process.env.TIRTONICHUB_POINTS_URL, key = process.env.POINTS_API_SECRET;
-  if (raw && key) {
-    try {
-      const res = await fetch(`${new URL(raw).origin}/api/web/wa`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-points-secret": key },
-        body: JSON.stringify({ phone, message }),
-        signal: AbortSignal.timeout(15000),
-      });
-      if (res.ok) return true;
-    } catch { /* hub mati → fallback */ }
-  }
-  return sendWa(phone, message);
-}
-
 // Sapaan sesuai jam (WIB): pagi ≤12:00, siang ≤15:00, sore ≤18:00, selebihnya malam.
 export function salam(now = new Date()): string {
   const [h, m] = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }).split(":").map(Number);
