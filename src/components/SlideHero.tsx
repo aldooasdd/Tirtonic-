@@ -4,6 +4,8 @@ import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 
 // Slider horizontal untuk beberapa hero (mis. beberapa produk pre-order di landing): geser/swipe (scroll-snap),
 // titik di bawah, pindah otomatis tiap 6 dtk (jeda hanya selama layar disentuh). 1 item → tampil biasa.
+const GAP = 16; // jarak antar kartu saat digeser (px)
+
 export default function SlideHero({ children, label }: { children: ReactNode; label: string }) {
   const items = Children.toArray(children);
   const ref = useRef<HTMLDivElement>(null);
@@ -12,7 +14,7 @@ export default function SlideHero({ children, label }: { children: ReactNode; la
 
   const ke = (i: number) => {
     const el = ref.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    if (el) el.scrollTo({ left: i * (el.clientWidth + GAP), behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -31,7 +33,8 @@ export default function SlideHero({ children, label }: { children: ReactNode; la
     >
       <div
         ref={ref}
-        onScroll={(e) => { const el = e.currentTarget; setAktif(Math.round(el.scrollLeft / el.clientWidth)); }}
+        onScroll={(e) => { const el = e.currentTarget; setAktif(Math.round(el.scrollLeft / (el.clientWidth + GAP))); }}
+        style={{ gap: GAP }}
         className="flex snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((c, i) => (
