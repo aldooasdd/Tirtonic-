@@ -73,3 +73,10 @@ export function readMeta() {
     return null;
   }
 }
+
+/** Kode ref sales: isian checkout, kalau kosong dari cookie tt_ref (link ?ref=). Huruf besar, huruf/angka saja. */
+export function readSalesRef(isian?: string): string | null {
+  let v = isian || "";
+  if (!v.trim()) try { v = cookies().get("tt_ref")?.value ?? ""; } catch {}
+  return v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20) || null;
+}

@@ -168,6 +168,7 @@ export default function CheckoutPage() {
         provinsi: pickup ? "-" : provinsi,
         catatan: pickup ? `[AMBIL DI TOKO - ${cabang}] ${catatanRaw}`.trim() : catatanRaw,
         kupon: coupon?.code,
+        salesRef: String(fd.get("salesRef") || ""),
         pickup,
         kodePos: pickup ? undefined : kodePos || undefined,
         lokasiId: pickup ? undefined : lokasi?.id,
@@ -247,6 +248,7 @@ export default function CheckoutPage() {
                 </>
               )}
               <textarea name="catatan" rows={2} className="field" placeholder="Catatan (opsional)" />
+              <input name="salesRef" maxLength={20} autoCapitalize="characters" className="field uppercase" placeholder="Kode ref sales (opsional)" />
             </div>
           </div>
 

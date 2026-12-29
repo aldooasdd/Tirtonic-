@@ -74,6 +74,7 @@ export async function GET(req: NextRequest) {
           payment: o.sumber === "CHAT" ? `Chat · ${o.metodeBayar ?? "Transfer"}` : o.metodeBayar,
           channel: o.sumber, // WEB | CHAT (pesanan dari Inbox)
           kupon: o.kupon, diskon: o.diskon, // kabar grup online order di Hub
+          salesRef: (o.metaAtribusi as { salesRef?: string | null } | null)?.salesRef ?? null, // kode ref sales → nota atas nama sales di Hub
           total: o.total,
           ongkir: o.ongkir,
           paidAt: o.paidAt,

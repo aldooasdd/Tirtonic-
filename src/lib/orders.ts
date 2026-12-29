@@ -6,7 +6,7 @@ import { createPayment, checkPaymentStatus, paymentLabel } from "@/lib/payment";
 import { notifyN8N } from "@/lib/notify";
 import { sendWa } from "@/lib/wa";
 import { computeCoupon, computeMemberVoucher } from "@/lib/coupons";
-import { readFirstTouch, readGa, readMeta } from "@/lib/first-touch";
+import { readFirstTouch, readGa, readMeta, readSalesRef } from "@/lib/first-touch";
 import { capiPurchase } from "@/lib/meta-capi";
 import { trackResi } from "@/lib/tracking";
 import { ongkirConfigured, getRates, type RateOption } from "@/lib/ongkir";
@@ -27,6 +27,7 @@ export type CheckoutInput = {
   lokasiId?: string; // id lokasi Binderbyte dari pencarian kelurahan/kecamatan
   catatan?: string;
   kupon?: string;
+  salesRef?: string; // kode ref sales (isian checkout; kosong → cookie tt_ref dari link ?ref=)
   pickup?: boolean; // ambil di toko → ongkir 0
   shippingCourier?: string; // id opsi ongkir (dari shippingOptions), wajib kalau kirim
   items: CartLine[];
@@ -223,7 +224,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
       voucherId: voucher?.id ?? null,
       ...(() => { const ft = readFirstTouch(); return { landingPage: ft.page, landingSource: ft.source }; })(),
       ...readGa(),
-      metaAtribusi: readMeta() ?? undefined,
+      metaAtribusi: { ...readMeta(), salesRef: readSalesRef(input.salesRef) },
       total,
       items: { create: lines.map(({ wasDiscounted: _w, b1g1: _b, gift: _g, ...l }) => l) }, // flag hitung saja, bukan kolom OrderItem
     },
