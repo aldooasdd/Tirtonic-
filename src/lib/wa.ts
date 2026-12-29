@@ -3,6 +3,19 @@ import "server-only";
 // Kirim pesan WA bebas lewat n8n (event "pesan" → node WAHA kirim `message` apa adanya).
 // Kalau N8N_WEBHOOK belum diset → diam saja (aksi utama tetap jalan tanpa WA).
 export async function sendWa(phone: string, message: string): Promise<boolean> {
+  // Utama: nomor Customer Care lewat GOWA di Tirtonichub (hub /api/web/wa, akun "cs"). Gagal → n8n (cara lama).
+  const raw = process.env.TIRTONICHUB_POINTS_URL, key = process.env.POINTS_API_SECRET;
+  if (raw && key) {
+    try {
+      const res = await fetch(`${new URL(raw).origin}/api/web/wa`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-points-secret": key },
+        body: JSON.stringify({ phone, message, akun: "cs" }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok) return true;
+    } catch { /* hub mati → n8n */ }
+  }
   const url = process.env.N8N_WEBHOOK;
   if (!url) return false;
   try {
