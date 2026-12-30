@@ -95,6 +95,7 @@ export async function GET(req: NextRequest) {
           note: o.catatan,
           payment: `Pre-order · DP ${o.dp}`,
           total: o.total,
+          paidAt: o.dpPaidAt, // DP/lunas pertama dibayar → Hub kabari grup online order
           items: [{ name: o.varian ? `${o.productNama} - ${o.varian}` : o.productNama, qty: o.qty, price: o.harga, image: o.gambar }],
           createdAt: o.createdAt,
           updatedAt: latest(o.createdAt, o.dpPaidAt, o.readyAt, o.lunasAt, o.arrivedAt, o.shippedAt),
