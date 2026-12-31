@@ -18,10 +18,6 @@
     {
       "path": "/api/cron/terjual",
       "schedule": "0 20 * * *"
-    },
-    {
-      "path": "/api/cron/foto-demo",
-      "schedule": "0 3 * * *"
     }
   ]
 }
