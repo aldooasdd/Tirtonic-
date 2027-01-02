@@ -277,6 +277,33 @@ model Article {
   createdAt DateTime @default(now())
 }
 
+// Pelacak artikel (insight per artikel di Tirtonichub › Media › Insight Artikel).
+// Satu baris = satu kali artikel dibuka. Anonim: tanpa IP/nama; pengunjung = id acak di browser.
+model ArticleVisit {
+  id           String   @id @default(cuid())
+  articleId    String
+  pengunjung   String // id acak per browser (localStorage) → hitung pengunjung unik
+  sumber       String // Google, Instagram, WhatsApp, Langsung, Internal, ChatGPT, … (lib/artikel-lacak.ts)
+  referrer     String? // domain asal (tanpa path)
+  utmSource    String?
+  utmMedium    String?
+  utmCampaign  String?
+  kota         String? // dari header geo Vercel (bukan IP)
+  provinsi     String?
+  negara       String?
+  perangkat    String // HP | Tablet | Desktop
+  detikBaca    Int      @default(0) // detik aktif membaca (tab terlihat & ada gerakan)
+  scrollMaks   Int      @default(0) // 0–100 (% panjang artikel yang sudah dilewati)
+  klikProduk   Int      @default(0) // klik link/kartu produk di halaman artikel
+  produkDibuka String[] @default([]) // id produk yang dibuka sesudah membaca (sesi yang sama, ≤60 menit)
+  bukaKatalog  Boolean  @default(false) // membuka halaman produk / shop sesudah membaca
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([articleId, createdAt])
+  @@index([createdAt])
+}
+
 model HeroSlide {
   id           String   @id @default(cuid())
   gambar       String // utama: 1600×970 · samping: 1070×470
