@@ -90,7 +90,7 @@ export default function ArticleForm({
       <div>
         <label className="label">Konten *</label>
         <RichText name="konten" defaultValue={article?.konten || ""} />
-        <p className="mt-1 text-xs text-gray-400">Pilih teks lalu klik B (tebal) / I (miring). A+ / A / a = ukuran font. Blok teks lalu klik <b>Link</b> untuk menautkan ke produk/artikel lain. Klik di posisi yang diinginkan lalu <b>+ Foto</b> / <b>+ Produk</b> untuk menyisipkan foto atau carousel produk. Semua foto tampil dengan ukuran sama (3:2); isi <b>Alt</b> di bawah foto (deskripsi foto untuk Google). Nama produk yang disebut di artikel otomatis jadi link ke halaman produknya.</p>
+        <p className="mt-1 text-xs text-gray-400">Pilih teks lalu klik B (tebal) / I (miring). A+ / A / a = ukuran font. Blok teks lalu klik <b>Link</b> untuk menautkan ke produk/artikel lain. Klik di posisi yang diinginkan lalu <b>+ Foto</b> / <b>+ Produk</b> / <b>+ Tabel</b> untuk menyisipkan foto, carousel produk, atau tabel. Di tabel: ketik langsung di kotak, Tab = pindah kotak, tombol di bawah tabel untuk tambah/kurangi baris & kolom; baris pertama = judul kolom. Tabel dari Google Docs/Word bisa langsung ditempel. Semua foto tampil dengan ukuran sama (3:2); isi <b>Alt</b> di bawah foto (deskripsi foto untuk Google). Nama produk yang disebut di artikel otomatis jadi link ke halaman produknya.</p>
       </div>
 
       <div>
