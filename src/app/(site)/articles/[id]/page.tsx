@@ -6,7 +6,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import ProductCard, { type ProductCardData } from "@/components/ProductCard";
 import ViewBeacon from "@/components/ViewBeacon";
-import { MiniMarkdown } from "@/lib/mini-markdown";
+import { MiniMarkdown, inline } from "@/lib/mini-markdown";
 import { pecahKonten, teksPolos, pecahFaq, potong } from "@/lib/artikel-blok";
 import { produkArtikel, tautkanProduk } from "@/lib/artikel-produk";
 import { productHref } from "@/lib/product-slug";
@@ -176,6 +176,23 @@ export default async function ArticleDetail({ params }: { params: { id: string }
                 <MiniMarkdown key={i} text={s.md.replace(/\n+/g, "\n\n")} />
               ) : s.t === "foto" ? (
                 <Foto key={i} src={s.src} ket={s.ket} alt={altFoto(s.alt, s.ket)} />
+              ) : s.t === "tabel" ? (
+                <div key={i} className="my-8 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[15px] leading-snug">
+                    <thead>
+                      <tr className="border-b-2 border-gray-900/70">
+                        {s.rows[0].map((c, j) => <th key={j} scope="col" className="px-3 py-2.5 font-semibold text-gray-900">{inline(c)}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.rows.slice(1).map((r, k) => (
+                        <tr key={k} className="border-b border-gray-900/10">
+                          {r.map((c, j) => <td key={j} className={`px-3 py-2.5 align-top ${j === 0 ? "font-medium text-gray-900" : ""}`}>{inline(c)}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : (
                 <div key={i} className="my-8">
                   <div className="snap-x-carousel flex gap-4 overflow-x-auto pb-2">

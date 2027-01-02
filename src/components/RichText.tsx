@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RE_FOTO, RE_PRODUK, ketAman, altAman } from "@/lib/artikel-blok";
+import { RE_FOTO, RE_PRODUK, RE_TABEL, ketAman, altAman, pecahKonten, pecahTabel, tabelKeMd } from "@/lib/artikel-blok";
 import { kompresGambar } from "@/components/FileKompres";
 import { uploadFotoArtikel, cariProdukArtikel } from "@/app/dashboard/actions";
 
 // Editor WYSIWYG artikel: tebal/miring/paragraf/ukuran font + sisip FOTO dan CAROUSEL PRODUK di tengah artikel.
 // Disimpan ke hidden input (name) dalam format mini-markdown (**tebal**, *miring*, ## / ###,
-// baris "![ket](url "alt")" = foto, baris "[[produk:id,id]]" = carousel, [teks](url) = link) → dirender halaman artikel.
+// baris "![ket](url "alt")" = foto, baris "[[produk:id,id]]" = carousel, baris "| a | b |" = tabel, [teks](url) = link) → dirender halaman artikel.
 // ponytail: execCommand deprecated tapi zero-dep & jalan di semua browser.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -33,20 +33,51 @@ const namaProduk = new Map<string, string>(); // id → nama, hanya untuk label 
 const produkHtml = (ids: string[], nama: string[] = ids.map((id) => namaProduk.get(id)).filter((n): n is string => !!n)) =>
   `<div data-blok="produk" data-ids="${esc(ids.join(","))}" contenteditable="false" class="rt-blok rt-produk"><b>Carousel produk · ${ids.length} produk</b>${nama.length ? `<span>${esc(nama.join(" · "))}</span>` : ""}<button type="button" data-hapus title="Hapus carousel">×</button></div>`;
 
+// Tabel: kotak tak bisa diedit sebagai teks, tiap sel bisa diketik; baris pertama = judul kolom.
+const selHtml = (tag: string, isi = "") => `<${tag} contenteditable="true">${esc(isi)}</${tag}>`;
+const tabelHtml = (rows: string[][]) =>
+  `<div data-blok="tabel" contenteditable="false" class="rt-blok rt-tabel"><table><tbody>${rows.map((r, i) => `<tr>${r.map((c) => selHtml(i ? "td" : "th", c)).join("")}</tr>`).join("")}</tbody></table>` +
+  `<div class="rt-tbtn"><button type="button" data-t="baris+">+ Baris</button><button type="button" data-t="kolom+">+ Kolom</button><button type="button" data-t="baris-">− Baris</button><button type="button" data-t="kolom-">− Kolom</button></div><button type="button" data-hapus title="Hapus tabel">×</button></div>`;
+export const TABEL_BARU = tabelKeMd([["Kolom 1", "Kolom 2", "Kolom 3"], ["", "", ""], ["", "", ""]]);
+
+/** Ubah ukuran tabel di editor: tambah/kurangi baris (min. judul + 1) atau kolom (min. 1). */
+function ubahTabel(blok: HTMLElement, aksi: string) {
+  const trs = [...blok.querySelectorAll("tr")];
+  const kol = trs[0]?.children.length ?? 0;
+  if (aksi === "baris+") {
+    const tr = document.createElement("tr");
+    tr.innerHTML = Array.from({ length: kol }, () => selHtml("td")).join("");
+    trs[trs.length - 1]?.after(tr);
+  } else if (aksi === "baris-" && trs.length > 2) trs[trs.length - 1].remove();
+  else if (aksi === "kolom+") trs.forEach((tr, i) => tr.insertAdjacentHTML("beforeend", selHtml(i ? "td" : "th")));
+  else if (aksi === "kolom-" && kol > 1) trs.forEach((tr) => tr.lastElementChild?.remove());
+}
+
 // mini-markdown → HTML (isi awal editor saat edit artikel).
 function mdToHtml(md: string) {
   const inlineHtml = (s: string) =>
     esc(s)
       .replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, '<a href="$2">$1</a>')
       .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\n]+)\*/g, "<i>$1</i>");
-  return md.split("\n").map((line) => {
+  const lines = md.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    // ≥2 baris "|" berurutan = tabel (aturan sama dengan halaman artikel)
+    let j = i;
+    while (j < lines.length && RE_TABEL.test(lines[j].trim())) j++;
+    if (j - i >= 2) { out.push(tabelHtml(pecahTabel(lines.slice(i, j)))); i = j - 1; continue; }
+    out.push(baris(lines[i]));
+  }
+  return out.join("");
+
+  function baris(line: string) {
     const f = RE_FOTO.exec(line.trim()), p = RE_PRODUK.exec(line.trim());
     if (f) return fotoHtml(f[2], f[1], f[3] ?? "");
     if (p) return produkHtml(p[1].split(",").map((x) => x.trim()).filter(Boolean));
     const h = /^(#{2,3})\s+(.*)$/.exec(line);
     if (h) return `<${h[1] === "##" ? "h2" : "h3"}>${inlineHtml(h[2])}</${h[1] === "##" ? "h2" : "h3"}>`;
     return line.trim() ? `<div>${inlineHtml(line)}</div>` : "<div><br></div>";
-  }).join("");
+  }
 }
 
 // HTML editor → mini-markdown.
@@ -58,6 +89,7 @@ function nodeToMd(n: Node): string {
     return `\n![${ketAman(el.querySelector("figcaption")?.textContent ?? "")}](${el.dataset.src}${alt ? ` "${alt}"` : ""})\n`;
   }
   if (el.dataset?.blok === "produk") return `\n[[produk:${el.dataset.ids}]]\n`;
+  if (el.dataset?.blok === "tabel") return `\n${tabelKeMd([...el.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => c.textContent ?? "")))}\n`;
   const tag = el.tagName.toLowerCase();
   if (tag === "br") return "\n";
   let inner = "";
@@ -91,6 +123,10 @@ export function htmlKeMd(html: string): string {
     const tag = el.tagName.toLowerCase();
     if (["script", "style", "meta", "title", "head"].includes(tag)) return "";
     if (tag === "br") return "\n";
+    if (tag === "table") {
+      const rows = [...el.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("th,td")].map((c) => (c.textContent ?? "").replace(/\s+/g, " ").trim()));
+      return rows.some((r) => r.some(Boolean)) ? `\n${tabelKeMd(rows.length > 1 ? rows : [...rows, rows[0].map(() => "")])}\n` : "";
+    }
     let inner = "";
     el.childNodes.forEach((c) => { inner += jalan(c); });
     const st = el.getAttribute("style") ?? "";
@@ -115,15 +151,30 @@ export function htmlKeMd(html: string): string {
  *  Caranya: taruh penanda di kursor → serialize → ganti penanda jadi baris blok → render ulang dari md
  *  (jalan untuk struktur DOM apa pun, termasuk hasil paste). Tanpa kursor → di akhir. Kembalikan elemen blok baru. */
 /** Tempel md di posisi kursor (seleksi dihapus dulu), kursor pindah ke akhir tempelan. */
+/** Kursor di dalam blok (keterangan foto, sel tabel) → pindah ke tepat sesudah blok itu,
+ *  supaya penanda sisip tidak masuk ke isi blok. */
+function luarBlok(root: HTMLElement, range: Range | null): Range | null {
+  if (!range || !root.contains(range.startContainer)) return range;
+  const n = range.startContainer;
+  const blok = (n instanceof HTMLElement ? n : n.parentElement)?.closest(".rt-blok");
+  if (!blok || !root.contains(blok)) return range;
+  const r = document.createRange();
+  r.setStartAfter(blok);
+  r.collapse(true);
+  return r;
+}
+
 export function tempelMd(root: HTMLElement, range: Range | null, tempel: string) {
+  range = luarBlok(root, range);
   if (range && root.contains(range.startContainer)) {
     range.deleteContents();
     range.insertNode(document.createTextNode(PENANDA));
   }
   let md = serialize(root);
   // subjudul tak boleh menempel ke teks di kiri/kanannya → selalu baris sendiri
-  const awal = /^#/.test(tempel) ? "\n" : "";
-  const akhir = /(^|\n)#[^\n]*$/.test(tempel) ? "\n" : "";
+  // subjudul & tabel tak boleh menempel ke teks di kiri/kanannya → selalu baris sendiri
+  const awal = /^[#|]/.test(tempel) ? "\n" : "";
+  const akhir = /(^|\n)[#|][^\n]*$/.test(tempel) ? "\n" : "";
   md = md.includes(PENANDA) ? md.replace(PENANDA, awal + tempel + akhir + PENANDA_AKHIR) : `${md}\n${tempel}${akhir}${PENANDA_AKHIR}`;
   root.innerHTML = mdToHtml(md.replace(/\n{3,}/g, "\n\n"));
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -143,17 +194,20 @@ export function tempelMd(root: HTMLElement, range: Range | null, tempel: string)
 }
 
 export function sisipBlok(root: HTMLElement, range: Range | null, blokMd: string): HTMLElement | null {
+  range = luarBlok(root, range);
   if (range && root.contains(range.startContainer)) {
     const c = range.cloneRange();
     c.collapse(true);
     c.insertNode(document.createTextNode(PENANDA));
   }
   let md = serialize(root);
-  md = md.includes(PENANDA) ? md.replace(PENANDA, `\n${blokMd}\n`) : `${md}\n${blokMd}\n`;
+  const di = md.indexOf(PENANDA);
+  // urutan blok baru = jumlah blok (foto/produk/tabel) sebelum penanda
+  const idx = pecahKonten((di >= 0 ? md.slice(0, di) : md) + "\n").filter((x) => x.t !== "teks").length;
+  md = di >= 0 ? md.replace(PENANDA, `\n${blokMd}\n`) : `${md}\n${blokMd}\n`;
   md = md.split("\n").map((l) => l.trim() ? l.replace(/\s+$/, "") : "").join("\n").replace(/\n{3,}/g, "\n\n");
   root.innerHTML = mdToHtml(md.trim() + "\n");
   const semua = [...root.querySelectorAll<HTMLElement>(".rt-blok")];
-  const idx = md.split("\n").filter((l) => RE_FOTO.test(l.trim()) || RE_PRODUK.test(l.trim())).indexOf(blokMd);
   return semua[idx] ?? null;
 }
 
@@ -222,8 +276,8 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
     if (!root) return;
     const el = sisipBlok(root, rangeRef.current, blokMd);
     sync();
-    // kursor: foto → kotak keterangan, carousel → baris sesudahnya
-    let target: Node | null = el?.querySelector("figcaption") ?? null;
+    // kursor: foto → kotak keterangan, tabel → sel pertama, carousel → baris sesudahnya
+    let target: Node | null = el?.querySelector("figcaption,th") ?? null;
     if (!target && el) {
       if (!el.nextElementSibling) el.after(Object.assign(document.createElement("div"), { innerHTML: "<br>" }));
       target = el.nextElementSibling;
@@ -231,7 +285,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
     if (target) {
       const r = document.createRange();
       r.selectNodeContents(target);
-      r.collapse(true);
+      if ((target as HTMLElement).tagName !== "TH") r.collapse(true); // judul kolom contoh langsung terpilih → tinggal ketik
       const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(r);
@@ -269,6 +323,7 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
         <span className="mx-1 w-px self-stretch bg-gray-200" />
         <button type="button" onClick={() => fileRef.current?.click()} disabled={unggah} className={btn} title="Sisipkan foto di posisi kursor">{unggah ? "Mengunggah…" : "+ Foto"}</button>
         <button type="button" onClick={() => { setPicker((v) => !v); setPilih([]); }} className={btn} title="Sisipkan carousel produk di posisi kursor">+ Produk</button>
+        <button type="button" onClick={() => sisip(TABEL_BARU)} className={btn} title="Sisipkan tabel di posisi kursor">+ Tabel</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) unggahFoto(f); }} />
       </div>
 
@@ -315,7 +370,16 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
 .rt-produk{display:flex;flex-direction:column;gap:2px;max-width:420px;border:1px dashed #146b52;border-radius:10px;padding:10px 32px 10px 12px;background:#f0f7f4;font-size:12px;color:#146b52}
 .rt-produk span{color:#4b5563}
 .rt-blok [data-hapus]{position:absolute;top:6px;left:388px;width:24px;height:24px;border-radius:999px;background:#fff;border:1px solid #e5e7eb;font-size:14px;line-height:1;color:#374151}
-.rt-produk [data-hapus]{left:auto;right:6px}` }} />
+.rt-produk [data-hapus]{left:auto;right:6px}
+.rt-tabel{max-width:640px;padding-top:4px;overflow-x:auto}
+.rt-tabel table{width:100%;border-collapse:collapse;font-size:12px;white-space:normal}
+.rt-tabel th,.rt-tabel td{border:1px solid #d1d5db;padding:4px 6px;min-width:64px;vertical-align:top;outline:none;text-align:left}
+.rt-tabel th{background:#f3f4f6;font-weight:700}
+.rt-tabel th:focus,.rt-tabel td:focus{box-shadow:inset 0 0 0 2px #146b52}
+.rt-tbtn{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rt-tbtn button{border:1px solid #d1d5db;border-radius:6px;padding:1px 8px;font-size:11px;color:#374151;background:#fff}
+.rt-tbtn button:hover{border-color:#146b52;color:#146b52}
+.rt-tabel [data-hapus]{top:auto;bottom:0;left:auto;right:0}` }} />
       <div
         ref={edRef}
         contentEditable
@@ -327,6 +391,12 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
         onPaste={(e) => {
           // tempelan dari Docs/Word: format penting (tebal, miring, subjudul, paragraf) ikut, pembungkus HTML dibuang
           e.preventDefault();
+          // di dalam sel tabel / keterangan foto: tempel teks polos satu baris saja
+          if ((e.target as HTMLElement).closest?.("th,td,figcaption,[data-alt]")) {
+            document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " ").trim());
+            sync();
+            return;
+          }
           const html = e.clipboardData.getData("text/html");
           const teks = html ? htmlKeMd(html) : e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").trim();
           const sel = window.getSelection();
@@ -334,10 +404,32 @@ export default function RichText({ name, defaultValue = "", rows = 14 }: { name:
           simpanKursor();
           sync();
         }}
-        onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).closest?.("figcaption,[data-alt]")) e.preventDefault(); }}
+        onKeyDown={(e) => {
+          const t = e.target as HTMLElement;
+          if (e.key === "Enter" && t.closest?.("figcaption,[data-alt],th,td")) e.preventDefault();
+          // Tab di tabel = pindah sel (Shift+Tab mundur); Tab di sel terakhir = baris baru
+          const sel = t.closest?.("th,td");
+          if (e.key === "Tab" && sel) {
+            e.preventDefault();
+            const blok = sel.closest<HTMLElement>(".rt-tabel")!;
+            let semua = [...blok.querySelectorAll<HTMLElement>("th,td")];
+            let i = semua.indexOf(sel as HTMLElement) + (e.shiftKey ? -1 : 1);
+            if (i >= semua.length) { ubahTabel(blok, "baris+"); semua = [...blok.querySelectorAll<HTMLElement>("th,td")]; sync(); }
+            i = Math.max(0, i);
+            const r = document.createRange();
+            r.selectNodeContents(semua[i]);
+            const s = window.getSelection();
+            s?.removeAllRanges();
+            s?.addRange(r);
+            semua[i].focus();
+          }
+        }}
         onClick={(e) => {
           const h = (e.target as HTMLElement).closest("[data-hapus]");
           if (h) { h.closest(".rt-blok")?.remove(); sync(); }
+          const tb = (e.target as HTMLElement).closest<HTMLElement>("[data-t]");
+          const blok = tb?.closest<HTMLElement>(".rt-tabel");
+          if (tb && blok) { ubahTabel(blok, tb.dataset.t!); sync(); }
         }}
         style={{ minHeight: `${rows * 1.6}rem` }}
         className="rt-editor field whitespace-pre-wrap text-sm leading-relaxed focus:outline-none"
