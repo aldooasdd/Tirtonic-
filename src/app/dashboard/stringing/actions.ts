@@ -63,8 +63,8 @@ export async function updateStringing(id: string, formData: FormData) {
   await assertBranch(id);
   const str = (k: string) => String(formData.get(k) ?? "").trim();
   const tens = (k: string) => {
-    const n = Number(str(k));
-    return Number.isFinite(n) && n >= 30 && n <= 75 ? Math.round(n) : null;
+    const n = Number(str(k).replace(",", "."));
+    return Number.isFinite(n) && n >= 30 && n <= 75 ? Math.round(n * 2) / 2 : null; // kelipatan 0,5
   };
   const phone = normalizePhone(str("phone"));
   if (!phone) return; // nomor wajib valid (input juga `required`)

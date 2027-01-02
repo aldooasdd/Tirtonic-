@@ -251,16 +251,16 @@ export default function StringFinderFlow({ questions }: { questions: Question[] 
   // Isi otomatis tarikan sesuai material (poly dimainkan −2 lbs), dari saran server.
   // Tarikan selalu diisi/disimpan dalam lbs; `unit` cuma tampilan. Konversi saat ganti satuan.
   const LB_PER_KG = 2.20462;
-  const tensionToLbs = (v: string) => { const n = parseFloat(v); if (!Number.isFinite(n)) return undefined; return unit === "kg" ? Math.round(n * LB_PER_KG) : Math.round(n); };
+  const half = (n: number) => Math.round(n * 2) / 2; // tarikan kelipatan 0,5
+  const tensionToLbs = (v: string) => { const n = parseFloat(v); if (!Number.isFinite(n)) return undefined; return half(unit === "kg" ? n * LB_PER_KG : n); };
   function changeUnit(next: "lbs" | "kg") {
     if (next === unit) return;
-    const conv = (v: string) => { const n = parseFloat(v); if (!Number.isFinite(n)) return v; return next === "kg" ? String(Math.round((n / LB_PER_KG) * 2) / 2) : String(Math.round(n * LB_PER_KG)); };
+    const conv = (v: string) => { const n = parseFloat(v); if (!Number.isFinite(n)) return v; return next === "kg" ? String(half(n / LB_PER_KG)) : String(half(n * LB_PER_KG)); };
     setTension((v) => conv(v)); setTensionCross((v) => conv(v)); setUnit(next);
   }
-  // Ketik tarikan: kg boleh desimal, lbs angka saja.
+  // Ketik tarikan: boleh desimal (46,5 atau 46.5) — koma jadi titik.
   const onTension = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    set(unit === "kg" ? raw.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1") : raw.replace(/\D/g, ""));
+    set(e.target.value.replace(/,/g, ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"));
   };
 
   function applyTension(material: string) {

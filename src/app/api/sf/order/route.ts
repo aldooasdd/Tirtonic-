@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
   const knot = validKnot(body.knot);
   if (!pattern || !knot) return NextResponse.json({ error: "Isi pattern (mis. 16x19) & jumlah knot (minimal 1)." }, { status: 400 });
   const validTension = (v: unknown) => {
-    const n = Number(v);
-    return Number.isFinite(n) && n >= 30 && n <= 75 ? Math.round(n) : null;
+    const n = Number(typeof v === "string" ? v.replace(",", ".") : v);
+    return Number.isFinite(n) && n >= 30 && n <= 75 ? Math.round(n * 2) / 2 : null; // kelipatan 0,5
   };
   const tensionLbs = validTension(body.tensionLbs);
   const tensionCrossLbs = validTension(body.tensionCrossLbs);

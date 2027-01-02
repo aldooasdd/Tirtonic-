@@ -454,8 +454,8 @@ model SfOrder {
   customerName    String?
   chosenRank      Int?
   chosenString    String?
-  tensionLbs      Int? // tarikan Main (lbs) — saran finder, bisa diubah customer
-  tensionCrossLbs Int? // tarikan Cross (lbs) — saran finder (biasanya Main −2), bisa diubah
+  tensionLbs      Float? // tarikan Main (lbs) — saran finder, bisa diubah customer
+  tensionCrossLbs Float? // tarikan Cross (lbs) — saran finder (biasanya Main −2), bisa diubah
   racket          String? // label raket dari finder, mis. "Power · 100 in²" (head size + jenis)
   pattern         String? // pola senar "16x19" — diisi stringer; tarikan mesin = main + cross + knot (lib/string-finder/tarikan)
   knot            Int? // jumlah ikatan/knot (tiap knot = 1 tarikan mesin), diisi stringer

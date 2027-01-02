@@ -35,11 +35,11 @@ export default async function EditStringingPage({ params }: { params: { code: st
         <div className="flex gap-3">
           <div>
             <label className="label">Tarikan Main (lbs)</label>
-            <input name="tensionLbs" type="number" min={30} max={75} defaultValue={o.tensionLbs ?? ""} inputMode="numeric" className="field w-32" />
+            <input name="tensionLbs" type="number" min={30} max={75} step={0.5} defaultValue={o.tensionLbs ?? ""} inputMode="decimal" className="field w-32" />
           </div>
           <div>
             <label className="label">Tarikan Cross (lbs)</label>
-            <input name="tensionCrossLbs" type="number" min={30} max={75} defaultValue={o.tensionCrossLbs ?? ""} inputMode="numeric" className="field w-32" />
+            <input name="tensionCrossLbs" type="number" min={30} max={75} step={0.5} defaultValue={o.tensionCrossLbs ?? ""} inputMode="decimal" className="field w-32" />
           </div>
         </div>
         <div>
