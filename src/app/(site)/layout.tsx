@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import { ShopCartProvider } from "@/components/ShopCartProvider";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { TirtonicSplash } from "@/components/TirtonicLoader";
+import LanjutKatalog from "@/components/LanjutKatalog";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +13,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main className="sm:pt-20">{children}</main>
       <FloatingWhatsApp />
       <TirtonicSplash />
+      <LanjutKatalog />
     </ShopCartProvider>
   );
 }

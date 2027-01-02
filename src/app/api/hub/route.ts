@@ -20,6 +20,7 @@ import { fotoBeda, grupRaket, pisahRaket, UKURAN } from "@/lib/split-raket";
 import { uploadFromUrl } from "@/lib/storage";
 import { buatChatOrder, setujuiTransfer, tolakTransfer, tickChat } from "@/lib/chat-order";
 import { fetchAcePoints } from "@/lib/tirtonichub-points";
+import { muatInsightArtikel } from "@/lib/artikel-insight-db";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -35,6 +36,16 @@ const latest = (...d: (Date | null)[]) => new Date(Math.max(...d.map((x) => x?.g
 export async function GET(req: NextRequest) {
   if (!authed(req)) return bad("unauthorized", 401);
   const type = req.nextUrl.searchParams.get("type");
+
+  // Tirtonichub › Media › Insight Artikel: ringkasan pelacak artikel N hari terakhir (1–365, bawaan 30).
+  if (type === "artikel-insight") {
+    const hari = Math.min(365, Math.max(1, Number(req.nextUrl.searchParams.get("days")) || 30));
+    try {
+      return NextResponse.json(await muatInsightArtikel(hari));
+    } catch (e) {
+      return bad(`insight artikel belum siap: ${e instanceof Error ? e.message.slice(0, 120) : "error"}`, 503);
+    }
+  }
 
   // Kasir Tirtonichub: saldo Ace Points pelanggan (earned + referral − terpakai), sama dengan halaman riwayat.
   if (type === "poin") {

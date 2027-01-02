@@ -6,6 +6,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import ProductCard, { type ProductCardData } from "@/components/ProductCard";
 import ViewBeacon from "@/components/ViewBeacon";
+import ArtikelLacak from "@/components/ArtikelLacak";
 import { MiniMarkdown, inline } from "@/lib/mini-markdown";
 import { pecahKonten, teksPolos, pecahFaq, potong } from "@/lib/artikel-blok";
 import { produkArtikel, tautkanProduk } from "@/lib/artikel-produk";
@@ -154,15 +155,16 @@ export default async function ArticleDetail({ params }: { params: { id: string }
   return (
     <>
       <ViewBeacon id={a.id} api="/api/article-view" />
+      <ArtikelLacak id={a.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <div className="mx-auto grid max-w-[1040px] gap-12 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-[72px] lg:px-6">
         <article className="min-w-0 max-w-[680px]">
           <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
             <Link href="/articles" className="hover:text-primary">Articles</Link>
             {rubrik && <> · <span className="font-medium text-primary">{rubrik}</span></>}
           </nav>
           <h1 className={`mt-2 text-[28px] font-semibold leading-[1.15] text-gray-900 sm:text-[40px] ${serif.className}`}>{a.judul}</h1>
-          {a.excerpt && <p className="mt-4 text-lg leading-relaxed text-gray-600 sm:text-xl">{a.excerpt}</p>}
+          {a.excerpt && <p className="mt-4 text-lg leading-[1.6] text-gray-600 sm:text-[19px]">{a.excerpt}</p>}
           <p className="mt-5 border-t border-gray-900/10 pt-3 text-[13px] text-gray-500">
             Oleh <span className="font-medium text-gray-800">{penulis}</span> · <time dateTime={a.tanggal.toISOString()}>{tgl}</time>
             {diperbarui && <> · Diperbarui <time dateTime={a.diubah!.toISOString()}>{diperbarui}</time></>} · {menit} menit baca
@@ -170,7 +172,7 @@ export default async function ArticleDetail({ params }: { params: { id: string }
 
           {a.gambar && <Foto src={a.gambar} ket={a.gambarKet} alt={a.gambarKet || a.judul} eager />}
 
-          <div className="text-base leading-[1.75] text-gray-800 sm:text-[17px]">
+          <div className="text-base leading-[1.85] text-gray-800 sm:text-[17px] [&>h2]:mt-[3.25rem] [&>p]:mt-[1.35rem] [&>p]:leading-[1.85]">
             {segmen.map((s, i) =>
               s.t === "teks" ? (
                 <MiniMarkdown key={i} text={s.md.replace(/\n+/g, "\n\n")} />
@@ -254,21 +256,21 @@ export default async function ArticleDetail({ params }: { params: { id: string }
 
         {/* Artikel populer (views terbanyak) */}
         {populer.length > 0 && (
-          <aside>
+          <aside className="lg:border-l lg:border-gray-900/10 lg:pl-10">
             <div className="sticky top-28">
-              <h2 className="text-xl font-semibold text-gray-900">Artikel Populer</h2>
-              <ul className="mt-4 space-y-5">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-gray-500">Artikel Populer</h2>
+              <ul className="mt-5 space-y-5">
                 {populer.map((p) => (
                   <li key={p.id}>
                     <Link href={articleHref(p)} className="group flex gap-3">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                      <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-lg bg-gray-100">
                         {p.gambar && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img loading="lazy" decoding="async" src={p.gambar} alt={p.judul} className="h-full w-full object-cover" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="line-clamp-3 text-sm font-medium leading-snug text-gray-900 transition-colors group-hover:text-primary">{p.judul}</p>
+                        <p className="line-clamp-3 text-sm font-medium leading-[1.4] text-gray-700 transition-colors group-hover:text-primary">{p.judul}</p>
                         <p className="mt-1 text-xs text-gray-400">{p.tanggal.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}</p>
                       </div>
                     </Link>
